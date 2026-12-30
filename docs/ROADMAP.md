@@ -51,6 +51,10 @@ Exact SHA `7f62a97cf880ae6ded8e47af8737a11e53479977` passed both hosted jobs and
 
 The simulation checksum is established by the exact-source assertion plus complete hosted suite passes; the registry checksum is directly logged. See the [passing report](evidence/M0-EXACT-SHA-7f62a97.md).
 
+## M2 character simulation
+
+SP-04 is complete. The [completion matrix](evidence/SP-04X2-COMPLETION.md) maps the seven criteria to the tests. The [final report](evidence/SP-04X2-EXACT-SHA-ad2e1e8.md) records the Mac measurements, both hosted jobs and inspection of the two development builds. Earlier entries below preserve the status at the time of each package.
+
 SP-04B-L exact SHA `ff7420fbefb5dcb7d42dcff82746d61c39d02b7a` passed [hosted macOS arm64 and Windows x64 validation, build, complete tests, import, native export, automated smoke, manifest inspection, and artifact verification](evidence/SP-04B-EXACT-SHA-ff7420f.md). This establishes SP-04 criterion B15 only. SP-04 and M2 remain Active, SP-05 remains blocked, and the full SP-04 acceptance criteria remain unchecked.
 
 SP-04C0 descriptor, agency, typed-kinship, authored v1/v2 normalization, and schema-6 migration have passing [exact-SHA hosted macOS arm64/Windows x64 evidence](evidence/SP-04C0-EXACT-SHA-7d4612d.md) at `7d4612d21784ceebbcd574ea00231785b9408036`. SP-04 and M2 remain Active, SP-05 remains blocked, and the full SP-04 acceptance criteria remain unchecked.
@@ -151,7 +155,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 29. Complete — SP-04F9 deterministic succession resolution, inheritance, minimal regency hooks, and player continuity are accepted at exact SHA `d64ab315a96fda15a2802ebcc687bbf50924fa2c` with hosted macOS arm64/Windows x64 evidence and save schema 28.
 30. Complete — SP-04G observer-filtered character/relationship/household/succession queries, minimum battle contribution mapping, registered wounds, and save schema 29 are accepted at exact SHA `4bc88aee38bda5cd67902fbb93f8386f5a87f380` with hosted macOS arm64/Windows x64 evidence.
 31. Complete — SP-04X1 is accepted at `6b7d853f1596958dafde0982c4b7c5f3df1b04ef`. Each hosted platform passed 1,358 tests, import, native export and smoke. Both downloaded artifacts passed inspection.
+32. Complete — SP-04X2 closes SP-04 at `ad2e1e8d74c5ec50b817a05f22f2b29b6b5dc74f`. The slowest of three measured turns took 198.997 ms and the slowest detailed read took 4.244 ms. Both hosted platforms passed 1,361 tests each and both downloaded artifacts passed inspection.
 
-M0, M1 and SP-03 are complete. M2 and SP-04 remain active. SP-04A through SP-04G and SP-04X1 are accepted. SP-04X2 is next and has not started. SP-05, SP-07 and SP-08 remain blocked.
+M0, M1, SP-03 and SP-04 are complete. M2 remains active. SP-05 is unblocked and has not started. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

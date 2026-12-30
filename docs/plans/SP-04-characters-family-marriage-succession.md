@@ -4,11 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-04X1 accepted |
+| Status | Complete |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-01](SP-01-simulation-calendar-determinism-saves.md), [SP-02](SP-02-content-localization-modding-research.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
+
+SP-04 closed on 2026-12-30 at `ad2e1e8`. See the [completion matrix](../evidence/SP-04X2-COMPLETION.md) and [verification report](../evidence/SP-04X2-EXACT-SHA-ad2e1e8.md). Individual package notes preserve the decisions and open items at their respective revisions.
 
 ## Goal
 
@@ -1219,7 +1221,11 @@ The accepted G observer contracts supply one [read-only bilingual register](../C
 | Packaging | Mac development export and smoke, manifest and content identities, revision-bound captures |
 | Acceptance | Same implementation revision on hosted Mac and Windows with both downloaded artifacts inspected |
 
-The [local report](../evidence/SP-04X1-LOCAL-6b7d853/README.md) records passing content, persistence, inspector, Mac packaging and Windows cross-export checks at `6b7d853`. The [hosted report](../evidence/SP-04X1-EXACT-SHA-6b7d853.md) confirms native macOS arm64 and Windows x64 checks and inspection of both downloaded builds at the same revision. SP-04X1 is accepted. SP-04X2 has not started and the full-plan criteria below remain open.
+The [local report](../evidence/SP-04X1-LOCAL-6b7d853/README.md) records passing content, persistence, inspector, Mac packaging and Windows cross-export checks at `6b7d853`. The [hosted report](../evidence/SP-04X1-EXACT-SHA-6b7d853.md) confirms native macOS arm64 and Windows x64 checks and inspection of both downloaded builds at the same revision. SP-04X1 is accepted.
+
+## SP-04X2 integrated verification
+
+At `ad2e1e8d74c5ec50b817a05f22f2b29b6b5dc74f`, the [integrated workload](../../tests/Game.Application.Tests/RelationshipPerformanceTests.cs) passed all three measured turns, detailed reads, bounded retention and deterministic checksum checks. The [final report](../evidence/SP-04X2-EXACT-SHA-ad2e1e8.md) records local and hosted results. The [matrix](../evidence/SP-04X2-COMPLETION.md) covers each workstream, public boundary and acceptance criterion. The package keeps schema 29 and the existing character contracts.
 
 ## Edge cases and failure handling
 
@@ -1248,13 +1254,13 @@ The [local report](../evidence/SP-04X1-LOCAL-6b7d853/README.md) records passing 
 
 ## Acceptance criteria
 
-- [ ] Historical and custom characters persist with structured identity, abilities, relationships, memories, family, and retinue.
-- [ ] Relationship dimensions and memories create distinct political consequences without one universal loyalty score.
-- [ ] Political marriage and adult non-explicit romance both function and may diverge emotionally.
-- [ ] Household, children, education, death, inheritance, and succession resolve deterministically.
-- [ ] Coercive household actions never produce positive romance progression.
-- [ ] Player-character succession preserves campaign continuity when a valid successor exists.
-- [ ] Character processing meets performance and bounded-history requirements.
+- [x] Historical and custom characters persist with structured identity, abilities, relationships, memories, family, and retinue.
+- [x] Relationship dimensions and memories create distinct political consequences without one universal loyalty score.
+- [x] Political marriage and adult non-explicit romance both function and may diverge emotionally.
+- [x] Household, children, education, death, inheritance, and succession resolve deterministically.
+- [x] Coercive household actions never produce positive romance progression.
+- [x] Player-character succession preserves campaign continuity when a valid successor exists.
+- [x] Character processing meets performance and bounded-history requirements.
 
 ## Risks
 

@@ -1,6 +1,6 @@
 # Character, Family, and Household Foundation
 
-SP-04A through SP-04G and SP-04X1 are accepted at the revisions linked below. SP-04 remains active.
+SP-04 is complete at `ad2e1e8`. The [completion matrix](evidence/SP-04X2-COMPLETION.md) covers all seven criteria. Earlier package sections retain their original verification scope.
 
 ## Package boundary
 
@@ -469,6 +469,8 @@ The persistence test runs the example through `SaveStore.SaveAtomic`, manifest-a
 The development text was drafted with OpenAI Codex (GPT-6) on 2026-12-30 using the [X1 brief](codex/prompts/10-sp04-x1-content-presentation.md), the listed sources and original fictional examples. Edits distinguished household and family, separated legal status from romance, and labeled illustrative ages, service and succession. Source references are factual paraphrases. Artwork and live generation are absent from the sample. Human editorial, rights and translation review are pending. The [pack manifest](../data/development/characters-191/content-manifest.json) records file hashes and disables release eligibility.
 
 ## SP-04X2 integrated verification
+
+The [timings, local checks and hosted artifact report](evidence/SP-04X2-EXACT-SHA-ad2e1e8.md) cover the same implementation.
 
 Personal memories and exact relationship dimensions stay with the person who experienced them. A successor inherits eligible property and may take control under F9. Control transfer does not copy the predecessor’s memories. The new observer sees public memories and those allowed by the existing participant and witness rules. Private entries remain private after replay and restore. The 191 register uses the localized generic memory description when optional text is missing.
 

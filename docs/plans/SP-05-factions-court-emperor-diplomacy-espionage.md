@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Planned/blocked |
+| Status | Ready to start |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
