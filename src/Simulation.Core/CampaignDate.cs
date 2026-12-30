@@ -128,4 +128,5 @@ public enum ResolutionPhase
     BackgroundCommit = 300,
     EndOfDay = 400,
     ImperialReview = 500,
+    DiplomaticReview = 600,
 }

@@ -171,6 +171,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 35. Complete — SP-05C faction courts and council decisions are accepted at `af18ea0544d8f61cc3ea79585ab459adfb708bbc`. Both hosted platforms passed 1,453 tests each, import, native export and smoke. Both downloaded builds passed inspection.
 36. Complete — SP-05D imperial edicts and legal grants are accepted at `7a181949fdc0049d955f9d0b659d5b7bbfae9ce6`. Hosted macOS and Windows each passed 1,502 tests, import, native export and smoke. Both downloaded packages passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next political workstream covers diplomatic negotiations, treaty clauses and coalitions. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05E treaties and coalitions](POLITICS.md#sp-05e-treaties-and-coalitions) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

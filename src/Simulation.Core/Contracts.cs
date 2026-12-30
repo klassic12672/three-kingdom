@@ -42,6 +42,7 @@ public sealed record CommandValidationResult(bool IsValid, IReadOnlyList<Validat
 [JsonDerivedType(typeof(SubfactionDecisionCommandPayload), SubfactionSystem.CommandType)]
 [JsonDerivedType(typeof(CourtDecisionCommandPayload), CourtSystem.CommandType)]
 [JsonDerivedType(typeof(ImperialCommandPayload), ImperialSystem.CommandType)]
+[JsonDerivedType(typeof(DiplomaticCommandPayload), DiplomaticSystem.CommandType)]
 public interface ICampaignCommandPayload;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
@@ -69,6 +70,7 @@ public interface ICampaignCommandPayload;
 [JsonDerivedType(typeof(SubfactionDecidedEventPayload), SubfactionSystem.EventType)]
 [JsonDerivedType(typeof(CourtDecidedEventPayload), CourtSystem.EventType)]
 [JsonDerivedType(typeof(ImperialResolvedEventPayload), ImperialSystem.EventType)]
+[JsonDerivedType(typeof(DiplomaticResolvedEventPayload), DiplomaticSystem.EventType)]
 public interface ICampaignEventPayload;
 
 public sealed record AdjustResourcesCommandPayload(EntityId Target, long PeopleDelta, long FoodDelta, long GoldDelta)
@@ -109,6 +111,7 @@ public sealed record CampaignCommand(
         RetreatOrderPayload => "retreat_order.v1",
         SupplyOrderPayload => "supply_order.v1",
         ChangeControlCommandPayload => "change_control.v1",
+        DiplomaticCommandPayload => DiplomaticSystem.CommandType,
         ImperialCommandPayload => ImperialSystem.CommandType,
         CourtDecisionCommandPayload => CourtSystem.CommandType,
         SubfactionDecisionCommandPayload => SubfactionSystem.CommandType,
@@ -166,6 +169,7 @@ public sealed record CampaignEvent(
         SupplyTransferredEventPayload => "supply_transferred.v1",
         SupplyProducedEventPayload => "supply_produced.v1",
         ArmySupplyConsumedEventPayload => "army_supply_consumed.v1",
+        DiplomaticResolvedEventPayload => DiplomaticSystem.EventType,
         ImperialResolvedEventPayload => ImperialSystem.EventType,
         CourtDecidedEventPayload => CourtSystem.EventType,
         SubfactionDecidedEventPayload => SubfactionSystem.EventType,
@@ -268,4 +272,6 @@ public sealed record WorldSnapshot(
     public CourtWorldSnapshot Courts { get; init; } = CourtWorldSnapshot.Empty;
 
     public ImperialWorldSnapshot Imperial { get; init; } = ImperialWorldSnapshot.Empty;
+
+    public DiplomaticWorldSnapshot Diplomacy { get; init; } = DiplomaticWorldSnapshot.Empty;
 }

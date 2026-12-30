@@ -159,3 +159,52 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedNam
 ```
 
 The seal comparison and witness procedure are the bounded document-dispute rules. A document-forgery minigame, succession to the throne, relocation of the court, sovereign diplomacy, automatic obedience and military control are outside this package.
+
+## SP-05E treaties and coalitions
+
+The [diplomatic contracts](../src/Simulation.Core/DiplomaticContracts.cs) model negotiated obligations between two to six factions. The 191 data and campaign map are unchanged. The examples below use fictional parties.
+
+### Negotiating an agreement
+
+A free, capable ruler proposes a `treaty:` ID and up to 16 distinct `clause:` entries. Every party must grant or receive something. The proposal counts as that ruler’s signature. Each other ruler ratifies separately. A rival can counter up to three times in total. A counter keeps the parties, needs a different bargain and clears every signature except its author’s. A changed clause requires a new ID. The offer expires at the close of the day 30 days after the latest proposal. Any party can reject it.
+
+Only the final signature activates the agreement. An unavailable representative cancels a pending negotiation at daily review. Each command carries the expected treaty revision. Orders compete in campaign order and a stale decision cancels. A third party cannot sign for an ally. Captivity or incapacity suspends the representative’s ability to act on an active treaty while its deadlines continue.
+
+| Clause | Effect while binding |
+|---|---|
+| Peace, non-aggression, alliance | A directional commitment between two parties. Reciprocal promises need both directions. |
+| Military access, supply access, claim recognition | A legal right at a named stop. Existing route, supply, claim and control records stay independent. |
+| Vassalage | The obligor recognizes one overlord. Circular and competing allegiances fail, including at final ratification. |
+| Marriage, hostage, prisoner exchange | The recipient can acknowledge a personal undertaking involving named members of the factions. Marriage and exchange require two people. These promises cannot change marital status, consent or captivity. |
+| Tribute | The debtor pays a fixed amount into the beneficiary’s diplomatic balance. |
+| War contribution | An ally pays a fixed amount into the coalition fund. |
+| Guarantee | A third faction backs one specific payment to the same beneficiary for the same amount. It owes payment only if that promise is breached. |
+| No separate peace | A signatory breaks this promise by concluding separate peace. |
+
+The authoritative `HasRight` query tests direction, kind and optional stop or subject. A recognized legal claim confers no physical control. The later campaign war workstream will consume these rights.
+
+### Contributions, breach and peace
+
+Scenarios provide finite `DiplomaticFund` balances. An omitted balance starts at zero. Funds are separate from personal holdings and the court’s closed internal budget. The domain pays one outstanding amount in full or changes no balances. Signing creates an obligation without reserving cash. Two simultaneous payments cannot spend the same funds. A `coalition:` charter specifies the objective stop, leader, intended territorial beneficiary, prisoner policy and exit rule. Every nonleader must pledge a contribution to the common fund. The charter records agreed disposition without assigning troops, prisoners or occupied land.
+
+Payments fall due 14 days after activation, with the whole due day available. A default or explicit repudiation marks a promise breached once. A guarantee then has its own 14-day payment window. A paid or released principal releases its contingent guarantee. A guaranteed contribution goes into the common fund. Breach counts affect the assessment of future offers. Cohesion starts at 100 and falls by 30 per breach and 20 per departure. Zero cohesion, the coalition leader’s departure or fewer than two remaining members dissolves the agreement.
+
+A charter can allow free departure, require prior contribution or require joint peace. A separate peace can explicitly break a prohibition and unpaid pledges. The remaining parties may continue their coalition. Joint peace requires every remaining representative’s vote. Settlement releases outstanding promises and preserves the ledger of completed transfers and breaches.
+
+For example, the river coalition starts with 30, 50 and 80 units for factions A, B and C. B pledges 40 and C pledges 10. C guarantees B’s 40. If C pays 10 and B concludes separate peace in breach of both its pledge and a separate-peace prohibition, cohesion drops to 20. C can pay the guaranteed 40. The fund then holds 50 and A, B and C retain 30, 50 and 30. The total remains 160. The [decision tests](../tests/Simulation.Core.Tests/DiplomaticDecisionTests.cs) also cover voluntary exit, peace, expiry, refusal and competing payments.
+
+### Succession and knowledge
+
+On a signatory’s death, personal obligations involving that faction lapse. Institutional obligations remain with the faction and retain their deadlines. The selected SP-04 successor receives the treaty mandate only for a same-faction resolution without a regency. Dispute, absence of a successor, a foreign heir or regency leaves a vacancy. The heir must be free and capable to act. The handoff resets that party’s peace vote and leaves the political roster and other offices unchanged. See the [succession cases](../tests/Simulation.Core.Tests/DiplomaticSuccessionTests.cs).
+
+[DiplomaticOfferQuery](../src/Game.Application/DiplomaticOfferQuery.cs) rechecks player control, membership, availability and representation on every read. A participant sees terms, signatures, performance, cohesion, the shared fund and their own balance. The cached view omits private funds of other parties, command and succession evidence. The [observer tests](../tests/Game.Application.Tests/DiplomaticOfferTests.cs) cover changes of control, departure and cache invalidation.
+
+The offer assessment scores one proposed set of clauses. Payment value equals face value, vassalage 60, alliance and claim recognition 30, peace and non-aggression 20, other clauses 10. The score adds incoming benefits and subtracts outgoing costs and five points per prior counterparty breach on each incoming clause, capped at ten breaches per counterparty per clause. Aggregate breach counts inform risk without revealing other negotiations. Affordability compares the party’s own balance with total exposure including guarantees. Neither a high score nor a positive balance signs an offer.
+
+### Verify diplomacy
+
+The [save guide](SIMULATION.md#save-behavior) covers schema 34. After locked restore, run the decisions, migration, succession, access and performance cases together.
+
+```bash
+dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedName~Diplomatic
+```

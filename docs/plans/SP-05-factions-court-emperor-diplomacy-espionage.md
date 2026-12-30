@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05D accepted |
+| Status | Active — SP-05E verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -128,7 +128,20 @@ The [imperial rules](../POLITICS.md#sp-05d-imperial-edicts-and-legal-grants) cov
 
 [SP-05D verification](../evidence/SP-05D-EXACT-SHA-7a18194.md) passed at `7a181949fdc0049d955f9d0b659d5b7bbfae9ce6` on local Apple Silicon and hosted macOS arm64 and Windows x64. The fourth acceptance criterion is met. In the territorial appointment tests, accepting the edict gives the recipient a legal claim. The rival faction retains control and the local appointee remains in office.
 
-Treaties, espionage and war integration remain later work. SP-06 remains blocked by the full SP-05 gate.
+## SP-05E treaties and coalitions
+
+The fourth workstream covers the [negotiation and coalition rules](../POLITICS.md#sp-05e-treaties-and-coalitions). The fifth acceptance criterion requires enforceable commitments, independent decisions by each member and a defined outcome when a signatory dies.
+
+| Gate | Required evidence |
+|---|---|
+| Negotiation | Validate clauses and references, bounded evaluation, competing signatures, counteroffers, rejection, authority loss and expiry. |
+| Performance of terms | Show conserved funds, one payment per pledge, vassalage constraints, default, surety, separate peace, withdrawal, cohesion and joint settlement. Keep legal agreements independent of control and custody. |
+| Continuity | Distinguish personal and institutional terms. Cover a selected successor, a dispute, vacancy, outside-faction succession and regency with the actual SP-04 resolution. |
+| Knowledge and timing | Recheck the controlled signatory before returning a cached offer. Exercise a 1,000-character, 20-faction workload with a turn under three seconds and a cached view under 100 ms on the local Mac. |
+| Persistence | Verify the populated schema-33 fixture, registration, canonical ordering, retained diagnostics, stale pending decisions, tier transitions, recovery and deterministic replay. |
+| Platform | Verify the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 including tests, native import, export, launch and inspection of both packages. |
+
+Espionage, coups and integration with campaign warfare remain later work. SP-06 remains blocked by the full SP-05 gate.
 
 ## Edge cases and failure handling
 

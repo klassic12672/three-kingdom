@@ -37,6 +37,8 @@ public interface IWorldQuery
 
     IAuthoritativeImperialQuery Imperial { get; }
 
+    IAuthoritativeDiplomaticQuery Diplomacy { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -61,6 +63,7 @@ public sealed class WorldState : IWorldQuery
         new(SubfactionSystem.SystemId, SubfactionSystem.Version),
         new(CourtSystem.SystemId, CourtSystem.Version),
         new(ImperialSystem.SystemId, ImperialSystem.Version),
+        new(DiplomaticSystem.SystemId, DiplomaticSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -87,7 +90,8 @@ public sealed class WorldState : IWorldQuery
         PoliticalWorldSnapshot politics,
         SubfactionGovernanceSnapshot subfactionGovernance,
         CourtWorldSnapshot courts,
-        ImperialWorldSnapshot imperial)
+        ImperialWorldSnapshot imperial,
+        DiplomaticWorldSnapshot diplomacy)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -132,6 +136,7 @@ public sealed class WorldState : IWorldQuery
         SubfactionGovernance = new SubfactionWorldState(subfactionGovernance, Politics, Characters, calendar.Date);
         Courts = new CourtWorldState(courts, Politics, Characters, Careers, SubfactionGovernance, calendar.Date);
         Imperial = new ImperialWorldState(imperial, Politics, Courts, Characters, Geography, calendar.Date);
+        Diplomacy = new DiplomaticWorldState(diplomacy, Politics, Characters, CharacterSuccessions, Geography.Graph, calendar.Date);
     }
 
     private void ValidateCharacterEducationAttainmentGuardianships()
@@ -251,6 +256,8 @@ public sealed class WorldState : IWorldQuery
 
     public ImperialWorldState Imperial { get; }
 
+    public DiplomaticWorldState Diplomacy { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -283,6 +290,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeCourtQuery IWorldQuery.Courts => Courts;
 
     IAuthoritativeImperialQuery IWorldQuery.Imperial => Imperial;
+
+    IAuthoritativeDiplomaticQuery IWorldQuery.Diplomacy => Diplomacy;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -470,7 +479,8 @@ public sealed class WorldState : IWorldQuery
         PoliticalWorldSnapshot? politics = null,
         SubfactionGovernanceSnapshot? subfactionGovernance = null,
         CourtWorldSnapshot? courts = null,
-        ImperialWorldSnapshot? imperial = null)
+        ImperialWorldSnapshot? imperial = null,
+        DiplomaticWorldSnapshot? diplomacy = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -489,7 +499,8 @@ public sealed class WorldState : IWorldQuery
             politics ?? PoliticalWorldSnapshot.Empty,
             subfactionGovernance ?? SubfactionGovernanceSnapshot.Empty,
             courts ?? CourtWorldSnapshot.Empty,
-            imperial ?? ImperialWorldSnapshot.Empty);
+            imperial ?? ImperialWorldSnapshot.Empty,
+            diplomacy ?? DiplomaticWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -523,6 +534,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.SubfactionGovernance is null
             || snapshot.Courts is null
             || snapshot.Imperial is null
+            || snapshot.Diplomacy is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -569,6 +581,14 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(ImperialSystem.SystemId, ImperialSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == DiplomaticSystem.SystemId)
+            && snapshot.Diplomacy is { ContractVersion: DiplomaticSystem.Version, Funds.Count: 0, Ledger.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is DiplomaticCommandPayload)
+            && snapshot.LastEventPhase != ResolutionPhase.DiplomaticReview)
+        {
+            versions = [.. versions, new SystemVersion(DiplomaticSystem.SystemId, DiplomaticSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -599,7 +619,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.Politics,
             snapshot.SubfactionGovernance,
             snapshot.Courts,
-            snapshot.Imperial)
+            snapshot.Imperial,
+            snapshot.Diplomacy)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -651,6 +672,10 @@ public sealed class WorldState : IWorldQuery
                     throw new SimulationValidationException("Imperial action predates the current calendar.");
                 }
                 world.Imperial.ValidatePending(pending, imperial);
+            }
+            else if (pending.Payload is DiplomaticCommandPayload diplomatic)
+            {
+                world.Diplomacy.ValidatePending(pending, diplomatic, snapshot.Calendar.Date);
             }
         }
 
@@ -881,6 +906,7 @@ public sealed class WorldState : IWorldQuery
         SubfactionGovernance = SubfactionGovernance.CaptureSnapshot(),
         Courts = Courts.CaptureSnapshot(),
         Imperial = Imperial.CaptureSnapshot(),
+        Diplomacy = Diplomacy.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -930,6 +956,9 @@ public sealed class WorldState : IWorldQuery
                 or SupplyProducedEventPayload
                 or ArmySupplyConsumedEventPayload:
                 Geography.Apply(campaignEvent.Payload, campaignEvent.ResolutionDate);
+                break;
+            case DiplomaticResolvedEventPayload diplomatic:
+                Diplomacy.Apply(campaignEvent, diplomatic);
                 break;
             case ImperialResolvedEventPayload imperial:
                 Imperial.Apply(campaignEvent, imperial);
@@ -3729,6 +3758,12 @@ public sealed class WorldState : IWorldQuery
             throw new SimulationValidationException($"Event '{campaignEvent.EventId}' has an unregistered resolution phase.");
         }
 
+        if (campaignEvent.Phase == ResolutionPhase.DiplomaticReview
+            && campaignEvent.Payload is not DiplomaticResolvedEventPayload { Decision.Request.Action: DiplomaticAction.Review })
+        {
+            throw new SimulationValidationException("Only the automatic treaty review may use the diplomatic review phase.");
+        }
+
         if (campaignEvent.Phase == ResolutionPhase.ImperialReview
             && campaignEvent.Payload is not ImperialResolvedEventPayload { Request.Action: ImperialAction.Audit })
         {
@@ -4272,7 +4307,7 @@ public sealed class WorldState : IWorldQuery
             || !command.IssuingActor.IsValid
             || !command.IssuedDate.IsValid
             || !Enum.IsDefined(command.Phase)
-            || command.Phase == ResolutionPhase.ImperialReview
+            || command.Phase is ResolutionPhase.ImperialReview or ResolutionPhase.DiplomaticReview
             || command.Payload is null))
         {
             throw new SimulationValidationException("Snapshot contains an invalid pending command.");

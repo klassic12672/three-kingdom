@@ -63,6 +63,7 @@ public sealed class CampaignSimulation
                     ResolutionPhase.Systems => World.PlanCharacterComingOfAgeCommands(date)
                         .Concat(World.Imperial.PlanAudits(date, phase)).ToArray(),
                     ResolutionPhase.ImperialReview => World.Imperial.PlanAudits(date, phase).ToArray(),
+                    ResolutionPhase.DiplomaticReview => World.Diplomacy.PlanReviews(date),
                     _ => [],
                 };
                 foreach (CampaignCommand generated in generatedCommands)
@@ -134,6 +135,11 @@ public sealed class CampaignSimulation
             issues.Add(new("invalid_actor_id", "Issuing actor ID is invalid."));
         }
 
+        if (command.CommandId.IsValid && command.CommandId.Value.StartsWith(DiplomaticSystem.ReviewPrefix, StringComparison.Ordinal))
+        {
+            issues.Add(new("reserved_command_id", "Diplomatic review command IDs are reserved."));
+        }
+
         if (World.ContainsCommand(command.CommandId))
         {
             issues.Add(new("duplicate_command_id", $"Command ID '{command.CommandId}' is already pending."));
@@ -156,6 +162,11 @@ public sealed class CampaignSimulation
         if (!Enum.IsDefined(command.Phase))
         {
             issues.Add(new("unregistered_phase", $"Resolution phase '{command.Phase}' is not registered."));
+        }
+
+        if (command.Phase == ResolutionPhase.DiplomaticReview)
+        {
+            issues.Add(new("reserved_phase", "Treaty review is a system-only phase."));
         }
 
         if (command.Phase == ResolutionPhase.ImperialReview)
@@ -196,6 +207,23 @@ public sealed class CampaignSimulation
                 break;
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
+                break;
+            case DiplomaticCommandPayload diplomatic:
+                if (command.Phase != ResolutionPhase.Commands || diplomatic.Action == DiplomaticAction.Review)
+                {
+                    issues.Add(new("diplomatic_phase", "Treaty review is reserved for automatic decisions."));
+                }
+                else if (command.CommandId.IsValid && command.IssuedDate.IsValid)
+                {
+                    try
+                    {
+                        _ = World.Diplomacy.Plan(command, diplomatic);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        issues.Add(new("invalid_diplomatic_action", exception.Message));
+                    }
+                }
                 break;
             case ImperialCommandPayload imperial:
                 if (command.Phase != ResolutionPhase.Commands || imperial.Action == ImperialAction.Audit)
@@ -745,6 +773,19 @@ public sealed class CampaignSimulation
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
                     break;
+                case DiplomaticCommandPayload diplomatic:
+                    try
+                    {
+                        var outcome = World.Diplomacy.Plan(command, diplomatic);
+                        payload = outcome;
+                        affected = World.Diplomacy.AffectedIds(outcome);
+                    }
+                    catch (SimulationValidationException exception) when (diplomatic.Action != DiplomaticAction.Review)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
+                    break;
                 case ImperialCommandPayload imperial:
                     try
                     {
@@ -1162,6 +1203,11 @@ public sealed class CampaignSimulation
             return command.IssuingActor == CharacterComingOfAgeSystem.AuthoritativeActorId;
         }
 
+        if (command.Payload is DiplomaticCommandPayload { Action: DiplomaticAction.Review })
+        {
+            return command.IssuingActor == DiplomaticSystem.ReviewActor;
+        }
+
         if (command.Payload is ImperialCommandPayload { Action: ImperialAction.Audit })
         {
             return command.IssuingActor == ImperialSystem.AuditActorId;
@@ -1172,6 +1218,7 @@ public sealed class CampaignSimulation
             or SubfactionDecisionCommandPayload
             or CourtDecisionCommandPayload
             or ImperialCommandPayload
+            or DiplomaticCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1185,6 +1232,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is DiplomaticCommandPayload)
+        {
+            return DiplomaticSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is ImperialCommandPayload)
         {
             return ImperialSystem.EventId(command.IssuedDate, command.CommandId);

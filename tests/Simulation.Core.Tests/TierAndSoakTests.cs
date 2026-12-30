@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 33 adds the empty imperial register and its system registration to canonical state.
-        Assert.Equal("06d3985bb83ca5c7a5addf58b7ce00873de548a075efb29107621d23d6045174", result.Checksum.Value);
+        // Schema 34 adds the empty diplomatic ledger and its system registration to canonical state.
+        Assert.Equal("e67580c6e94cd76f4ca899462b59e62653e27d5ed44c4900c2ec1b1b82679ada", result.Checksum.Value);
     }
 
     [Theory]
