@@ -1,0 +1,148 @@
+{
+  "implementation": "6b7d853f1596958dafde0982c4b7c5f3df1b04ef",
+  "artifacts": [
+    [
+      "macos",
+      "arm64",
+      "0c651d3b27d813e3ee9c511214ae8dca58e2bf73e5d9f58c43902d427767b097",
+      "b1036fafe9ab6193bcee537f1ddffc3c15e083fb2731ec8c248f69c6e4e1e763",
+      "867eabf2ddc96c70f881e19e08a235835b9cdf11446c46da548b1f55c32d3a3a",
+      207
+    ],
+    [
+      "windows",
+      "x86_64",
+      "f7676bbd43ff38cc10debecde6c002fef9a5c8bfab4c5c1d73ce5dbba0f8a235",
+      "65b0c548df623546a9427ee61ecc7db3d0e7f51820aa8c409ac2112f6e6cb8fa",
+      "dcfa5c0a1728e7faaa0e4d4a935e764d8a7e75551b41da777737fd879492e356",
+      203
+    ]
+  ],
+  "manifest": [
+    {
+      "packId": "core:base",
+      "version": "0.2.0",
+      "checksum": "f6024dea64ac6db0ae3af3bdc134a449e6f68223f89e98657e7dab120aa656ef",
+      "requiredForSimulation": true
+    },
+    {
+      "packId": "core:characters_191",
+      "version": "0.1.0",
+      "checksum": "503d9509db7c4436abd45ef6d73d83325ccc0ea4bc37b95799257f06b9436047",
+      "requiredForSimulation": true
+    }
+  ],
+  "registry": "dd89eec2bda2ac32ae7548cb428f7f7e43db9387054a277101d9964e17efb3a8",
+  "characters": "908dc79441af60f3fba18297df21e78ff2d70d6d7c9baabab540e6818127a5ac",
+  "geography": "9d3a04a4d3328e47cd8df0146f7c21a04438cf676505ac5e4e125e6605eed609",
+  "captures": {
+    "00-map-ko": {
+      "subject": null,
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "d8f13ce602f3c06a52d5667ce9a2674693aa54ebce50e993c922a4a02b47fbf0"
+    },
+    "01-cao_cao-ko": {
+      "subject": "year191/cao_cao",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "25cf569019bbd743c8f433c90568133a1e5690d3e566f8fa41b0adcf3de781e1"
+    },
+    "01-cao_cao-en": {
+      "subject": "year191/cao_cao",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "37b99af7ed2a842866b4106cbc0b3688591e024b5d862f9b13fa30c477575dd5"
+    },
+    "02-cao_song-ko": {
+      "subject": "year191/cao_song",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "238938a06561478ca148ec5dfa2088b8f3561c2f98c732d50a8206463d3203fe"
+    },
+    "02-cao_song-en": {
+      "subject": "year191/cao_song",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "baf8725f4ad2ae9a85c899bc7671d76be2e5684bd59fefc0c256f527b37fa48b"
+    },
+    "03-lady_bian-ko": {
+      "subject": "year191/lady_bian",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "cc8f0fd7d7d345917a5d5ea83fa21a3a4297e87500a2e71c04d0fd5cb6578b3d"
+    },
+    "03-lady_bian-en": {
+      "subject": "year191/lady_bian",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "5f4d4aa5d37cec9469004c019ecaf7724d5ab6938b54a74fb5dd20f58bcbfec8"
+    },
+    "04-cao_ang-ko": {
+      "subject": "year191/cao_ang",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "b2b9e369e57513a2a46f3d8a97787a9d89ab0da19697885db61f594a9b4f95c8"
+    },
+    "04-cao_ang-en": {
+      "subject": "year191/cao_ang",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "127de30a641a1acfad2b346d6ac267fc38dda659aa55536606b9697e3344bd90"
+    },
+    "05-cao_pi-ko": {
+      "subject": "year191/cao_pi",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "b54f2e136fdcf93179cdac5630293d8db402fa521a15240386a1eb99ed228a0b"
+    },
+    "05-cao_pi-en": {
+      "subject": "year191/cao_pi",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "efbfb998b453121b6bef9a627bcb608a8ad996dc225c2fe1df43c72b40a10783"
+    },
+    "06-shen_an-ko": {
+      "subject": "custom/shen_an",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "6982a43721e708484d947d36bb0b8d17c58c7eeab3c6397db12b0b28240f0a2b"
+    },
+    "06-shen_an-en": {
+      "subject": "custom/shen_an",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "52ab8b0ebe5fc5dcd8b6cece39c58d024cca08fd6ad64cc2630bcbfa4c060b55"
+    },
+    "07-shen_yue-ko": {
+      "subject": "custom/shen_yue",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "6679c535261278d80f560ce89f6782e75584fe0d636628a4abb56b3854fdfe5f"
+    },
+    "07-shen_yue-en": {
+      "subject": "custom/shen_yue",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "3adaaae8917760868f54390ce234de053d4350fd82a8eea047851a0997b2fe57"
+    },
+    "08-shen_yi-ko": {
+      "subject": "custom/shen_yi",
+      "scale": 100,
+      "locale": "ko-KR",
+      "sha256": "0b3a492881d7c7661a47a161dfb852f7244a033f92482556af1bf6f0be3d64b5"
+    },
+    "08-shen_yi-en": {
+      "subject": "custom/shen_yi",
+      "scale": 100,
+      "locale": "en-US",
+      "sha256": "3f762984691e346d74fc29423ce62dfe4ff1c7e4c74322fd6a70699786f3020f"
+    },
+    "09-large-en": {
+      "subject": "year191/cao_cao",
+      "scale": 140,
+      "locale": "en-US",
+      "sha256": "7bcdddc362b905a9b834c7d6295825cab85373c3a973fcdf16a7bbfc18b96fb6"
+    }
+  }
+}
