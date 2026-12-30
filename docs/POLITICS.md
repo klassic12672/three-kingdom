@@ -49,6 +49,8 @@ dotnet test tests/Repository.Tests -c Release --no-restore --filter FullyQualifi
 
 ## SP-05B officers, funds and internal autonomy
 
+[SP-05B verification](evidence/SP-05B-EXACT-SHA-e4a6243.md) passed at `e4a6243` on local Apple Silicon and hosted macOS arm64 and Windows x64.
+
 The [decision contracts](../src/Simulation.Core/SubfactionContracts.cs) implement negotiated financial autonomy within one major faction. A scenario initializes a finite `FactionBudget` per participating faction. Its unallocated reserve is the total minus the sum of balances held by its subfactions. An omitted budget has zero funds. Institutional balances never draw from private character accounts. The first package implementing these rules is available through the simulation and application queries. It includes no new player controls or historical alignments.
 
 | Decision | Actor | Effect |

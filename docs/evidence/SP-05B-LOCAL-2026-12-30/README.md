@@ -1,6 +1,6 @@
 # SP-05B local verification — subfaction governance
 
-**Local working tree, 2026-12-30.** The base revision is `050fccdac092d729ec9017d2ef09a2d2d1675c43`. The local build manifest records that parent. The uncommitted package is identified by its [29-file SHA-256 inventory](inputs.json), whose own SHA-256 is `fc088f2523006168690d1277eb9dc7e492b1ec40053d3e2e7292b733a95c8722`. The inventory excludes this report. This run supplies no hosted or physical Windows evidence.
+**Local working tree, 2026-12-30.** The base revision is `050fccdac092d729ec9017d2ef09a2d2d1675c43`. The local build manifest records that parent. The uncommitted package is identified by its [29-file SHA-256 inventory](inputs.json), whose own SHA-256 is `fc088f2523006168690d1277eb9dc7e492b1ec40053d3e2e7292b733a95c8722`. The inventory excludes this report. This run supplies no hosted or physical Windows evidence. The [subsequent verification report](../SP-05B-EXACT-SHA-e4a6243.md) covers the committed implementation and both hosted artifacts.
 
 ## Scope
 
@@ -58,4 +58,4 @@ The two runs used opposite command submission orders. Each run submitted 1,400 d
 | 7 | Propose aid | 100 | 7.591 | 3.191 | `a143370ab52b96ae95865f64d07a097ad110ce636992e81037ba2ef6537436b8` |
 | 8 | Endorse and pay | 100 | 8.888 | 3.008 | `d6da1c857a65b61801be4a58bc6c38f4555fa4fae14a0372336340447dd5f760` |
 
-Final checksum for each run was `d6da1c857a65b61801be4a58bc6c38f4555fa4fae14a0372336340447dd5f760`. Exact-revision hosted verification remains a separate gate.
+Final checksum for each run was `d6da1c857a65b61801be4a58bc6c38f4555fa4fae14a0372336340447dd5f760`. The separate hosted report records the subsequent decision.

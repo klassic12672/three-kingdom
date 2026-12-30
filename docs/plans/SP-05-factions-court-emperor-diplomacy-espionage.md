@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05B verification |
+| Status | Active — SP-05B accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -92,6 +92,8 @@ This step completes the internal resource and agenda decisions of the first work
 | Persistence | Schema 30→31, preserved service decisions, replay, tier changes, source authentication and recovery |
 | Platform | Local gates and Apple Silicon export plus hosted tests, export, smoke and artifact inspection at the implementation revision |
 
+[SP-05B verification](../evidence/SP-05B-EXACT-SHA-e4a6243.md) passed at `e4a62435333623917b73f6d1feb5a9f6fec221ba` on local Apple Silicon and hosted macOS arm64 and Windows x64. The second acceptance criterion is met through the steward’s consent and endorsement, a finite treasury, competing objectives and the change in approval authority after recognition.
+
 Recognition here grants internal financial discretion. Sovereign recognition, court offices, treaties, espionage, rebellion and war integration remain open. SP-06 remains blocked by the complete SP-05 gate.
 
 ## Edge cases and failure handling
@@ -121,7 +123,7 @@ Recognition here grants internal financial discretion. Sovereign recognition, co
 ## Acceptance criteria
 
 - [x] Characters can lead loyal retinues while serving within another faction.
-- [ ] Subfactions possess meaningful officers, resources, agendas, and paths to autonomy or control.
+- [x] Subfactions possess meaningful officers, resources, agendas, and paths to autonomy or control.
 - [ ] Courts and offices influence decisions rather than acting only as passive bonuses.
 - [ ] Imperial grants create legal effects without transferring actual control automatically.
 - [ ] Clause-based treaties and coalitions resolve obligations, contributions, breaches, and succession.
