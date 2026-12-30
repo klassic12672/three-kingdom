@@ -1329,7 +1329,7 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
         }
     }
 
-    private RelationshipDimensions GetCurrentDimensions(EntityId subjectId, EntityId targetId)
+    internal RelationshipDimensions GetCurrentDimensions(EntityId subjectId, EntityId targetId)
     {
         if (!subjects.TryGetValue(subjectId, out SubjectRelationshipHistory? history))
         {

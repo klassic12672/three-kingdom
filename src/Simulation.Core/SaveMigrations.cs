@@ -70,6 +70,7 @@ public sealed class SaveSchemaRegistry
             new SaveMigrationV31ToV32(),
             new SaveMigrationV32ToV33(),
             new SaveMigrationV33ToV34(),
+            new SaveMigrationV34ToV35(),
         ]).ToArray();
         if (registered.Any(item => item.ToSchemaVersion != item.FromSchemaVersion + 1))
         {
@@ -139,7 +140,7 @@ public sealed class SaveSchemaRegistry
 
     internal static void ValidateHistoricalSourceChecksum(JsonObject source, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 33)
+        if (schemaVersion is < 1 or > 34)
         {
             throw new SaveCompatibilityException($"Save schema {schemaVersion} has no historical checksum contract.");
         }
@@ -164,9 +165,14 @@ public sealed class SaveSchemaRegistry
             throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 33 imperial data.");
         }
 
-        if (ContainsDiplomaticData(source))
+        if (schemaVersion < 34 && ContainsDiplomaticData(source))
         {
             throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 34 diplomacy data.");
+        }
+
+        if (ContainsEspionageData(source))
+        {
+            throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 35 espionage data.");
         }
 
         ValidateHistoricalSourceShape(source, schemaVersion);
@@ -317,6 +323,24 @@ public sealed class SaveSchemaRegistry
         successions["campaignContinuity"] = null;
     }
 
+    private static bool ContainsEspionageData(JsonNode? node) => node switch
+    {
+        JsonObject obj => obj.ContainsKey("espionage") || obj.ContainsKey("missionId") || obj.ContainsKey("handlerRevision")
+            || obj.ContainsKey("colluding") || obj.ContainsKey("contactTrust") || obj.ContainsKey("disruptedOn")
+            || obj.ContainsKey("blockedUntil") || obj.ContainsKey("reportId") || obj.ContainsKey("serviceRevision")
+            || (obj["phase"] is JsonValue phase && phase.TryGetValue<int>(out var phaseId)
+                && phaseId == (int)ResolutionPhase.EspionageReview)
+            || (obj["lastEventPhase"] is JsonValue last && last.TryGetValue<int>(out var lastId)
+                && lastId == (int)ResolutionPhase.EspionageReview)
+            || IsSystemId(obj, EspionageSystem.SystemId)
+            || obj["$type"]?.GetValue<string>() is EspionageSystem.CommandType or EspionageSystem.EventType
+            || obj["commandType"]?.GetValue<string>() == EspionageSystem.CommandType
+            || obj["eventType"]?.GetValue<string>() == EspionageSystem.EventType
+            || obj.Any(entry => ContainsEspionageData(entry.Value)),
+        JsonArray array => array.Any(ContainsEspionageData),
+        _ => false,
+    };
+
     private static bool ContainsDiplomaticData(JsonNode? node) => node switch
     {
         JsonObject obj => obj.ContainsKey("diplomacy") || obj.ContainsKey("treatyId") || obj.ContainsKey("clauseId")
@@ -441,9 +465,13 @@ public sealed class SaveSchemaRegistry
         {
             ValidateCourtShape(snapshot, systemVersions);
         }
-        if (schemaVersion == 33)
+        if (schemaVersion >= 33)
         {
             ValidateImperialShape(snapshot, systemVersions);
+        }
+        if (schemaVersion == 34)
+        {
+            ValidateDiplomaticShape(snapshot, systemVersions);
         }
 
         if (schemaVersion < 25
@@ -565,7 +593,7 @@ public sealed class SaveSchemaRegistry
                     $"Save schema 27 requires exactly one '{CharacterSuccessionSystem.SystemId}@3' system-version registration.");
             }
         }
-        else if (schemaVersion is >= 28 and <= 33)
+        else if (schemaVersion is >= 28 and <= 34)
         {
             JsonObject characterSuccessions = RequireHistoricalObject(
                 snapshot,
@@ -671,7 +699,7 @@ public sealed class SaveSchemaRegistry
                 $"Schema {schemaVersion} unexpectedly contains schema 10 character-marriage data.");
         }
 
-        if (schemaVersion is >= 10 and <= 33)
+        if (schemaVersion is >= 10 and <= 34)
         {
             ValidateCharacterMarriageSnapshotShape(
                 RequireHistoricalObject(
@@ -1206,6 +1234,19 @@ public sealed class SaveSchemaRegistry
         }
     }
 
+    private static void ValidateDiplomaticShape(JsonObject snapshot, IEnumerable<JsonObject> systemVersions)
+    {
+        if (snapshot["diplomacy"] is not JsonObject diplomacy
+            || !HasInt(diplomacy, "contractVersion") || diplomacy["contractVersion"]!.GetValue<int>() != DiplomaticSystem.Version
+            || !IsObjectArray(diplomacy["funds"]) || !IsObjectArray(diplomacy["ledger"])
+            || diplomacy["ledger"]!.AsArray().Any(d => d!["request"] is not JsonObject || !IsObjectArray(d["handoffs"]))
+            || systemVersions.Count(v => IsSystemId(v, DiplomaticSystem.SystemId)) != 1
+            || !systemVersions.Any(v => IsSystemVersion(v, DiplomaticSystem.SystemId, DiplomaticSystem.Version)))
+        {
+            throw new SaveCompatibilityException("Save requires a complete diplomatic snapshot and one supported system.");
+        }
+    }
+
     private static void ValidateCurrentSaveShape(JsonObject source)
     {
         string[] requiredEnvelopeArrays =
@@ -1300,13 +1341,16 @@ public sealed class SaveSchemaRegistry
         ValidateGovernanceShape(snapshot, systemVersions.OfType<JsonObject>());
         ValidateCourtShape(snapshot, systemVersions.OfType<JsonObject>());
         ValidateImperialShape(snapshot, systemVersions.OfType<JsonObject>());
-        if (snapshot["diplomacy"] is not JsonObject diplomacy
-            || !HasInt(diplomacy, "contractVersion") || diplomacy["contractVersion"]!.GetValue<int>() != DiplomaticSystem.Version
-            || !IsObjectArray(diplomacy["funds"]) || !IsObjectArray(diplomacy["ledger"])
-            || systemVersions.OfType<JsonObject>().Count(v => IsSystemId(v, DiplomaticSystem.SystemId)) != 1
-            || !systemVersions.OfType<JsonObject>().Any(v => IsSystemVersion(v, DiplomaticSystem.SystemId, DiplomaticSystem.Version)))
+        ValidateDiplomaticShape(snapshot, systemVersions.OfType<JsonObject>());
+        if (snapshot["espionage"] is not JsonObject espionage
+            || !HasInt(espionage, "contractVersion") || espionage["contractVersion"]!.GetValue<int>() != EspionageSystem.Version
+            || !IsObjectArray(espionage["operations"])
+            || espionage["operations"]!.AsArray().Any(item => item!["decision"] is not JsonObject decision
+                || decision["request"] is not JsonObject || decision["evidence"] is not JsonObject)
+            || systemVersions.OfType<JsonObject>().Count(v => IsSystemId(v, EspionageSystem.SystemId)) != 1
+            || !systemVersions.OfType<JsonObject>().Any(v => IsSystemVersion(v, EspionageSystem.SystemId, EspionageSystem.Version)))
         {
-            throw new SaveCompatibilityException("Current save requires a complete diplomatic snapshot and one supported system.");
+            throw new SaveCompatibilityException("Current save requires a complete espionage snapshot and one supported system.");
         }
 
         if (!systemVersions.Any(IsCurrentRelationshipSystemVersion))
@@ -7447,6 +7491,27 @@ public sealed class SaveMigrationV33ToV34 : ISaveMigration
             new SystemVersion(DiplomaticSystem.SystemId, DiplomaticSystem.Version), CanonicalJson.Options));
         var migrated = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)
             ?? throw new SaveCompatibilityException("Migrated schema 34 snapshot is empty.");
+        source["checksum"] = SimulationChecksum.ComputeForSaveSchema(migrated, ToSchemaVersion).Value;
+        source["schemaVersion"] = ToSchemaVersion;
+        return source;
+    }
+}
+
+public sealed class SaveMigrationV34ToV35 : ISaveMigration
+{
+    public int FromSchemaVersion => 34;
+
+    public int ToSchemaVersion => 35;
+
+    public JsonObject Migrate(JsonObject source)
+    {
+        SaveSchemaRegistry.ValidateHistoricalSourceChecksum(source, FromSchemaVersion);
+        var snapshot = source["snapshot"]!.AsObject();
+        snapshot["espionage"] = JsonSerializer.SerializeToNode(EspionageWorldSnapshot.Empty, CanonicalJson.Options);
+        snapshot["systemVersions"]!.AsArray().Add(JsonSerializer.SerializeToNode(
+            new SystemVersion(EspionageSystem.SystemId, EspionageSystem.Version), CanonicalJson.Options));
+        var migrated = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)
+            ?? throw new SaveCompatibilityException("Migrated schema 35 snapshot is empty.");
         source["checksum"] = SimulationChecksum.Compute(migrated).Value;
         source["schemaVersion"] = ToSchemaVersion;
         return source;

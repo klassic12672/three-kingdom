@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 34 adds the empty diplomatic ledger and its system registration to canonical state.
-        Assert.Equal("e67580c6e94cd76f4ca899462b59e62653e27d5ed44c4900c2ec1b1b82679ada", result.Checksum.Value);
+        // Schema 35 adds the empty espionage journal and its system registration to canonical state.
+        Assert.Equal("f9091dca6c4c0ff34e39251562b262aa6dd6cc3b91b4ddfb2bd3762be0f1aba8", result.Checksum.Value);
     }
 
     [Theory]

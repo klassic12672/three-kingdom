@@ -12,6 +12,17 @@ internal static class PoliticalSaveAssertions
         AddCourt(expectedSnapshot);
         AddImperial(expectedSnapshot);
         AddDiplomacy(expectedSnapshot);
+        AddEspionage(expectedSnapshot);
+    }
+
+    internal static void AddEspionage(JsonObject snapshot)
+    {
+        snapshot["espionage"] = JsonSerializer.SerializeToNode(EspionageWorldSnapshot.Empty, SimulationJson.CreateOptions());
+        snapshot["systemVersions"]!.AsArray().Add(new JsonObject
+        {
+            ["systemId"] = EspionageSystem.SystemId,
+            ["version"] = EspionageSystem.Version,
+        });
     }
 
     internal static void AddDiplomacy(JsonObject snapshot)
@@ -68,6 +79,17 @@ internal static class PoliticalSaveAssertions
 
     internal static void ProjectBeforePolitics(JsonObject snapshot)
     {
+        Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(EspionageWorldSnapshot.Empty,
+            SimulationJson.CreateOptions()), snapshot["espionage"]));
+        snapshot.Remove("espionage");
+        var versionsBeforeEspionage = snapshot["systemVersions"]!.AsArray();
+        var espionage = versionsBeforeEspionage.SingleOrDefault(v => v?["systemId"]?.GetValue<string>() == EspionageSystem.SystemId);
+        if (espionage is not null)
+        {
+            Assert.Equal(EspionageSystem.Version, espionage["version"]!.GetValue<int>());
+            versionsBeforeEspionage.Remove(espionage);
+        }
+
         Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(DiplomaticWorldSnapshot.Empty,
             SimulationJson.CreateOptions()), snapshot["diplomacy"]));
         snapshot.Remove("diplomacy");

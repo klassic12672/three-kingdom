@@ -48,6 +48,8 @@ internal sealed class TestWorldQuery : IWorldQuery
 
     public IAuthoritativeDiplomaticQuery Diplomacy => throw new NotSupportedException();
 
+    public IAuthoritativeEspionageQuery Espionage => throw new NotSupportedException();
+
     public bool TryGetEntity(
         EntityId id,
         [NotNullWhen(true)] out SyntheticEntitySnapshot? entity)

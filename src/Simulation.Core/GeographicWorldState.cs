@@ -100,6 +100,8 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
     internal EntityId? ControllerAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.ControllerId;
 
+    internal long? StoresAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.Stores;
+
     public bool TryGetArmy(EntityId id, [NotNullWhen(true)] out ArmyGeographicState? army)
     {
         if (armies.TryGetValue(id, out ArmyGeographicState? stored))

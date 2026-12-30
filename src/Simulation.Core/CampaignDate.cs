@@ -129,4 +129,5 @@ public enum ResolutionPhase
     EndOfDay = 400,
     ImperialReview = 500,
     DiplomaticReview = 600,
+    EspionageReview = 700,
 }

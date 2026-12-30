@@ -135,6 +135,11 @@ public sealed partial class DiplomaticWorldState
                 risk += Math.Min(10, GetBreachCount(c.FromFactionId)) * 5;
             }
         }
+        // Only an exposed operation changes the target's assessment. Private suspicions stay private.
+        foreach (var other in agreement.Terms.Parties)
+        {
+            risk += 15 * Math.Min(3, espionage.GetExposureCount(other, factionId));
+        }
         return new(benefits, costs, risk, GetBalance(factionId) >= exposure);
     }
 

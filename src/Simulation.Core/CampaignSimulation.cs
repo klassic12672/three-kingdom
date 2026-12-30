@@ -64,6 +64,7 @@ public sealed class CampaignSimulation
                         .Concat(World.Imperial.PlanAudits(date, phase)).ToArray(),
                     ResolutionPhase.ImperialReview => World.Imperial.PlanAudits(date, phase).ToArray(),
                     ResolutionPhase.DiplomaticReview => World.Diplomacy.PlanReviews(date),
+                    ResolutionPhase.EspionageReview => World.Espionage.PlanReviews(date),
                     _ => [],
                 };
                 foreach (CampaignCommand generated in generatedCommands)
@@ -140,6 +141,11 @@ public sealed class CampaignSimulation
             issues.Add(new("reserved_command_id", "Diplomatic review command IDs are reserved."));
         }
 
+        if (command.CommandId.IsValid && command.CommandId.Value.StartsWith(EspionageSystem.ReviewPrefix, StringComparison.Ordinal))
+        {
+            issues.Add(new("reserved_command_id", "Spy review command IDs are reserved."));
+        }
+
         if (World.ContainsCommand(command.CommandId))
         {
             issues.Add(new("duplicate_command_id", $"Command ID '{command.CommandId}' is already pending."));
@@ -162,6 +168,11 @@ public sealed class CampaignSimulation
         if (!Enum.IsDefined(command.Phase))
         {
             issues.Add(new("unregistered_phase", $"Resolution phase '{command.Phase}' is not registered."));
+        }
+
+        if (command.Phase == ResolutionPhase.EspionageReview)
+        {
+            issues.Add(new("reserved_phase", "Espionage review is a system-only phase."));
         }
 
         if (command.Phase == ResolutionPhase.DiplomaticReview)
@@ -204,9 +215,30 @@ public sealed class CampaignSimulation
                 break;
             case SupplyOrderPayload supply:
                 AddIssues(World.Geography.ValidateSupplyOrder(supply), issues);
+                if (command.IssuedDate.IsValid && World.Espionage.IsDepotDisrupted(supply.SourceStopId, command.IssuedDate))
+                {
+                    issues.Add(new("disrupted_depot", "This depot cannot dispatch supplies on that day."));
+                }
                 break;
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
+                break;
+            case EspionageCommandPayload spy:
+                if (command.Phase != ResolutionPhase.Commands || spy.Action == SpyAction.Review)
+                {
+                    issues.Add(new("espionage_phase", "Spy reviews are reserved for automatic decisions."));
+                }
+                else if (command.CommandId.IsValid && command.IssuedDate.IsValid)
+                {
+                    try
+                    {
+                        _ = World.Espionage.Plan(command, spy);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        issues.Add(new("invalid_espionage_action", exception.Message));
+                    }
+                }
                 break;
             case DiplomaticCommandPayload diplomatic:
                 if (command.Phase != ResolutionPhase.Commands || diplomatic.Action == DiplomaticAction.Review)
@@ -761,6 +793,12 @@ public sealed class CampaignSimulation
                     affected = [retreat.ArmyId, retreat.PreferredStopId];
                     break;
                 case SupplyOrderPayload supply:
+                    if (World.Espionage.IsDepotDisrupted(supply.SourceStopId, date))
+                    {
+                        payload = new CommandCancelledEventPayload("disrupted_depot", "The depot cannot dispatch supplies.");
+                        affected = [];
+                        break;
+                    }
                     payload = World.Geography.PlanSupplyTransfer(supply, date);
                     affected = supply.RouteIds
                         .Append(supply.SourceStopId)
@@ -772,6 +810,19 @@ public sealed class CampaignSimulation
                 case ChangeControlCommandPayload control:
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
+                    break;
+                case EspionageCommandPayload spy:
+                    try
+                    {
+                        var outcome = World.Espionage.Plan(command, spy);
+                        payload = outcome;
+                        affected = EspionageWorldState.AffectedIds(outcome);
+                    }
+                    catch (SimulationValidationException exception) when (spy.Action != SpyAction.Review)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
                     break;
                 case DiplomaticCommandPayload diplomatic:
                     try
@@ -1203,6 +1254,11 @@ public sealed class CampaignSimulation
             return command.IssuingActor == CharacterComingOfAgeSystem.AuthoritativeActorId;
         }
 
+        if (command.Payload is EspionageCommandPayload { Action: SpyAction.Review })
+        {
+            return command.IssuingActor == EspionageSystem.ReviewActor;
+        }
+
         if (command.Payload is DiplomaticCommandPayload { Action: DiplomaticAction.Review })
         {
             return command.IssuingActor == DiplomaticSystem.ReviewActor;
@@ -1219,6 +1275,7 @@ public sealed class CampaignSimulation
             or CourtDecisionCommandPayload
             or ImperialCommandPayload
             or DiplomaticCommandPayload
+            or EspionageCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1232,6 +1289,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is EspionageCommandPayload)
+        {
+            return EspionageSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is DiplomaticCommandPayload)
         {
             return DiplomaticSystem.EventId(command.IssuedDate, command.CommandId);

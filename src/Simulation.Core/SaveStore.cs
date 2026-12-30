@@ -234,6 +234,7 @@ public sealed class SaveStore
             restored.Courts.ValidateDiagnostics(envelope);
             restored.Imperial.ValidateDiagnostics(envelope);
             restored.Diplomacy.ValidateDiagnostics(envelope);
+            restored.Espionage.ValidateDiagnostics(envelope);
         }
         catch (SimulationValidationException exception)
         {

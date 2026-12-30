@@ -39,6 +39,8 @@ public interface IWorldQuery
 
     IAuthoritativeDiplomaticQuery Diplomacy { get; }
 
+    IAuthoritativeEspionageQuery Espionage { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -64,6 +66,7 @@ public sealed class WorldState : IWorldQuery
         new(CourtSystem.SystemId, CourtSystem.Version),
         new(ImperialSystem.SystemId, ImperialSystem.Version),
         new(DiplomaticSystem.SystemId, DiplomaticSystem.Version),
+        new(EspionageSystem.SystemId, EspionageSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -91,7 +94,8 @@ public sealed class WorldState : IWorldQuery
         SubfactionGovernanceSnapshot subfactionGovernance,
         CourtWorldSnapshot courts,
         ImperialWorldSnapshot imperial,
-        DiplomaticWorldSnapshot diplomacy)
+        DiplomaticWorldSnapshot diplomacy,
+        EspionageWorldSnapshot espionage)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -136,7 +140,10 @@ public sealed class WorldState : IWorldQuery
         SubfactionGovernance = new SubfactionWorldState(subfactionGovernance, Politics, Characters, calendar.Date);
         Courts = new CourtWorldState(courts, Politics, Characters, Careers, SubfactionGovernance, calendar.Date);
         Imperial = new ImperialWorldState(imperial, Politics, Courts, Characters, Geography, calendar.Date);
-        Diplomacy = new DiplomaticWorldState(diplomacy, Politics, Characters, CharacterSuccessions, Geography.Graph, calendar.Date);
+        Espionage = new EspionageWorldState(espionage, rootSeed, Politics, Characters, Relationships,
+            SubfactionGovernance, Geography, CharacterSuccessions, calendar.Date);
+        Diplomacy = new DiplomaticWorldState(diplomacy, Politics, Characters, CharacterSuccessions,
+            Geography.Graph, Espionage, calendar.Date);
     }
 
     private void ValidateCharacterEducationAttainmentGuardianships()
@@ -258,6 +265,8 @@ public sealed class WorldState : IWorldQuery
 
     public DiplomaticWorldState Diplomacy { get; }
 
+    public EspionageWorldState Espionage { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -292,6 +301,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeImperialQuery IWorldQuery.Imperial => Imperial;
 
     IAuthoritativeDiplomaticQuery IWorldQuery.Diplomacy => Diplomacy;
+
+    IAuthoritativeEspionageQuery IWorldQuery.Espionage => Espionage;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -480,7 +491,8 @@ public sealed class WorldState : IWorldQuery
         SubfactionGovernanceSnapshot? subfactionGovernance = null,
         CourtWorldSnapshot? courts = null,
         ImperialWorldSnapshot? imperial = null,
-        DiplomaticWorldSnapshot? diplomacy = null)
+        DiplomaticWorldSnapshot? diplomacy = null,
+        EspionageWorldSnapshot? espionage = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -500,7 +512,8 @@ public sealed class WorldState : IWorldQuery
             subfactionGovernance ?? SubfactionGovernanceSnapshot.Empty,
             courts ?? CourtWorldSnapshot.Empty,
             imperial ?? ImperialWorldSnapshot.Empty,
-            diplomacy ?? DiplomaticWorldSnapshot.Empty);
+            diplomacy ?? DiplomaticWorldSnapshot.Empty,
+            espionage ?? EspionageWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -535,6 +548,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.Courts is null
             || snapshot.Imperial is null
             || snapshot.Diplomacy is null
+            || snapshot.Espionage is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -589,6 +603,14 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(DiplomaticSystem.SystemId, DiplomaticSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == EspionageSystem.SystemId)
+            && snapshot.Espionage is { ContractVersion: EspionageSystem.Version, Operations.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is EspionageCommandPayload)
+            && snapshot.LastEventPhase != ResolutionPhase.EspionageReview)
+        {
+            versions = [.. versions, new SystemVersion(EspionageSystem.SystemId, EspionageSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -620,7 +642,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.SubfactionGovernance,
             snapshot.Courts,
             snapshot.Imperial,
-            snapshot.Diplomacy)
+            snapshot.Diplomacy,
+            snapshot.Espionage)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -676,6 +699,10 @@ public sealed class WorldState : IWorldQuery
             else if (pending.Payload is DiplomaticCommandPayload diplomatic)
             {
                 world.Diplomacy.ValidatePending(pending, diplomatic, snapshot.Calendar.Date);
+            }
+            else if (pending.Payload is EspionageCommandPayload spy)
+            {
+                world.Espionage.ValidatePending(pending, spy, snapshot.Calendar.Date);
             }
         }
 
@@ -907,6 +934,7 @@ public sealed class WorldState : IWorldQuery
         Courts = Courts.CaptureSnapshot(),
         Imperial = Imperial.CaptureSnapshot(),
         Diplomacy = Diplomacy.CaptureSnapshot(),
+        Espionage = Espionage.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -952,10 +980,19 @@ public sealed class WorldState : IWorldQuery
             case MovementEventPayload
                 or InterceptionEventPayload
                 or ControlChangedEventPayload
-                or SupplyTransferredEventPayload
                 or SupplyProducedEventPayload
                 or ArmySupplyConsumedEventPayload:
                 Geography.Apply(campaignEvent.Payload, campaignEvent.ResolutionDate);
+                break;
+            case SupplyTransferredEventPayload supply:
+                if (Espionage.IsDepotDisrupted(supply.SourceStopId, campaignEvent.ResolutionDate))
+                {
+                    throw new SimulationValidationException("A disrupted depot cannot dispatch supplies.");
+                }
+                Geography.Apply(supply, campaignEvent.ResolutionDate);
+                break;
+            case EspionageResolvedEventPayload spy:
+                Espionage.Apply(campaignEvent, spy);
                 break;
             case DiplomaticResolvedEventPayload diplomatic:
                 Diplomacy.Apply(campaignEvent, diplomatic);
@@ -3758,6 +3795,12 @@ public sealed class WorldState : IWorldQuery
             throw new SimulationValidationException($"Event '{campaignEvent.EventId}' has an unregistered resolution phase.");
         }
 
+        if (campaignEvent.Phase == ResolutionPhase.EspionageReview
+            && campaignEvent.Payload is not EspionageResolvedEventPayload { Decision.Request.Action: SpyAction.Review })
+        {
+            throw new SimulationValidationException("Only automatic spy reviews may use the espionage review phase.");
+        }
+
         if (campaignEvent.Phase == ResolutionPhase.DiplomaticReview
             && campaignEvent.Payload is not DiplomaticResolvedEventPayload { Decision.Request.Action: DiplomaticAction.Review })
         {
@@ -4307,7 +4350,7 @@ public sealed class WorldState : IWorldQuery
             || !command.IssuingActor.IsValid
             || !command.IssuedDate.IsValid
             || !Enum.IsDefined(command.Phase)
-            || command.Phase is ResolutionPhase.ImperialReview or ResolutionPhase.DiplomaticReview
+            || command.Phase is ResolutionPhase.ImperialReview or ResolutionPhase.DiplomaticReview or ResolutionPhase.EspionageReview
             || command.Payload is null))
         {
             throw new SimulationValidationException("Snapshot contains an invalid pending command.");

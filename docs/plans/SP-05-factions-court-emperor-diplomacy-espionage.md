@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05E accepted |
+| Status | Active — SP-05F verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -143,7 +143,20 @@ The fourth workstream covers the [negotiation and coalition rules](../POLITICS.m
 
 [SP-05E verification](../evidence/SP-05E-EXACT-SHA-b0454f9.md) passed at `b0454f975fc470926fbfa67e067d3823eb323242` on local Apple Silicon and hosted macOS arm64 and Windows x64. The fifth acceptance criterion is met. Ratified terms govern contributions, surety, breach and peace. A successor’s mandate depends on the actual succession decision and the obligations that survive it.
 
-Espionage, coups and integration with campaign warfare remain later work. SP-06 remains blocked by the full SP-05 gate.
+## SP-05F espionage and counterintelligence
+
+The fifth workstream implements [character-based espionage](../POLITICS.md#sp-05f-espionage-and-counterintelligence). The sixth acceptance criterion requires uncertain reports and consequences for political or military decisions.
+
+| Gate | Evidence required |
+|---|---|
+| Agency and authority | Offer, consent, refusal, recall, real service cover, loyalty, contact trust, changes of control and loss of cover. |
+| Information | Reproduce partial, mistaken and fabricated reports. Verify observation dates, aging, role-specific disclosure and the absence of hidden mission or allegiance leaks. |
+| Consequences | Test voluntary double agency, collusion, counterintelligence, exposure changing diplomatic risk, time-limited disruption and competing orders at an actual depot. |
+| Persistence | Migrate the populated schema-34 fixture. Verify pending replay, deterministic evidence, invalid histories, tier changes, diagnostic eviction and recovery. |
+| Performance | On the local Mac resolve ten concurrent missions in a 1,000-character, 20-faction scenario with turns under three seconds and cached reads under 100 ms. Record save and load costs separately. |
+| Platform | Check the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 including tests, Godot import, native export, launch and package inspection. |
+
+Coups, defections and political integration with campaign warfare remain open. SP-06 remains blocked by the full SP-05 gate.
 
 ## Edge cases and failure handling
 

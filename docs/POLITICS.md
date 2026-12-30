@@ -210,3 +210,70 @@ The [save guide](SIMULATION.md#save-behavior) covers schema 34. After locked res
 ```bash
 dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedName~Diplomatic
 ```
+
+## SP-05F espionage and counterintelligence
+
+The [espionage contracts](../src/Simulation.Core/EspionageContracts.cs) use existing campaign characters and stops. The [application query](../src/Game.Application/IntelligenceQuery.cs) separates private operational facts from what a character has learned. The 191 scenario and map have no new assignments or espionage controls.
+
+### Recruiting an agent
+
+A ruler offers a named member of their own faction a mission at a stop held by another faction. The ruler cannot appoint themselves. Only the recruit can accept or decline. An unanswered offer expires at the end of the seventh day after the offer. Acceptance sets a new deadline 42 days later. The agent may quit and the handler may recall them. Closing the operation releases its participants. The `mission:` ID is derived by `EspionageSystem.MissionId` from the sponsor and recruitment command. A new assignment requires a fresh command. A rival cannot register an operation under a guessed foreign ID.
+
+A courier has access 1. A clerk needs an active term of service with the target faction and starts at access 2. The mission records the service revision. A dismissal followed by another appointment cannot restore that cover. Recruitment never changes personal employment, faction membership or service. Losing the stop, either ruler’s availability, the agent, an invited contact or the required service ends an open mission at daily review. Death, incapacity and captivity all prevent action.
+
+At acceptance the simulation reads the agent’s directional trust and resentment toward each ruler. Affinity equals trust minus resentment. Loyalty begins at 50 plus half the difference between affinity toward the sponsor and affinity toward the target, truncated toward zero and clamped to 0–100. The ruler’s opinion of the agent cannot stand in for the agent’s loyalty.
+
+### Reports and divided loyalties
+
+The agent observes first and sends later. Only one unsent note can be held. The latest delivered report stays available while a new note is pending. Observing the target’s unallocated internal reserve requires access 2 or higher. A courier can observe the stores at the assigned stop without help.
+
+| Reported quantity | Empty | Low | Moderate | High |
+|---|---:|---:|---:|---:|
+| Local stores | 0 | 1–999 | 1,000–3,999 | 4,000 or more |
+| Faction reserve | 0 | 1–24 | 25–99 | 100 or more |
+
+Confidence starts at 40, adds 15 per access level and one fifth of loyalty, and subtracts one fifth of accumulated suspicion after observation. Both divisions use integer arithmetic. The result is clamped to 15–90. The campaign seed, mission, revision and topic determine a reproducible draw from 0 to 99. A draw below confidence yields an accurate band. A draw below the integer midpoint of confidence and 100 in the remaining range yields an incomplete report with an unknown quantity. Other draws yield a mistaken adjacent band. Validation and replay leave the campaign’s random streams unchanged.
+
+An agent with loyalty at most 60, no pending note and no local contact can approach the target ruler. The ruler can expose the agent or accept their double service. A double agent deliberately reports a false band and receives protection from the target’s patrols. The handler sees no truth label, turncoat flag or private revision counter. A confident report can still be false.
+
+Reports retain their observation and delivery dates, original claim and access at observation. Displayed confidence falls by two points per campaign day since observation, including time in transit, down to zero. A delayed report is never refreshed from live stocks.
+
+### Collusion and counterintelligence
+
+An agent can invite one distinct member of the target faction other than its ruler. That person must consent before access increases by one or a depot can be disrupted. A contact whose resentment toward the agent exceeds their trust cannot agree. They can denounce the operation. Invitations and offers do not reserve a contact. Accepting an assignment or agreeing to collude requires the person to have no other active intelligence duty. Declining one offer cannot release an unrelated duty.
+
+| Action | Suspicion added |
+|---|---:|
+| Invite a contact | 15 |
+| Observe stores | 20 |
+| Observe the reserve | 30 |
+| Send a report | 10 |
+| Disrupt dispatches | 45 |
+
+A defending ruler can order a seven-day watch at a controlled stop without naming a suspect. A watch cannot overlap another watch for the same faction and stop. It adds 50 to the detection check while active. Suspicion itself accumulates across actions. A total of at least 100 exposes an unprotected agent before that action takes effect.
+
+For example, a courier recruits a contact and receives consent. The invitation added 15 suspicion. An attempt to disrupt the depot adds 45. With no patrol the total is 60 and dispatches stop for seven days. Under a watch the total is 110. The agent is exposed and the convoy can proceed. The [disruption tests](../tests/Simulation.Core.Tests/EspionageDisruptionTests.cs) exercise both outcomes.
+
+Successful disruption closes the operation. The effect applies to outbound shipments at that stop while the affected faction controls it, from the day of disruption through the next six days. Orders already waiting are checked again before dispatch. Changing an order’s faction label does not change who controls the stores. Other depots and a new controller retain their normal permissions. No stores, appointments or territory change hands automatically.
+
+An exposed operation adds 15 risk points to the target faction’s assessment of a treaty involving the sponsor, capped at 45 per sponsor. This is independent of treaty breach counts. Undiscovered assignments and unexposed double agents have no diplomatic penalty.
+
+### Access to intelligence
+
+`IntelligenceQuery.ReadKnown()` lists only operations available to the currently controlled person. `Read(missionId)` checks the same authority before returning a cached view. `ReadWatch(stopId)` reports the defending ruler’s own patrol without disclosing hidden missions.
+
+| Observer | Information available |
+|---|---|
+| Handler | Assignment, status, a revision for recall and the last delivered claim |
+| Agent | Own cover, access, suspicion, loyalty, contact, allegiance, pending and delivered claims |
+| Invited contact | Location and invitation or participation status while the mission remains open |
+| Defending ruler | The lead once approached or after exposure, and the opportunity to answer a pending approach |
+| Other characters | No mission view |
+
+Campaign control, living status, freedom, capacity and live cover are rechecked. Answering one invitation uses a single-use revision. A handler’s counter advances on acceptance, delivery or closure. Field activity does not advance it. The [observer tests](../tests/Game.Application.Tests/IntelligenceQueryTests.cs) cover aging, secrecy, changes of control and ended control.
+
+After locked restore, run the [field decisions](../tests/Simulation.Core.Tests/EspionageDecisionTests.cs), [persistence cases](../tests/Simulation.Core.Tests/EspionageSaveTests.cs), role checks and [performance workload](../tests/Game.Application.Tests/IntelligencePerformanceTests.cs) together.
+
+```bash
+dotnet test ThreeKingdom.slnx -c Release --no-restore --filter 'FullyQualifiedName~Espionage|FullyQualifiedName~Intelligence'
+```

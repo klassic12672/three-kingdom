@@ -7,6 +7,7 @@ namespace Simulation.Core;
 public sealed partial class DiplomaticWorldState : IAuthoritativeDiplomaticQuery
 {
     private readonly PoliticalWorldState politics;
+    private readonly IAuthoritativeEspionageQuery espionage;
     private readonly IAuthoritativeCharacterWorldQuery characters;
     private readonly IAuthoritativeCharacterSuccessionWorldQuery succession;
     private readonly GeographicGraph graph;
@@ -23,9 +24,10 @@ public sealed partial class DiplomaticWorldState : IAuthoritativeDiplomaticQuery
 
     internal DiplomaticWorldState(DiplomaticWorldSnapshot snapshot, PoliticalWorldState politics,
         IAuthoritativeCharacterWorldQuery characters, IAuthoritativeCharacterSuccessionWorldQuery succession,
-        GeographicGraph graph, CampaignDate date)
+        GeographicGraph graph, IAuthoritativeEspionageQuery espionage, CampaignDate date)
     {
         this.politics = politics;
+        this.espionage = espionage;
         this.characters = characters;
         this.succession = succession;
         this.graph = graph;
