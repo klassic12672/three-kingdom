@@ -68,7 +68,7 @@ public sealed partial class CourtWorldState
         {
             if (seat is null) return;
             if (seat.ContractVersion != CourtSystem.Version || seat.OfficeId != office
-                || !EligibleMember(d, seat.HolderId) || seat.AppointmentRevision < 2
+                || !EligibleMember(d, seat.HolderId, seat.AppointmentRevision - 1) || seat.AppointmentRevision < 2
                 || seat.Influence is < 0 or > 3 || seat.Satisfaction is < -2 or > 2
                 || (seat.AppointmentRevision == state.Revision && (seat.Influence != 1 || seat.Satisfaction != 0)))
             {
@@ -103,7 +103,7 @@ public sealed partial class CourtWorldState
 
         if (state.Nomination is { } nomination
             && (!IsOffice(d, nomination.OfficeId) || Occupant(state, nomination.OfficeId) is not null
-                || !EligibleMember(d, nomination.CandidateId) || state.HeldBy(nomination.CandidateId) is not null
+                || !EligibleMember(d, nomination.CandidateId, nomination.NominationRevision - 1) || state.HeldBy(nomination.CandidateId) is not null
                 || nomination.NominationRevision == 2
                 || nomination.NominationRevision <= (state.Ruling?.DecisionRevision ?? 0)
                 || nomination.NominationRevision <= (state.First?.AppointmentRevision ?? 0)
@@ -122,8 +122,9 @@ public sealed partial class CourtWorldState
 
         if (state.Ruling is { } ruling)
         {
-            if (ruling.RulerId != Ruler(d) || !EligibleMember(d, ruling.SponsorId)
-                || !EligibleMember(d, ruling.ReviewerId) || ruling.SponsorId == ruling.ReviewerId
+            if (ruling.RulerId != Ruler(d, ruling.DecisionRevision - 1)
+                || !EligibleMember(d, ruling.SponsorId, ruling.DecisionRevision - 1)
+                || !EligibleMember(d, ruling.ReviewerId, ruling.DecisionRevision - 1) || ruling.SponsorId == ruling.ReviewerId
                 || ruling.ReserveFloor < 0 || ruling.ReserveFloor > reserve
                 || ruling.Advice is not (CouncilStage.Supported or CouncilStage.Appealed)
                 || ruling.DecisionRevision < (ruling.Advice == CouncilStage.Appealed ? 8 : 7)
@@ -159,7 +160,7 @@ public sealed partial class CourtWorldState
             Source(motion.FilingCommandId, motion.FiledOn, motion.FilingRevision);
             // An old patronage record can be folded. If retained, it must cover the appeal.
             if (validatePatronage && motion.PatronageBondId is EntityId patronageId
-                && !CanExplainDiscount(patronageId, Ruler(d), motion.SponsorId, date))
+                && !CanExplainDiscount(patronageId, Ruler(d, state.Revision - 1), motion.SponsorId, date))
             {
                 throw new SimulationValidationException("Retained patronage does not support this appeal.");
             }
@@ -216,7 +217,7 @@ public sealed partial class CourtWorldState
             {
                 throw new SimulationValidationException("Invalid court command diagnostics.");
             }
-            ValidateRequest(state.Definition, command.IssuingActor, request);
+            ValidateRequest(state.Definition, command.IssuingActor, request, queued: true);
         }
 
         if (courts.Count == 0 && !envelope.DiagnosticEvents.Any(e => e.Payload is CourtDecidedEventPayload))

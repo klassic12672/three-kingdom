@@ -279,3 +279,56 @@ After locked restore, run the [field decisions](../tests/Simulation.Core.Tests/E
 ```bash
 dotnet test ThreeKingdom.slnx -c Release --no-restore --filter 'FullyQualifiedName~Espionage|FullyQualifiedName~Intelligence'
 ```
+
+## SP-05G coups, defections and independence
+
+A [garrison mandate](../src/Simulation.Core/CrisisContracts.cs) binds a named faction member, an existing army and one stop. The scenario supplies these assignments. The historical 191 bookmark has no new mandates, characters or crisis controls.
+
+### Preparing a political challenge
+
+The organizer creates a proposal with a fresh ID derived from the organizer and source command. A ruler cannot appoint themselves as their own challenger. Gate access belongs to the actual local appointee. A sitting officer at the parent court must attest the document during the same tenure. Reappointment does not restore an old witness mandate.
+
+| Plan | Organizer | Required commitments | Successful outcome |
+|---|---|---|---|
+| Coup | A bloc leader outside the council seats | The commander pledges troops, the local appointee opens access and a court officer attests | The organizer exercises executive authority in the faction court. |
+| Defection | The garrison commander | The commander pledges by organizing. The gatekeeper and officer must agree and the receiving executive must admit the force. | The named army and actual control of its station pass to the receiving faction. |
+| Rebellion | A bloc leader outside the council seats | A troop pledge, gate access, attestation and the confirmed steward’s backing | The force and seat pass to a new breakaway identity. External recognition requires a later decision. |
+
+The commander, gatekeeper, witness, incumbent and steward where required have distinct roles. A rebellion requires at least 20 units in the bloc treasury and no pending financial motion. The steward backs the plan at a specific mandate revision. This pledge commits political support without transferring funds.
+
+A named supporter can refuse or denounce the plan. The organizer can withdraw. A denunciation becomes public and damages the organizer’s standing. A pending plan expires at the end of the day 28 days after organization. Death, incapacity, capture, replacement of a witness, loss of authority, a change at the gate, loss of the required treasury mandate or a marching garrison can invalidate earlier preparations. The simulation rechecks them on execution and at the end of the day.
+
+### Resolving the attempt
+
+Only the organizer can launch a ready plan. The army must still be at the named seat under its original flag, have no active or planned route and hold positive supplies covering at least three days of demand. The [contest rules](../src/Simulation.Core/CrisisTransitions.cs) use integer arithmetic. Ties favor the incumbent.
+
+| Support for the challenger | Points |
+|---|---|
+| Committed strength | One per 20 troops, up to 150 |
+| Witness’s trust in the organizer | One per five points of directional trust |
+| Active imperial territorial claim | 20 for the organizer at that exact seat |
+| Political standing | Prior prestige plus legitimacy, limited to −10 through +10 |
+
+Resistance starts at 40. Add one point per ten points of local acceptance and one per 20 troops in other stationary forces of the incumbent at the contested stop, up to 150 military points. For example, 1,800 committed troops against local acceptance of 500 and no other defenders produce a 90–90 tie. With trust of 90 from the witness, the same force scores 108 and prevails. Reversing the trust direction does not help.
+
+### Authority and consequences
+
+After a coup, court nominations, dismissals and final council decisions belong to the acting executive. The court records which revision was in force at the transfer. Earlier rulings keep the original issuer. A pending order from the displaced executive can be loaded but will cancel if that person has lost authority. The formal faction roster, service, imperial custody, existing treaties and personal employment keep their own sources of authority. If the acting executive dies, a recorded review ends the temporary mandate and restores the formal ruler’s court authority. The restored ruler still needs to be alive, free and capable to act. This process does not select a new dynastic heir.
+
+A successful defection or rebellion moves one army and changes the controller of one stop. It preserves appointments, claims, local acceptance, occupation, stores, personal wealth, service, faction membership, routes and neighboring stops. A rejected attempt transfers nothing. The current garrison model supports a single military transfer per mandate. The geography system can subsequently change control of the seat.
+
+A rebel bloc’s treasury stays separate from further parent allocations and sibling aid. The designated outside faction’s current executive can recognize it while the new power holds the seat with its committed garrison. The decision names the province, seat, recognizing faction and ruler. It does not transfer any other territory. If the organizer dies before recognition, the revolt has no eligible claimant. It retains actual control until displaced. Loss of the seat before recognition suppresses the revolt and ends the separation of the internal budget. The new polity’s military identity and recognition are recorded independently of the original bloc roster.
+
+Public outcomes leave political memories. A failed or exposed attempt costs two prestige and one legitimacy. Seizing the court adds two prestige and one legitimacy. A defection or open revolt adds one prestige and costs one legitimacy. Recognition adds one prestige and two legitimacy. Suppression costs two prestige and one legitimacy. Each accepted defection or recognition increases the former parent’s assessment of treaty risk with the supporting faction by ten, up to 30 per counterpart.
+
+### Who can see a plot
+
+The [crisis query](../src/Game.Application/PoliticalCrisisQuery.cs) checks current player control, life, capacity and freedom on each read. A participant can discover the plan and their own commitment. The organizer sees the accumulated backing. An incumbent receives no private view merely because their authority is threatened. A receiving executive learns of a defection invitation. An outside ruler can consider recognition only once a rebellion becomes public. Public reports omit private commitments, source documents, troop evidence and individual witness identities.
+
+Run the [decision tests](../tests/Simulation.Core.Tests/CrisisDecisionTests.cs), [consequences](../tests/Simulation.Core.Tests/CrisisConsequenceTests.cs), [save cases](../tests/Simulation.Core.Tests/CrisisSaveTests.cs), [observer tests](../tests/Game.Application.Tests/PoliticalCrisisQueryTests.cs) and [performance workload](../tests/Game.Application.Tests/CrisisPerformanceTests.cs) after locked restore.
+
+```bash
+dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedName~Crisis
+```
+
+Full war declarations, coalition participation, tactical command, captured territory and peace integration remain in the seventh workstream.

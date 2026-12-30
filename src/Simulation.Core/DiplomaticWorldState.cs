@@ -8,6 +8,7 @@ public sealed partial class DiplomaticWorldState : IAuthoritativeDiplomaticQuery
 {
     private readonly PoliticalWorldState politics;
     private readonly IAuthoritativeEspionageQuery espionage;
+    private readonly CrisisWorldState crises;
     private readonly IAuthoritativeCharacterWorldQuery characters;
     private readonly IAuthoritativeCharacterSuccessionWorldQuery succession;
     private readonly GeographicGraph graph;
@@ -24,10 +25,11 @@ public sealed partial class DiplomaticWorldState : IAuthoritativeDiplomaticQuery
 
     internal DiplomaticWorldState(DiplomaticWorldSnapshot snapshot, PoliticalWorldState politics,
         IAuthoritativeCharacterWorldQuery characters, IAuthoritativeCharacterSuccessionWorldQuery succession,
-        GeographicGraph graph, IAuthoritativeEspionageQuery espionage, CampaignDate date)
+        GeographicGraph graph, IAuthoritativeEspionageQuery espionage, CrisisWorldState crises, CampaignDate date)
     {
         this.politics = politics;
         this.espionage = espionage;
+        this.crises = crises;
         this.characters = characters;
         this.succession = succession;
         this.graph = graph;

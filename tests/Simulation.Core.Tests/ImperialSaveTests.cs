@@ -32,7 +32,7 @@ public sealed class ImperialSaveTests : IDisposable
         Assert.Throws<SaveCompatibilityException>(() => store.Load(FileName));
         var recovered = store.LoadWithRecovery(FileName);
         Assert.Equal(FileName + ".1", recovered.SourcePath);
-        Assert.Equal(35, recovered.Envelope.SchemaVersion);
+        Assert.Equal(36, recovered.Envelope.SchemaVersion);
         Assert.Equal(primary, File.ReadAllBytes(FileName));
         Assert.Equal(backup, File.ReadAllBytes(FileName + ".1"));
     }
@@ -72,6 +72,12 @@ public sealed class ImperialSaveTests : IDisposable
         Assert.True(JsonNode.DeepEquals(expected, schema34));
         PoliticalSaveAssertions.AddEspionage(expected["snapshot"]!.AsObject());
         expected["schemaVersion"] = 35;
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 35).Value;
+        var schema35 = new SaveMigrationV34ToV35().Migrate((JsonObject)schema34.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema35));
+        PoliticalSaveAssertions.AddCrisis(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 36;
         expected["checksum"] = SimulationChecksum.Compute(
             expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, current));
@@ -140,7 +146,7 @@ public sealed class ImperialSaveTests : IDisposable
         Assert.True(sim.Submit(Order(sim, Recipient, Act.Comply)).IsValid);
         store.SaveAtomic(FileName, SaveEnvelope.Create("test", [], sim));
         var loaded = store.Load(FileName);
-        Assert.Equal(35, loaded.SchemaVersion);
+        Assert.Equal(36, loaded.SchemaVersion);
         var pending = Assert.Single(loaded.Snapshot.PendingCommands);
         Assert.Equal(ImperialSystem.CommandType, pending.CommandType);
         var replay = new CampaignSimulation(WorldState.Restore(loaded.Snapshot));

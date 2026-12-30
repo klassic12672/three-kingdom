@@ -177,6 +177,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 37. Complete — SP-05E treaties and coalitions are accepted at `b0454f975fc470926fbfa67e067d3823eb323242`. Hosted macOS and Windows each passed 1,565 tests, import, native export and smoke. Both downloaded packages passed inspection.
 38. Complete — SP-05F espionage and counterintelligence are accepted at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec`. Hosted macOS and Windows each passed 1,663 tests, import, native export and smoke. Both downloaded packages passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next political workstream covers coups, defections, subfaction rebellion and their consequences before the remaining war integration. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05G coups, defections and independence](POLITICS.md#sp-05g-coups-defections-and-independence) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

@@ -3,6 +3,7 @@ namespace Simulation.Core;
 public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
 {
     private readonly PoliticalWorldState politics;
+    private readonly CrisisWorldState crises;
     private readonly IAuthoritativeCharacterWorldQuery characters;
     private readonly IAuthoritativeCareerWorldQuery careers;
     private readonly SubfactionWorldState governance;
@@ -11,9 +12,10 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
 
     internal CourtWorldState(CourtWorldSnapshot snapshot, PoliticalWorldState politics,
         IAuthoritativeCharacterWorldQuery characters, IAuthoritativeCareerWorldQuery careers,
-        SubfactionWorldState governance, CampaignDate date)
+        SubfactionWorldState governance, CrisisWorldState crises, CampaignDate date)
     {
         this.politics = politics;
+        this.crises = crises;
         this.characters = characters;
         this.careers = careers;
         this.governance = governance;
@@ -52,6 +54,15 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
 
     internal void ValidateAllocation(SubfactionDecisionCommandPayload request)
     {
+        // The former parent cannot disburse to or draw on a breakaway treasury.
+        var recipient = request.Action == SubfactionAction.ProposeAid ? request.TargetId
+            : governance.GetMandate(request.SubfactionId)?.Motion?.BeneficiaryId;
+        if (crises.IsSeparated(request.SubfactionId)
+            || (recipient is EntityId target && crises.IsSeparated(target)
+                && request.Action is SubfactionAction.ProposeAid or SubfactionAction.Endorse or SubfactionAction.Approve))
+        {
+            throw new SimulationValidationException("Internal budgets cannot cross a political separation.");
+        }
         if (request is { Action: SubfactionAction.Allocate } && politics.GetSubfaction(request.SubfactionId) is { } bloc
             && request.Amount > governance.GetReserve(bloc.ParentFactionId) - GetReserveFloor(bloc.ParentFactionId))
         {
@@ -59,13 +70,18 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
         }
     }
 
-    private EntityId Ruler(CourtDefinition d) => politics.GetFaction(d.FactionId)!.LeaderCharacterId;
+    private EntityId Ruler(CourtDefinition d, long revision) =>
+        crises.ExecutiveAt(d.FactionId, revision)!.Value;
+
+    private static bool ExecutiveDecision(CourtAction action) => action is CourtAction.Nominate
+        or CourtAction.WithdrawNomination or CourtAction.Dismiss or CourtAction.Adopt or CourtAction.Reject;
 
     private static bool InNamespace(EntityId id, string prefix) =>
         id.IsValid && id.Value.StartsWith(prefix, StringComparison.Ordinal);
 
-    private bool EligibleMember(CourtDefinition d, EntityId id) =>
-        id != Ruler(d) && politics.RecordedMembership(id)?.FactionId == d.FactionId;
+    private bool EligibleMember(CourtDefinition d, EntityId id, long revision) =>
+        id != Ruler(d, revision) && id != politics.GetFaction(d.FactionId)!.LeaderCharacterId
+        && politics.RecordedMembership(id)?.FactionId == d.FactionId;
 
     private void RequireAvailable(EntityId id)
     {
@@ -86,14 +102,16 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
     private static CourtState Seat(CourtState state, EntityId officeId, OfficeTenure? tenure) =>
         state.Definition.FirstOfficeId == officeId ? state with { First = tenure } : state with { Second = tenure };
 
-    private void ValidateRequest(CourtDefinition d, EntityId actor, CourtDecisionCommandPayload request)
+    private void ValidateRequest(CourtDefinition d, EntityId actor, CourtDecisionCommandPayload request, bool queued = false)
     {
         if (!Enum.IsDefined(request.Action) || request.ExpectedRevision is < 0 or long.MaxValue
             || request.CourtId != d.CourtId
             || (request.Action is CourtAction.Nominate or CourtAction.Dismiss) != request.OfficeId.HasValue
             || (request.OfficeId.HasValue && !IsOffice(d, request.OfficeId))
             || (request.Action == CourtAction.Nominate) != request.CandidateId.HasValue
-            || (request.CandidateId is EntityId candidate && !EligibleMember(d, candidate))
+            || (request.CandidateId is EntityId candidate && !EligibleMember(d, candidate, request.ExpectedRevision)
+                && !(queued && crises.HeldExecutiveAt(d.FactionId, request.ExpectedRevision, actor)
+                    && actor != Ruler(d, request.ExpectedRevision) && candidate == Ruler(d, request.ExpectedRevision)))
             || (request.Action == CourtAction.ProposeReserve) != request.ReserveFloor.HasValue
             || request.ReserveFloor < 0 || request.ReserveFloor > governance.BudgetTotal(d.FactionId)
             || (request.PatronageBondId is EntityId bond
@@ -102,9 +120,10 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
             throw new SimulationValidationException("Invalid court decision, office or terms.");
         }
 
-        bool sovereign = request.Action is CourtAction.Nominate or CourtAction.WithdrawNomination
-            or CourtAction.Dismiss or CourtAction.Adopt or CourtAction.Reject;
-        if (sovereign ? actor != Ruler(d) : !EligibleMember(d, actor))
+        bool authorized = ExecutiveDecision(request.Action)
+            ? queued ? crises.HeldExecutiveAt(d.FactionId, request.ExpectedRevision, actor) : actor == Ruler(d, request.ExpectedRevision)
+            : EligibleMember(d, actor, request.ExpectedRevision);
+        if (!authorized)
         {
             throw new SimulationValidationException("The issuing character lacks authority at this court.");
         }
@@ -132,8 +151,9 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
         {
             throw new SimulationValidationException("Invalid pending court decision.");
         }
-        ValidateRequest(state.Definition, command.IssuingActor, request);
-        if (state.Revision == request.ExpectedRevision)
+        ValidateRequest(state.Definition, command.IssuingActor, request, queued: true);
+        if (state.Revision == request.ExpectedRevision && (!ExecutiveDecision(request.Action)
+            || command.IssuingActor == Ruler(state.Definition, request.ExpectedRevision)))
         {
             // A budget, patronage or condition change may have made a queued decision stale.
             _ = Transition(state, command.IssuingActor, request, command.CommandId, command.IssuedDate,
@@ -190,7 +210,7 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
             case CourtAction.Accept when nomination?.CandidateId == actor:
                 if (!historical)
                 {
-                    RequireAvailable(Ruler(d));
+                    RequireAvailable(Ruler(d, state.Revision));
                 }
                 var tenure = new OfficeTenure(CourtSystem.Version, nomination.OfficeId, actor, commandId,
                     date, next.Revision, Influence: 1, Satisfaction: 0);
@@ -233,7 +253,7 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
                 {
                     RequireAvailable(motion.ReviewerId);
                     if (request.PatronageBondId is EntityId bond && (!careers.TryGetPatronageBond(bond, out var patronage)
-                        || !patronage.IsActive || patronage.PatronCharacterId != Ruler(d)
+                        || !patronage.IsActive || patronage.PatronCharacterId != Ruler(d, state.Revision)
                         || patronage.BeneficiaryCharacterId != actor))
                     {
                         throw new SimulationValidationException("Appeal lacks the specified active patronage bond.");
@@ -294,7 +314,7 @@ public sealed partial class CourtWorldState : IAuthoritativeCourtQuery
     {
         var before = payload.Before;
         var d = before.Definition;
-        HashSet<EntityId> ids = [d.CourtId, d.FactionId, Ruler(d), payload.IssuingCharacterId];
+        HashSet<EntityId> ids = [d.CourtId, d.FactionId, Ruler(d, before.Revision), payload.IssuingCharacterId];
         foreach (var id in new EntityId?[] { payload.Request.CandidateId, payload.Request.OfficeId,
             before.Nomination?.CandidateId, before.Nomination?.OfficeId, before.First?.OfficeId, before.Second?.OfficeId,
             before.First?.HolderId, before.Second?.HolderId, payload.Request.PatronageBondId })

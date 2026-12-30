@@ -389,7 +389,7 @@ public sealed class CharacterInspectorTests
         var data = Sample;
         var original = CharacterSample191.CreateSimulation(data.Characters);
         var envelope = SaveEnvelope.Create("0.1.0", data.Manifests, original, DateTimeOffset.UnixEpoch);
-        Assert.Equal(35, envelope.SchemaVersion);
+        Assert.Equal(36, envelope.SchemaVersion);
         Assert.Equal(envelope.Checksum, SimulationChecksum.Compute(
             CharacterSample191.CreateSimulation(data.Characters).World.CaptureSnapshot()).Value);
         var folder = Directory.CreateTempSubdirectory("characters-191-");

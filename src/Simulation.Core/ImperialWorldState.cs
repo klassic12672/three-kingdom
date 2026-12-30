@@ -70,6 +70,34 @@ public sealed partial class ImperialWorldState : IAuthoritativeImperialQuery
     public IReadOnlyList<ImperialEdict> GetActiveGrants() =>
         grants.Values.Where(g => Living(g.RecipientId)).OrderBy(g => g.InstrumentId).ToArray();
 
+    internal ImperialEdict? AppointmentAt(EntityId stopId)
+    {
+        var slot = instruments.Values.SingleOrDefault(i => i.StopId == stopId);
+        return slot is null ? null : grants.GetValueOrDefault(slot.InstrumentId);
+    }
+
+    internal void ValidateCrisisAppointment(EntityId stop, EntityId organizer, CampaignDate date, CrisisContest contest)
+    {
+        var latest = AppointmentAt(stop);
+        var prior = contest.Appointment;
+        if (prior is null)
+        {
+            Require(contest.ImperialClaimId is null && (latest?.RecipientId != organizer
+                || latest.ClosedOn!.Value.CompareTo(date) >= 0), "Missing or unsupported imperial backing.");
+            return;
+        }
+
+        Require(Institution is not null && latest is not null && prior.Status == EdictStatus.Accepted
+            && prior.InstrumentId == latest.InstrumentId && prior.RecipientId == organizer,
+            "There is no corresponding territorial appointment.");
+        ValidateDocument(Institution, prior, closed: true);
+        Require(prior.ClosedOn!.Value.CompareTo(date) <= 0
+            && contest.ImperialClaimId == ImperialSystem.ClaimId(prior.IssuedOn, prior.IssueCommandId)
+            && (latest == prior || (!Living(organizer) && prior.ClosedRevision < latest.IssueRevision
+                && latest.IssuedOn.CompareTo(date) >= 0 && latest.RecipientId != organizer)),
+            "The appointment cannot support a claim at the time of the crisis.");
+    }
+
     public TerritorialClaim? GetClaim(EntityId stopId)
     {
         var slot = instruments.Values.SingleOrDefault(i => i.StopId == stopId);

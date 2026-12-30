@@ -65,6 +65,7 @@ public sealed class CampaignSimulation
                     ResolutionPhase.ImperialReview => World.Imperial.PlanAudits(date, phase).ToArray(),
                     ResolutionPhase.DiplomaticReview => World.Diplomacy.PlanReviews(date),
                     ResolutionPhase.EspionageReview => World.Espionage.PlanReviews(date),
+                    ResolutionPhase.CrisisReview => World.Crises.PlanReviews(date, World.Courts),
                     _ => [],
                 };
                 foreach (CampaignCommand generated in generatedCommands)
@@ -141,6 +142,11 @@ public sealed class CampaignSimulation
             issues.Add(new("reserved_command_id", "Diplomatic review command IDs are reserved."));
         }
 
+        if (command.CommandId.IsValid && command.CommandId.Value.StartsWith(CrisisSystem.ReviewPrefix, StringComparison.Ordinal))
+        {
+            issues.Add(new("reserved_command_id", "Crisis review command IDs are reserved."));
+        }
+
         if (command.CommandId.IsValid && command.CommandId.Value.StartsWith(EspionageSystem.ReviewPrefix, StringComparison.Ordinal))
         {
             issues.Add(new("reserved_command_id", "Spy review command IDs are reserved."));
@@ -168,6 +174,11 @@ public sealed class CampaignSimulation
         if (!Enum.IsDefined(command.Phase))
         {
             issues.Add(new("unregistered_phase", $"Resolution phase '{command.Phase}' is not registered."));
+        }
+
+        if (command.Phase == ResolutionPhase.CrisisReview)
+        {
+            issues.Add(new("reserved_phase", "Crisis review is a system-only phase."));
         }
 
         if (command.Phase == ResolutionPhase.EspionageReview)
@@ -222,6 +233,23 @@ public sealed class CampaignSimulation
                 break;
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
+                break;
+            case CrisisCommandPayload crisis:
+                if (command.Phase != ResolutionPhase.Commands || crisis.Action == CrisisAction.Review)
+                {
+                    issues.Add(new("crisis_phase", "Crisis reviews are reserved for automatic decisions."));
+                }
+                else if (command.CommandId.IsValid && command.IssuedDate.IsValid)
+                {
+                    try
+                    {
+                        _ = World.Crises.Plan(command, crisis, World.Courts, World.Imperial);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        issues.Add(new("invalid_crisis_action", exception.Message));
+                    }
+                }
                 break;
             case EspionageCommandPayload spy:
                 if (command.Phase != ResolutionPhase.Commands || spy.Action == SpyAction.Review)
@@ -811,6 +839,19 @@ public sealed class CampaignSimulation
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
                     break;
+                case CrisisCommandPayload crisis:
+                    try
+                    {
+                        var outcome = World.Crises.Plan(command, crisis, World.Courts, World.Imperial);
+                        payload = outcome;
+                        affected = CrisisWorldState.AffectedIds(outcome);
+                    }
+                    catch (SimulationValidationException exception) when (crisis.Action != CrisisAction.Review)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
+                    break;
                 case EspionageCommandPayload spy:
                     try
                     {
@@ -1254,6 +1295,11 @@ public sealed class CampaignSimulation
             return command.IssuingActor == CharacterComingOfAgeSystem.AuthoritativeActorId;
         }
 
+        if (command.Payload is CrisisCommandPayload { Action: CrisisAction.Review })
+        {
+            return command.IssuingActor == CrisisSystem.ReviewActor;
+        }
+
         if (command.Payload is EspionageCommandPayload { Action: SpyAction.Review })
         {
             return command.IssuingActor == EspionageSystem.ReviewActor;
@@ -1276,6 +1322,7 @@ public sealed class CampaignSimulation
             or ImperialCommandPayload
             or DiplomaticCommandPayload
             or EspionageCommandPayload
+            or CrisisCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1289,6 +1336,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is CrisisCommandPayload)
+        {
+            return CrisisSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is EspionageCommandPayload)
         {
             return EspionageSystem.EventId(command.IssuedDate, command.CommandId);

@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05F accepted |
+| Status | Active — SP-05G verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -158,7 +158,21 @@ The fifth workstream implements [character-based espionage](../POLITICS.md#sp-05
 
 [SP-05F verification](../evidence/SP-05F-EXACT-SHA-26c581e.md) passed at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec` on local Apple Silicon and hosted macOS arm64 and Windows x64. The sixth acceptance criterion is met. Reports can be partial, mistaken or fabricated. An accepted insider can help interrupt supplies. Exposure changes the defending ruler’s assessment of the sponsor.
 
-Coups, defections and political integration with campaign warfare remain open. SP-06 remains blocked by the full SP-05 gate.
+## SP-05G coups, defections and independence
+
+The sixth workstream covers [political crises and their aftermath](../POLITICS.md#sp-05g-coups-defections-and-independence). Accepting this package leaves the seventh criterion open until political conflict is integrated with campaign warfare.
+
+| Gate | Required evidence |
+|---|---|
+| Preparation | Check independent commitments, government and military authority, gate access, supplies, treasury consent, document provenance, competing orders and loss of participants. |
+| Execution | Test success and failure, military opposition, local acceptance, directional trust, imperial claims and standing. Distinguish control of the court, defection, rebellion, suppression and recognition. |
+| Campaign effects | Exercise new and displaced decision makers, actual control and army allegiance, preserved legal and personal relationships, protected funds and diplomatic risk. |
+| Knowledge | Check participant-only preparations, public outcomes, changes of control and the current outside executive’s recognition right. |
+| Compatibility | Preserve the populated schema-35 fixture, verify replay, tier transitions, pending decisions, tamper rejection, diagnostic eviction and recovery. |
+| Performance | Run ten concurrent defections across 20 factions and 1,000 people. Check the local three-second turn and 100 ms cached read budgets and record save and load timings. |
+| Platform | Verify the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 with tests, import, export, launch and inspection of both downloads. |
+
+War declarations, alliance participation, battle command, captured territory and peace remain in the seventh workstream. SP-06 still depends on full SP-05 acceptance.
 
 ## Edge cases and failure handling
 

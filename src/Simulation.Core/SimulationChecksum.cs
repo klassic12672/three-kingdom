@@ -18,7 +18,7 @@ public readonly record struct SimulationChecksum(string Value)
 
     internal static SimulationChecksum ComputeForSaveSchema(WorldSnapshot snapshot, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 34)
+        if (schemaVersion is < 1 or > 35)
         {
             throw new ArgumentOutOfRangeException(nameof(schemaVersion));
         }
@@ -64,7 +64,12 @@ public readonly record struct SimulationChecksum(string Value)
         // Schema 30 contains political memberships and service, without bloc governance.
         // Schema 33 predates the diplomatic funds and ordered treaty ledger.
         // Schema 34 predates the espionage journal.
-        canonical.Remove("espionage");
+        // Schema 35 predates the political crisis journal.
+        canonical.Remove("crises");
+        if (schemaVersion < 35)
+        {
+            canonical.Remove("espionage");
+        }
         if (schemaVersion < 34)
         {
             canonical.Remove("diplomacy");
@@ -387,7 +392,8 @@ public readonly record struct SimulationChecksum(string Value)
             }
 
             string? systemId = version["systemId"]?.GetValue<string>();
-            if (StringComparer.Ordinal.Equals(systemId, EspionageSystem.SystemId)
+            if (StringComparer.Ordinal.Equals(systemId, CrisisSystem.SystemId)
+                || (schemaVersion < 35 && StringComparer.Ordinal.Equals(systemId, EspionageSystem.SystemId))
                 || (schemaVersion < 34 && StringComparer.Ordinal.Equals(systemId, DiplomaticSystem.SystemId))
                 || (schemaVersion < 33 && StringComparer.Ordinal.Equals(systemId, ImperialSystem.SystemId))
                 || (schemaVersion < 32 && StringComparer.Ordinal.Equals(systemId, CourtSystem.SystemId))
@@ -506,6 +512,7 @@ public readonly record struct SimulationChecksum(string Value)
         Imperial = snapshot.Imperial.Canonicalize(),
         Diplomacy = snapshot.Diplomacy.Canonicalize(),
         Espionage = snapshot.Espionage.Canonicalize(),
+        Crises = snapshot.Crises.Canonicalize(),
     };
 
     private static RelationshipWorldSnapshot CanonicalizeRelationships(RelationshipWorldSnapshot snapshot) =>

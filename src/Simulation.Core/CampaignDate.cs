@@ -130,4 +130,5 @@ public enum ResolutionPhase
     ImperialReview = 500,
     DiplomaticReview = 600,
     EspionageReview = 700,
+    CrisisReview = 800,
 }

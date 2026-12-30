@@ -102,6 +102,28 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
     internal long? StoresAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.Stores;
 
+    internal EntityId? AppointeeAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.LegalAppointeeId;
+
+    internal int AcceptanceAt(EntityId stopId) => locations[stopId].LocalAcceptance;
+
+    internal long LoyalStrength(GarrisonMandate garrison) => armies.Values.Where(a => a.ArmyId != garrison.ArmyId
+        && a.FactionId == garrison.FactionId && a.CurrentStopId == garrison.StopId && a.ActiveRouteId is null)
+        .Sum(a => (long)a.Strength);
+
+    // Apply both sides of the verified crisis at once. No administrative, fiscal or legal fields move.
+    internal void TransferGarrison(GarrisonMandate garrison, EntityId controller)
+    {
+        if (!controller.IsValid || !locations.TryGetValue(garrison.StopId, out var seat)
+            || seat.ControllerId != garrison.FactionId || !armies.TryGetValue(garrison.ArmyId, out var army)
+            || army.FactionId != garrison.FactionId || army.CurrentStopId != garrison.StopId
+            || army.ActiveRouteId is not null || army.PlannedRouteIds.Count != 0)
+        {
+            throw new SimulationValidationException("The committed garrison is no longer in position.");
+        }
+        locations[garrison.StopId] = seat with { ControllerId = controller };
+        armies[garrison.ArmyId] = army with { FactionId = controller };
+    }
+
     public bool TryGetArmy(EntityId id, [NotNullWhen(true)] out ArmyGeographicState? army)
     {
         if (armies.TryGetValue(id, out ArmyGeographicState? stored))

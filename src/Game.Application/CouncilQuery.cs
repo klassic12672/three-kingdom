@@ -48,16 +48,17 @@ public sealed class CouncilQuery(IWorldQuery world, EntityId? initialControlledC
         EntityId? Living(EntityId? id) => id is EntityId value && world.Politics.GetMembership(value) is not null
             ? value : null;
         bool available = !person.Condition.IsIncapacitated && person.Condition.CustodyStatus == CharacterCustodyStatus.Free;
-        bool ruler = available && actor == faction.LeaderCharacterId;
+        var executive = world.Crises.GetCourtExecutive(faction.FactionId);
+        bool ruler = available && actor == executive;
         var seat = available ? state.HeldBy(actor) : null;
         bool officer = seat is not null;
         bool nominee = available && state.Nomination?.CandidateId == actor;
         long? reserve = ruler || officer ? world.SubfactionGovernance.GetReserve(faction.FactionId) : null;
         bool mayAppeal = officer && state.Proposal is { Stage: CouncilStage.Opposed } ballot && ballot.SponsorId == actor;
         EntityId? bond = mayAppeal ? world.Careers.PatronageBonds
-            .Where(b => b.IsActive && b.PatronCharacterId == faction.LeaderCharacterId && b.BeneficiaryCharacterId == actor)
+            .Where(b => b.IsActive && b.PatronCharacterId == executive && b.BeneficiaryCharacterId == actor)
             .Select(b => (EntityId?)b.BondId).Order().FirstOrDefault() : null;
-        var key = new CacheKey(actor, state, available, Living(faction.LeaderCharacterId),
+        var key = new CacheKey(actor, state, available, Living(executive),
             Living(state.First?.HolderId), Living(state.Second?.HolderId),
             ruler || nominee ? Living(state.Nomination?.CandidateId) : null, reserve, bond);
         if (key == cachedKey)
