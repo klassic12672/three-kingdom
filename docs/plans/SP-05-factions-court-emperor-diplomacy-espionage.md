@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05A verification |
+| Status | Active — SP-05A accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -77,6 +77,8 @@ The first independently verifiable step covers primary faction affiliation, an o
 | Persistence | Validate canonical state, pending replay, tier transitions, diagnostic evidence, schema 29→30, recovery and historical checksums. |
 | Platform | Confirm the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64, including export, smoke and artifacts. |
 
+[SP-05A verification](../evidence/SP-05A-EXACT-SHA-3ad52ca.md) passed at `3ad52ca87ad9cad0c699b2195541829341046f34` on local Apple Silicon and hosted macOS arm64 and Windows x64. The first acceptance criterion is met through registered decisions, a populated retinue and independent private relationships. These are simulation and application contracts. The game has no faction-service controls yet.
+
 Further work in the first workstream includes resources, agendas, autonomy and recognition. Offices, court, treaties, espionage, coups and war integration remain open. SP-06 remains blocked by the complete SP-05 gate.
 
 ## Edge cases and failure handling
@@ -105,7 +107,7 @@ Further work in the first workstream includes resources, agendas, autonomy and r
 
 ## Acceptance criteria
 
-- [ ] Characters can lead loyal retinues while serving within another faction.
+- [x] Characters can lead loyal retinues while serving within another faction.
 - [ ] Subfactions possess meaningful officers, resources, agendas, and paths to autonomy or control.
 - [ ] Courts and offices influence decisions rather than acting only as passive bonuses.
 - [ ] Imperial grants create legal effects without transferring actual control automatically.

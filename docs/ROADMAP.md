@@ -111,6 +111,10 @@ SP-04G's observer-filtered application queries and minimum character-event integ
 
 SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-character-register) to the development campaign map. The [local Mac review](evidence/SP-04X1-LOCAL-6b7d853/README.md) and [hosted macOS arm64 and Windows x64 checks](evidence/SP-04X1-EXACT-SHA-6b7d853.md) cover the same implementation. The sample includes five historical and three fictional characters. It preserves the observer filters and save schema 29.
 
+## M2 political simulation
+
+[SP-05A](evidence/SP-05A-EXACT-SHA-3ad52ca.md) establishes explicit primary affiliations, internal blocs and faction service. A retinue leader can accept an offer from a different faction without changing personal employment, political allegiance or geographic control. Schema 30 preserves earlier worlds with an empty political registry.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -156,7 +160,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 30. Complete — SP-04G observer-filtered character/relationship/household/succession queries, minimum battle contribution mapping, registered wounds, and save schema 29 are accepted at exact SHA `4bc88aee38bda5cd67902fbb93f8386f5a87f380` with hosted macOS arm64/Windows x64 evidence.
 31. Complete — SP-04X1 is accepted at `6b7d853f1596958dafde0982c4b7c5f3df1b04ef`. Each hosted platform passed 1,358 tests, import, native export and smoke. Both downloaded artifacts passed inspection.
 32. Complete — SP-04X2 closes SP-04 at `ad2e1e8d74c5ec50b817a05f22f2b29b6b5dc74f`. The slowest of three measured turns took 198.997 ms and the slowest detailed read took 4.244 ms. Both hosted platforms passed 1,361 tests each and both downloaded artifacts passed inspection.
+33. Complete — SP-05A political membership and service is accepted at `3ad52ca87ad9cad0c699b2195541829341046f34`. Both hosted platforms passed 1,391 tests each, import, export and smoke. Both downloaded artifacts passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05A political membership and service](POLITICS.md) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next part of the first political workstream covers subfaction resources, agendas, autonomy and recognition. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

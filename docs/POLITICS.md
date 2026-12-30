@@ -1,6 +1,6 @@
 # Political membership and service
 
-[SP-05](plans/SP-05-factions-court-emperor-diplomacy-espionage.md) is active in M2. SP-05A covers the first political relationships and their persistence. The development map and 191 character register keep their previous content. All faction examples in the automated tests are fictional.
+[SP-05](plans/SP-05-factions-court-emperor-diplomacy-espionage.md) is active in M2. [SP-05A](evidence/SP-05A-EXACT-SHA-3ad52ca.md) is accepted at `3ad52ca` for political membership and service. The development map and 191 character register keep their previous content. All faction examples in the automated tests are fictional.
 
 ## Separate sources of authority
 
