@@ -36,7 +36,7 @@ The simulation replans at resolution and verifies the result, source, date, acto
 
 `PoliticalSituationQuery.Read()` rechecks control and life status on every read. The view includes the controlled person's affiliation, active personal retinue members and employers, and current offers and service involving them. Only the leader sees the faction's current invitations and officers in that role. Ended control returns no view. Public rows omit command provenance and unrelated private relationship values. The authoritative query separately retains the latest pair revision for re-offers.
 
-[Save schema 30](SIMULATION.md#save-behavior) requires one `simulation.politics@1` registration. The checksum orders political records by stable ID and service by character and faction. Restoring an old world creates no new political obligations. [Migration tests](../tests/Simulation.Core.Tests/PoliticalServiceSaveTests.cs) cover the frozen schema-29 fixture, independent diagnostic retention, stale orders, corruption and recovery.
+Since [save schema 30](SIMULATION.md#save-behavior), the service graph requires one `simulation.politics@1` registration. The checksum orders political records by stable ID and service by character and faction. Restoring an old world creates no new political obligations. [Migration tests](../tests/Simulation.Core.Tests/PoliticalServiceSaveTests.cs) cover the frozen schema-29 fixture, independent diagnostic retention, stale orders, corruption and recovery.
 
 ## Test the package
 
@@ -47,4 +47,35 @@ dotnet test tests/Simulation.Core.Tests -c Release --no-restore --filter FullyQu
 dotnet test tests/Repository.Tests -c Release --no-restore --filter FullyQualifiedName~PoliticalViews
 ```
 
-The first package supplies simulation and read contracts. Player controls, authored historical alignments, faction succession, autonomy, treasury, court powers, sovereign recognition, diplomacy, espionage and military consequences belong to later work.
+## SP-05B officers, funds and internal autonomy
+
+The [decision contracts](../src/Simulation.Core/SubfactionContracts.cs) implement negotiated financial autonomy within one major faction. A scenario initializes a finite `FactionBudget` per participating faction. Its unallocated reserve is the total minus the sum of balances held by its subfactions. An omitted budget has zero funds. Institutional balances never draw from private character accounts. The first package implementing these rules is available through the simulation and application queries. It includes no new player controls or historical alignments.
+
+| Decision | Actor | Effect |
+|---|---|---|
+| Allocate | Parent ruler | Move a positive amount from the unallocated reserve to one subordinate treasury. |
+| Nominate, remove | Subfaction leader | Name an explicit member distinct from both leaders. Removing the nominee or serving steward clears any open motion. |
+| Accept, decline, resign | Named officer | Accept or decline a nomination, or resign after confirmation. Resignation clears an open motion. |
+| Propose autonomy | Subfaction leader | Request financial discretion in exchange for a positive pledge covered by the treasury. |
+| Propose aid | Subfaction leader | Specify a positive amount and a different subfaction under the same parent. |
+| Endorse | Confirmed steward | Send the draft for parent review. A recognized subfaction can settle aid immediately on endorsement. |
+| Reject, withdraw | Steward for a draft, ruler for an endorsed motion, or the proposing leader for withdrawal | Close the motion without spending money. |
+| Approve | Parent ruler | Accept a pledged remittance and recognize autonomy, or authorize both sides of an aid transfer. |
+
+The parent may neither allocate funds to their own bloc nor ratify aid to a bloc they lead. An approved pledge returns to the parent reserve exactly once. Other subfactions remain under supervision. The grant belongs to the institution, so replacing the steward preserves existing recognition while requiring a new officer's consent. No decision changes personal service, allegiance, geographic control, legal title or imperial recognition. Taxation, troop control, rebellion and independence have their own later gates.
+
+**Worked example.** A faction starts with 100 units and assigns 70 to the river bloc and 10 to the hills bloc. The river bloc sends 10 to the hills with the ruler's approval. It then earns financial autonomy by remitting 20 after approval. A further 15 in aid needs just its leader and steward. The final balances are 40 in reserve, 25 at the river and 35 in the hills.
+
+### Revalidation and visibility
+
+`subfaction_decision.v1` commands require the latest source revision. The campaign replans before applying `subfaction_decided.v1`. The authority, amounts, event identity, affected participants and both transfer rows must agree. A transfer increments the two revisions in the same event. Conflicting requests for the same parent reserve compete in ordinary campaign order. A stale or unfunded order cancels without making a partial transfer.
+
+Decision makers must be living, capable and free. Recheck the proposing leader and steward at endorsement and approval. An interrupted order cancels. An unspent motion can still be withdrawn, rejected or cleared through staff replacement by an eligible actor. The historical record does not give a dead officer authority or transfer the office to an heir.
+
+`SubfactionSituationQuery.Read()` resolves the controlled character anew. An available ruler sees the parent reserve, subordinate balances and endorsed motions. Bloc leaders and confirmed stewards see their own drafts and eligible aid targets. A nominee can answer without seeing the treasury. Ordinary members can see their leader, confirmed steward and autonomy status. A role change, incapacitation, captivity or ended control restricts the view. Raw command IDs and decision history stay inside the simulation.
+
+[Schema 31](SIMULATION.md#save-behavior) records the budgets, current mandates and approval evidence. Load validation checks retained events in reverse against a private copy, then replans each decision using the recorded authority and balances. Later injuries and deaths cannot change past decisions.
+
+```bash
+dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedName~Subfaction
+```

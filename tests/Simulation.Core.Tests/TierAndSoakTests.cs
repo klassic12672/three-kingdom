@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 30 adds the empty politics graph and its system registration to canonical state.
-        Assert.Equal("35e3150a3007d5790e4c6ab1cb780ed380b4ff9973ec6ea024a205f3fbfe2351", result.Checksum.Value);
+        // Schema 31 adds empty subfaction governance and its system registration to canonical state.
+        Assert.Equal("ddc73b6704b7fa8cdeadf92980275344f5af64a8cd3f0954545f3d1054322661", result.Checksum.Value);
     }
 
     [Theory]

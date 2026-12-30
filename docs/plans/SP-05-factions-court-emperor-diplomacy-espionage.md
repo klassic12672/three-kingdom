@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05A accepted |
+| Status | Active — SP-05B verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -79,7 +79,20 @@ The first independently verifiable step covers primary faction affiliation, an o
 
 [SP-05A verification](../evidence/SP-05A-EXACT-SHA-3ad52ca.md) passed at `3ad52ca87ad9cad0c699b2195541829341046f34` on local Apple Silicon and hosted macOS arm64 and Windows x64. The first acceptance criterion is met through registered decisions, a populated retinue and independent private relationships. These are simulation and application contracts. The game has no faction-service controls yet.
 
-Further work in the first workstream includes resources, agendas, autonomy and recognition. Offices, court, treaties, espionage, coups and war integration remain open. SP-06 remains blocked by the complete SP-05 gate.
+## SP-05B subfaction officers and financial autonomy
+
+This step completes the internal resource and agenda decisions of the first workstream. [The rules and worked example](../POLITICS.md#sp-05b-officers-funds-and-internal-autonomy) specify an independent treasury, appointment by consent, a choice between autonomy and sibling aid, and the decision that changes after parent recognition.
+
+| Gate | Evidence required |
+|---|---|
+| Officers | Separate leadership, nomination, consent, dismissal, resignation, custody, death and stale decisions |
+| Budgets | Finite parent reserve, positive disbursement, atomic transfer, no double spending or self-approval |
+| Political choice | Supervised aid, endorsement, withdrawal, rejection, pledge, recognition and delegated aid |
+| Information | Recheck control, limit draft, nomination and treasury disclosure to eligible actors |
+| Persistence | Schema 30→31, preserved service decisions, replay, tier changes, source authentication and recovery |
+| Platform | Local gates and Apple Silicon export plus hosted tests, export, smoke and artifact inspection at the implementation revision |
+
+Recognition here grants internal financial discretion. Sovereign recognition, court offices, treaties, espionage, rebellion and war integration remain open. SP-06 remains blocked by the complete SP-05 gate.
 
 ## Edge cases and failure handling
 

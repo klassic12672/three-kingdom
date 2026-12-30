@@ -18,7 +18,7 @@ public readonly record struct SimulationChecksum(string Value)
 
     internal static SimulationChecksum ComputeForSaveSchema(WorldSnapshot snapshot, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 29)
+        if (schemaVersion is < 1 or > 30)
         {
             throw new ArgumentOutOfRangeException(nameof(schemaVersion));
         }
@@ -61,8 +61,13 @@ public readonly record struct SimulationChecksum(string Value)
         // world shape and predates succession resolution and player
         // continuity state. Schema 28 is the exact F9 world shape and differs
         // from schema 29 only in registered character-wound vocabulary.
-        // Schema 29 predates the independent political graph.
-        canonical.Remove("politics");
+        // Schema 30 contains political memberships and service, without bloc governance.
+        canonical.Remove("subfactionGovernance");
+        if (schemaVersion < 30)
+        {
+            canonical.Remove("politics");
+        }
+
         if (schemaVersion < 28)
         {
             StripCharacterSuccessionV4Fields(canonical);
@@ -362,7 +367,8 @@ public readonly record struct SimulationChecksum(string Value)
             }
 
             string? systemId = version["systemId"]?.GetValue<string>();
-            if (StringComparer.Ordinal.Equals(systemId, PoliticalSystem.SystemId))
+            if (StringComparer.Ordinal.Equals(systemId, SubfactionSystem.SystemId)
+                || (schemaVersion < 30 && StringComparer.Ordinal.Equals(systemId, PoliticalSystem.SystemId)))
             {
                 versions.RemoveAt(index);
             }
@@ -471,6 +477,7 @@ public readonly record struct SimulationChecksum(string Value)
         CharacterPregnancies = snapshot.CharacterPregnancies.Canonicalize(),
         CharacterSuccessions = snapshot.CharacterSuccessions.Canonicalize(),
         Politics = snapshot.Politics.Canonicalize(),
+        SubfactionGovernance = snapshot.SubfactionGovernance.Canonicalize(),
     };
 
     private static RelationshipWorldSnapshot CanonicalizeRelationships(RelationshipWorldSnapshot snapshot) =>

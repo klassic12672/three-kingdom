@@ -164,6 +164,90 @@ public sealed class CharacterInspectorTests
     }
 
     [Fact]
+    public void SubfactionViewsLimitDraftsMoneyAndNominationsToTheCurrentRole()
+    {
+        // Fictional roles on the 191 sample, without changing its authored content.
+        EntityId group = new("faction:test/assembly");
+        EntityId left = new("subfaction:test/river");
+        EntityId right = new("subfaction:test/hills");
+        EntityId ruler = new("character:year191/cao_song");
+        var politics = new PoliticalWorldSnapshot(1, [new(1, group, new("loc:test/assembly"), ruler)],
+            [new(1, right, new("loc:test/hills"), group, Shen), new(1, left, new("loc:test/river"), group, Cao)],
+            [new(1, ruler, group, null), new(1, Cao, group, left), new(1, Yue, group, left),
+             new(1, Yi, group, left), new(1, Shen, group, right)], []);
+        var initial = CharacterSample191.CreateSimulation(Sample.Characters).World.CaptureSnapshot();
+        var sim = new CampaignSimulation(WorldState.Restore(initial with
+        {
+            Politics = politics,
+            SubfactionGovernance = new(1, [new(1, group, 100)], []),
+        }));
+        var parent = new SubfactionSituationQuery(sim.World, ruler);
+        var leader = new SubfactionSituationQuery(sim.World, Cao);
+        var steward = new SubfactionSituationQuery(sim.World, Yue);
+        var member = new SubfactionSituationQuery(sim.World, Yi);
+        var sibling = new SubfactionSituationQuery(sim.World, Shen);
+        SubfactionBrief Read(SubfactionSituationQuery query) =>
+            Assert.Single(query.Read()!.Subfactions, b => b.Group.Id == left);
+
+        void Decide(EntityId actor, SubfactionAction action, long amount = 0, EntityId? target = null)
+        {
+            long revision = Read(leader).Revision!.Value;
+            var order = CampaignCommand.Create(new($"command:test/governance/{revision}"), actor, sim.World.Calendar.Date,
+                new SubfactionDecisionCommandPayload(left, action, revision, amount, target));
+            Assert.True(sim.Submit(order).IsValid);
+            Assert.IsType<SubfactionDecidedEventPayload>(Assert.Single(sim.ResolveTurn()).Payload);
+        }
+
+        Assert.Null(new SubfactionSituationQuery(sim.World, Bian).Read());
+        Assert.Null(new SubfactionSituationQuery(sim.World).Read());
+        Assert.Equal(100, parent.Read()!.Reserve);
+        Decide(ruler, SubfactionAction.Allocate, 60);
+        Decide(Cao, SubfactionAction.NominateSteward, target: Yue);
+        Assert.Equal(Yue, Read(steward).StewardId);
+        Assert.Null(Read(steward).Treasury);
+        Assert.Null(Read(member).StewardId);
+        Assert.Null(Read(parent).StewardId);
+        Decide(Yue, SubfactionAction.AcceptSteward);
+        Decide(Cao, SubfactionAction.ProposeAutonomy, 20);
+        var draft = Read(steward);
+        Assert.Equal(60, draft.Treasury);
+        Assert.Equal(20, draft.Motion!.Amount);
+        Assert.False(draft.Motion.Endorsed);
+        Assert.Null(Read(member).Motion);
+        Assert.Null(Read(member).Revision);
+        Assert.Null(Read(member).Treasury);
+        Assert.Null(Read(parent).Motion);
+        Assert.Null(leader.Read()!.Reserve);
+        Assert.Equal(right, Assert.Single(leader.Read()!.AidTargets).Id);
+        Assert.Equal(right, Assert.Single(sibling.Read()!.Subfactions).Group.Id);
+        Decide(Yue, SubfactionAction.Endorse);
+        Assert.True(Read(parent).Motion!.Endorsed);
+        Decide(ruler, SubfactionAction.Approve);
+        Assert.Equal(60, parent.Read()!.Reserve);
+        Assert.Equal(40, Read(leader).Treasury);
+        Assert.True(Read(member).HasInternalAutonomy);
+        Assert.False(draft.HasInternalAutonomy);
+        Assert.Null(Read(parent).Motion);
+
+        var snapshot = sim.World.CaptureSnapshot();
+        SubfactionSituationView? Transfer(EntityId? successor)
+        {
+            var control = new PlayerCampaignContinuityState(CharacterSuccessionContractVersions.CampaignContinuity,
+                successor is null ? PlayerCampaignContinuityStatus.Ended : PlayerCampaignContinuityStatus.Active,
+                successor, new(191, 12, 1), 0, new("command:test/transfer"), new("event:test/transfer"));
+            var world = WorldState.Restore(snapshot with
+            {
+                CharacterSuccessions = snapshot.CharacterSuccessions with { CampaignContinuity = control },
+            });
+            return new SubfactionSituationQuery(world, Cao).Read();
+        }
+
+        Assert.Null(Transfer(null));
+        Assert.Null(Assert.Single(Transfer(Yi)!.Subfactions).Treasury);
+        Assert.Equal(right, Assert.Single(Transfer(Shen)!.Subfactions).Group.Id);
+    }
+
+    [Fact]
     public void PoliticalViewsSeparatePersonalServiceFromCrossFactionOffersAndRecheckControl()
     {
         // Fictional test-only allegiances over the X1 roster. Do not alter the development pack.
@@ -305,7 +389,7 @@ public sealed class CharacterInspectorTests
         var data = Sample;
         var original = CharacterSample191.CreateSimulation(data.Characters);
         var envelope = SaveEnvelope.Create("0.1.0", data.Manifests, original, DateTimeOffset.UnixEpoch);
-        Assert.Equal(30, envelope.SchemaVersion);
+        Assert.Equal(31, envelope.SchemaVersion);
         Assert.Equal(envelope.Checksum, SimulationChecksum.Compute(
             CharacterSample191.CreateSimulation(data.Characters).World.CaptureSnapshot()).Value);
         var folder = Directory.CreateTempSubdirectory("characters-191-");

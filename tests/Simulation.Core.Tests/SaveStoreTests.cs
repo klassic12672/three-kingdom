@@ -467,8 +467,7 @@ public sealed class SaveStoreTests : IDisposable
                 pregnancySystemVersion["version"] = 999;
                 break;
             case "missing-character-successions":
-                PoliticalSaveAssertions.ProjectBeforePolitics(snapshot);
-        snapshot.Remove("characterSuccessions");
+                snapshot.Remove("characterSuccessions");
                 break;
             case "null-character-successions":
                 snapshot["characterSuccessions"] = null;

@@ -182,6 +182,24 @@ public sealed class CampaignSimulation
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
                 break;
+            case SubfactionDecisionCommandPayload decision:
+                if (command.Phase != ResolutionPhase.Commands)
+                {
+                    issues.Add(new("subfaction_phase", "Subfaction decisions require the Commands phase."));
+                }
+
+                if (command.CommandId.IsValid && command.IssuedDate.IsValid)
+                {
+                    try
+                    {
+                        _ = World.SubfactionGovernance.Plan(command.IssuingActor, decision, command.CommandId, command.IssuedDate);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        issues.Add(new("invalid_subfaction_decision", exception.Message));
+                    }
+                }
+                break;
             case PoliticalServiceCommandPayload service:
                 if (command.Phase != ResolutionPhase.Commands)
                 {
@@ -677,6 +695,19 @@ public sealed class CampaignSimulation
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
                     break;
+                case SubfactionDecisionCommandPayload decision:
+                    try
+                    {
+                        var outcome = World.SubfactionGovernance.Plan(command.IssuingActor, decision, command.CommandId, date);
+                        payload = outcome;
+                        affected = World.SubfactionGovernance.AffectedIds(outcome);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
+                    break;
                 case PoliticalServiceCommandPayload service:
                     try
                     {
@@ -1056,6 +1087,7 @@ public sealed class CampaignSimulation
 
         return command.Payload is RelationshipActionCommandPayload
             or PoliticalServiceCommandPayload
+            or SubfactionDecisionCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1069,6 +1101,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is SubfactionDecisionCommandPayload)
+        {
+            return SubfactionSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is PoliticalServiceCommandPayload)
         {
             return PoliticalSystem.ServiceEventId(command.IssuedDate, command.CommandId);

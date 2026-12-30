@@ -162,6 +162,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 32. Complete — SP-04X2 closes SP-04 at `ad2e1e8d74c5ec50b817a05f22f2b29b6b5dc74f`. The slowest of three measured turns took 198.997 ms and the slowest detailed read took 4.244 ms. Both hosted platforms passed 1,361 tests each and both downloaded artifacts passed inspection.
 33. Complete — SP-05A political membership and service is accepted at `3ad52ca87ad9cad0c699b2195541829341046f34`. Both hosted platforms passed 1,391 tests each, import, export and smoke. Both downloaded artifacts passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next part of the first political workstream covers subfaction resources, agendas, autonomy and recognition. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05B subfaction governance](POLITICS.md#sp-05b-officers-funds-and-internal-autonomy) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

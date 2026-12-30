@@ -90,8 +90,15 @@ public sealed class PoliticalWorldState : IAuthoritativePoliticalWorldQuery
 
     public SubfactionState? GetSubfaction(EntityId subfactionId) => blocs.GetValueOrDefault(subfactionId);
 
+    internal IReadOnlyList<SubfactionState> BlocsOf(EntityId factionId) =>
+        blocs.Values.Where(b => b.ParentFactionId == factionId).OrderBy(b => b.SubfactionId).ToArray();
+
     public PoliticalMembership? GetMembership(EntityId characterId) =>
-        Alive(characterId) ? memberships.GetValueOrDefault(characterId) : null;
+        Alive(characterId) ? RecordedMembership(characterId) : null;
+
+    // Historical decisions must remain verifiable after a participant dies.
+    internal PoliticalMembership? RecordedMembership(EntityId characterId) =>
+        memberships.GetValueOrDefault(characterId);
 
     // The last record is retained for revision checks, even after termination or death.
     public ServiceRelationship? GetService(EntityId characterId, EntityId factionId) =>

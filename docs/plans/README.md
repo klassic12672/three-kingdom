@@ -18,7 +18,7 @@ SP-04X1 is accepted at `6b7d853f1596958dafde0982c4b7c5f3df1b04ef` with [local Ma
 | SP-02 | [Content, localization, modding, and research](SP-02-content-localization-modding-research.md) | M1 | **Complete** | SP-01 |
 | SP-03 | [Campaign map, regions, routes, and supply](SP-03-campaign-map-regions-routes-supply.md) | M2 | **Complete** | SP-01, SP-02 |
 | SP-04 | [Characters, family, marriage, and succession](SP-04-characters-family-marriage-succession.md) | M2 | **Complete** | SP-01, SP-02 |
-| SP-05 | [Factions, court, emperor, diplomacy, and espionage](SP-05-factions-court-emperor-diplomacy-espionage.md) | M2 | **Active — SP-05A accepted** | SP-03, SP-04 |
+| SP-05 | [Factions, court, emperor, diplomacy, and espionage](SP-05-factions-court-emperor-diplomacy-espionage.md) | M2 | **Active — SP-05B verification** | SP-03, SP-04 |
 | SP-06 | [Population, economy, administration, and technology](SP-06-population-economy-administration-technology.md) | M2 | Planned/blocked | SP-03, SP-04, SP-05 |
 | SP-07 | [Armies, recruitment, equipment, and logistics](SP-07-armies-recruitment-equipment-logistics.md) | M2 | Planned/blocked | SP-03, SP-04, SP-05, SP-06 |
 | SP-08 | [Tactical runtime, command, morale, and formations](SP-08-tactical-runtime-command-morale-formations.md) | M3 | Planned/blocked | SP-01, SP-07 |

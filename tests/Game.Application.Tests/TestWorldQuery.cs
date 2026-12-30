@@ -40,6 +40,8 @@ internal sealed class TestWorldQuery : IWorldQuery
 
     public IAuthoritativePoliticalWorldQuery Politics => null!;
 
+    public IAuthoritativeSubfactionQuery SubfactionGovernance => throw new NotSupportedException();
+
     public bool TryGetEntity(
         EntityId id,
         [NotNullWhen(true)] out SyntheticEntitySnapshot? entity)
