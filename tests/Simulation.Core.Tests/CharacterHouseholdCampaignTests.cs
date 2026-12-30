@@ -698,6 +698,20 @@ public sealed class CharacterHouseholdCampaignTests
             Assert.Equal(MemoryPublicity.Participants, consequence.Publicity);
             Assert.Equal(0, consequence.DecayIntervalTurns);
             Assert.Empty(consequence.WitnessIds);
+
+            // Commit the same household decision against each distinct prior relationship.
+            CampaignEvent expulsion = SubmitHousehold(simulation, Character(0),
+                new ExpelHouseholdMemberAction(Household(0), Character(1)), "history-expulsion");
+            Assert.Null(Profile(simulation, Character(1)).HouseholdId);
+            Assert.True(simulation.World.Relationships.TryGetSubjectHistory(Character(1), out var history));
+            var link = Assert.Single(history.DetailedRelationships, item => item.TargetCharacterId == Character(0));
+            var memory = Assert.Single(link.Memories, item => item.SourceEventId == expulsion.EventId);
+            Assert.Equal(RelationshipMemorySourceKind.HouseholdDecision, memory.SourceKind);
+            Assert.Equal(scenarios[index].Expected, memory.AppliedImpact);
+            Assert.Equal(scenarios[index].Seed.Attraction, link.Dimensions.Attraction);
+            Assert.Equal(scenarios[index].Seed.Resentment + memory.AppliedImpact.Resentment, link.Dimensions.Resentment);
+            Assert.Equal(scenarios[index].Seed.Fear + memory.AppliedImpact.Fear, link.Dimensions.Fear);
+            Assert.Equal(scenarios[index].Seed.Trust + memory.AppliedImpact.Trust, link.Dimensions.Trust);
         }
     }
 

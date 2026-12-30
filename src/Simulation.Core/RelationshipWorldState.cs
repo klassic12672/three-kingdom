@@ -324,21 +324,7 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
                 payload,
                 campaignEvent.ResolutionDate,
                 authoritativeTurnIndex);
-            foreach (ConsequentialMemory previous in current.DetailedRelationships
-                .SelectMany(relationship => relationship.Memories))
-            {
-                retainedMemoryIds.Remove(previous.MemoryId);
-                retainedSourceIdentities.Remove(GetSourceIdentity(previous));
-            }
-
-            foreach (ConsequentialMemory retained in updated.DetailedRelationships
-                .SelectMany(relationship => relationship.Memories))
-            {
-                retainedMemoryIds.Add(retained.MemoryId);
-                retainedSourceIdentities.Add(GetSourceIdentity(retained));
-            }
-
-            subjects[payload.SubjectCharacterId] = updated;
+            ReplaceSubject(updated);
         }
         catch (OverflowException exception)
         {
@@ -536,8 +522,16 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
                 $"{description} relationship consequence date or turn is invalid.");
         }
 
+        // A consequence only changes its subject's directional history. Keep repeated
+        // subjects together so later impacts see earlier ones before anything commits.
+        var affected = specifications
+            .Select(item => item.SubjectCharacterId)
+            .Distinct()
+            .Where(subjects.ContainsKey)
+            .Select(id => subjects[id])
+            .ToArray();
         RelationshipWorldState candidate = new(
-            CaptureSnapshot(),
+            new RelationshipWorldSnapshot(RelationshipContractVersions.Snapshot, affected),
             characters,
             new CampaignCalendar(resolutionDate, authoritativeTurnIndex));
         for (int index = 0; index < specifications.Count; index++)
@@ -586,6 +580,8 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
                 sourceKind,
                 RelationshipMemoryIdentityScheme.SourceEventV2,
                 index);
+            // Identities are unique across the whole world, even for subjects outside this batch.
+            ValidateUnusedIdentity(memory);
             candidate.ApplyGenericMemory(memory, resolutionDate, authoritativeTurnIndex);
         }
 
@@ -599,7 +595,10 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
             throw new SimulationValidationException("Prepared relationship update cannot be null.");
         }
 
-        ReplaceFrom(plan.Candidate);
+        foreach (SubjectRelationshipHistory updated in plan.Candidate.subjects.Values)
+        {
+            ReplaceSubject(updated);
+        }
     }
 
     private void ApplyGenericMemory(
@@ -608,13 +607,7 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
         long authoritativeTurnIndex)
     {
         ValidateCurrentMemory(memory, validateResultBounds: true);
-        MemorySourceIdentity sourceIdentity = GetSourceIdentity(memory);
-        if (retainedMemoryIds.Contains(memory.MemoryId)
-            || retainedSourceIdentities.Contains(sourceIdentity))
-        {
-            throw new SimulationValidationException(
-                $"Relationship memory '{memory.MemoryId}' or its source consequence already exists.");
-        }
+        ValidateUnusedIdentity(memory);
 
         EntityId relationshipId = RelationshipIds.DeriveRelationshipId(
             memory.SubjectCharacterId,
@@ -641,21 +634,7 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
                 wrapper,
                 resolutionDate,
                 authoritativeTurnIndex);
-            foreach (ConsequentialMemory previous in current.DetailedRelationships
-                .SelectMany(relationship => relationship.Memories))
-            {
-                retainedMemoryIds.Remove(previous.MemoryId);
-                retainedSourceIdentities.Remove(GetSourceIdentity(previous));
-            }
-
-            foreach (ConsequentialMemory retained in updated.DetailedRelationships
-                .SelectMany(relationship => relationship.Memories))
-            {
-                retainedMemoryIds.Add(retained.MemoryId);
-                retainedSourceIdentities.Add(GetSourceIdentity(retained));
-            }
-
-            subjects[memory.SubjectCharacterId] = updated;
+            ReplaceSubject(updated);
         }
         catch (OverflowException exception)
         {
@@ -1868,18 +1847,34 @@ public sealed class RelationshipWorldState : IAuthoritativeRelationshipWorldQuer
     private static MemorySourceIdentity GetSourceIdentity(ConsequentialMemory memory) =>
         new(memory.SourceEventId, memory.ConsequenceIndex);
 
-    private void ReplaceFrom(RelationshipWorldState candidate)
+    private void ValidateUnusedIdentity(ConsequentialMemory memory)
     {
-        subjects.Clear();
-        foreach (SubjectRelationshipHistory subject in candidate.subjects.Values)
+        if (retainedMemoryIds.Contains(memory.MemoryId)
+            || retainedSourceIdentities.Contains(GetSourceIdentity(memory)))
         {
-            subjects.Add(subject.SubjectCharacterId, Clone(subject));
+            throw new SimulationValidationException(
+                $"Relationship memory '{memory.MemoryId}' or its source consequence already exists.");
+        }
+    }
+
+    private void ReplaceSubject(SubjectRelationshipHistory updated)
+    {
+        if (subjects.TryGetValue(updated.SubjectCharacterId, out var current))
+        {
+            foreach (var memory in current.DetailedRelationships.SelectMany(link => link.Memories))
+            {
+                retainedMemoryIds.Remove(memory.MemoryId);
+                retainedSourceIdentities.Remove(GetSourceIdentity(memory));
+            }
         }
 
-        retainedMemoryIds.Clear();
-        retainedMemoryIds.UnionWith(candidate.retainedMemoryIds);
-        retainedSourceIdentities.Clear();
-        retainedSourceIdentities.UnionWith(candidate.retainedSourceIdentities);
+        foreach (var memory in updated.DetailedRelationships.SelectMany(link => link.Memories))
+        {
+            retainedMemoryIds.Add(memory.MemoryId);
+            retainedSourceIdentities.Add(GetSourceIdentity(memory));
+        }
+
+        subjects[updated.SubjectCharacterId] = updated;
     }
 }
 

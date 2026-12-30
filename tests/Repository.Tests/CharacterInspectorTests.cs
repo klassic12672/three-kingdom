@@ -164,6 +164,26 @@ public sealed class CharacterInspectorTests
     }
 
     [Fact]
+    public void OptionalMemoryTextFallsBackInBothLanguagesWithoutExposingPrivateMemories()
+    {
+        var sample = Sample;
+        var simulation = CharacterSample191.CreateSimulation(sample.Characters);
+        var query = new CharacterInspectorQuery(simulation.World, sample.Characters,
+            GeographicContentLoader.CreateRuntimeArtifact(Registry).Geography.Graph,
+            (key, locale) => key.Value.StartsWith("memory_meaning:", StringComparison.Ordinal)
+                ? null : Registry.TryGetText(key, locale, out var text) ? text : null, Cao);
+
+        foreach (string locale in new[] { "ko-KR", "en-US" })
+        {
+            var observer = query.Read(Shen, locale)!;
+            Assert.Equal(query.Text("memory", locale), Assert.Single(observer.Sections[1].Rows).Value);
+            Assert.Contains(query.Read(Cao, locale)!.Sections[1].Rows, row =>
+                row.Value.Contains(query.Text("memory", locale), StringComparison.Ordinal)
+                && row.Value.Contains("+12", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
     public void InactiveControlHidesTheRosterAndTransferReplacesPrivateDetails()
     {
         var snapshot = CharacterSample191.CreateSimulation(Sample.Characters).World.CaptureSnapshot();
@@ -184,6 +204,33 @@ public sealed class CharacterInspectorTests
         Assert.Contains(plan.Rows, row => row.Value == "Shen Yue");
         Assert.DoesNotContain(transferred.Read(Cao, "en-US")!.Sections[1].Rows,
             row => row.Value.Contains("+12", StringComparison.Ordinal) || row.Label is "Employees" or "Retinue");
+    }
+
+    [Fact]
+    public void TierChangesPreserveThePopulatedCharacterSample()
+    {
+        var sample = CharacterSample191.CreateSimulation(Sample.Characters).World.CaptureSnapshot();
+        EntityId actor = new("synthetic:test/character-tier");
+        var simulation = new CampaignSimulation(WorldState.Restore(sample with
+        {
+            Entities = [new SyntheticEntitySnapshot(actor, SimulationTier.Full, 1, 2, 3, [])],
+        }));
+        static string CharacterState(WorldSnapshot snapshot) => JsonSerializer.Serialize(new
+        {
+            snapshot.Characters, snapshot.Relationships, snapshot.Careers,
+            snapshot.CharacterMarriages, snapshot.CharacterSuccessions,
+        }, SimulationJson.CreateOptions());
+
+        string before = CharacterState(sample);
+        foreach (var tier in new[] { SimulationTier.Reduced, SimulationTier.Aggregate, SimulationTier.Full })
+        {
+            Assert.True(simulation.Submit(CampaignCommand.Create(
+                new($"command:test/character-tier-{(int)tier}"), actor, simulation.World.Calendar.Date,
+                new ChangeSimulationTierCommandPayload(actor, tier))).IsValid);
+            Assert.IsType<SimulationTierChangedEventPayload>(Assert.Single(simulation.ResolveTurn()).Payload);
+            Assert.Equal(tier, Assert.Single(simulation.World.Entities).Tier);
+            Assert.Equal(before, CharacterState(simulation.World.CaptureSnapshot()));
+        }
     }
 
     [Fact]

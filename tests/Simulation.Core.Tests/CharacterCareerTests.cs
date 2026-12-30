@@ -718,6 +718,48 @@ public sealed class CharacterCareerTests
     }
 
     [Fact]
+    public void StagedCareerMemoriesPreserveUntouchedSubjectsAndGlobalSourceUniqueness()
+    {
+        WorldState world = WorldState.Create(Date, 42, [], GeographicWorldSnapshot.Empty,
+            CreateCharacters(5).CaptureSnapshot(), RelationshipWorldSnapshot.Empty, CareerWorldSnapshot.Empty);
+        CampaignSimulation simulation = new(world);
+        RelationshipImpact impact = new(0, 2, 0, 0, 0, 0, 0, 0, 0);
+
+        CampaignEvent Invite(int recipient, params int[] subjects)
+        {
+            var date = world.Calendar.Date;
+            EntityId command = new($"command:career/batch-{recipient}");
+            EntityId eventId = CareerIds.DeriveCharacterActionEventId(date, command);
+            var consequences = subjects.Select((subject, index) =>
+                Consequence(eventId, index, Character(subject), Character(0), impact, "invite")).ToArray();
+            Assert.True(simulation.Submit(CampaignCommand.Create(command, Character(0), date,
+                new CharacterActionCommandPayload(new RetinueInviteAction(Character(recipient)), consequences))).IsValid);
+            return Assert.Single(simulation.ResolveTurn());
+        }
+
+        var first = Invite(1, 1);
+        Assert.True(world.Relationships.TryGetSubjectHistory(Character(1), out var original));
+        Invite(2, 2, 2, 3);
+        Invite(3);
+        Assert.True(world.Relationships.TryGetSubjectHistory(Character(1), out var unchanged));
+        Assert.Equal(Serialize(original), Serialize(unchanged));
+        Assert.True(world.Relationships.TryGetSubjectHistory(Character(2), out var repeated));
+        Assert.Equal(4, Assert.Single(repeated.DetailedRelationships).Dimensions.Trust);
+        Assert.Equal(3, world.Relationships.Subjects.Count);
+
+        // Same source and index, different subject and memory ID. The first subject is outside this batch.
+        var payload = Assert.IsType<CharacterActionResolvedEventPayload>(first.Payload) with
+        {
+            RelationshipMemoryConsequences = [Consequence(first.EventId, 0, Character(4), Character(0), impact, "other")],
+        };
+        var before = SimulationChecksum.Compute(world.CaptureSnapshot());
+        var duplicate = Assert.Throws<SimulationValidationException>(() =>
+            world.Relationships.PrepareCharacterActionConsequences(payload, Date, 0, first.EventId));
+        Assert.Contains("source consequence already exists", duplicate.Message, StringComparison.Ordinal);
+        Assert.Equal(before, SimulationChecksum.Compute(world.CaptureSnapshot()));
+    }
+
+    [Fact]
     public void CrossSubsystemPreparationRejectsOverflowWithoutPartialCareerMutation()
     {
         CharacterWorldSnapshot characters = CreateCharacters(3).CaptureSnapshot();

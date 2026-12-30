@@ -467,3 +467,22 @@ The [late-191 sample](../data/development/characters-191/characters.json) uses C
 The persistence test runs the example through `SaveStore.SaveAtomic`, manifest-aware load and snapshot restoration, compares both languages for all eight people, and rejects missing or changed required content without rewriting the save. No user save slot is created on startup.
 
 The development text was drafted with OpenAI Codex (GPT-6) on 2026-12-30 using the [X1 brief](codex/prompts/10-sp04-x1-content-presentation.md), the listed sources and original fictional examples. Edits distinguished household and family, separated legal status from romance, and labeled illustrative ages, service and succession. Source references are factual paraphrases. Artwork and live generation are absent from the sample. Human editorial, rights and translation review are pending. The [pack manifest](../data/development/characters-191/content-manifest.json) records file hashes and disables release eligibility.
+
+## SP-04X2 integrated verification
+
+Personal memories and exact relationship dimensions stay with the person who experienced them. A successor inherits eligible property and may take control under F9. Control transfer does not copy the predecessor’s memories. The new observer sees public memories and those allowed by the existing participant and witness rules. Private entries remain private after replay and restore. The 191 register uses the localized generic memory description when optional text is missing.
+
+Career, household, marriage and condition actions can attach directional memories. Preparation validates and stages only the named subjects, including every retained link of each subject. Consequences for one subject apply in order to the same candidate. The authoritative identity indexes still reject duplicate memory IDs or source event/index pairs anywhere in the world. A successful batch replaces only its changed histories. A career action without memory consequences leaves all histories alone. An invalid batch commits neither the parent action nor its memories. The snapshot format, save schema 29, registered payloads and visibility rules are unchanged.
+
+### Reproduce the integrated measurement
+
+Run the existing relationship fixture in Release on the development Mac.
+
+```bash
+dotnet test tests/Game.Application.Tests -c Release --no-restore \
+  --filter 'FullyQualifiedName~RelationshipPerformanceTests' --logger 'console;verbosity=detailed'
+```
+
+The synthetic fixture uses 500 historical-record shapes and 500 generated-character shapes. All IDs and source references are test data. Two setup turns establish service, marriages and designations. The three timed turns each include submission and resolution of 1,000 social actions, ten payments, ten declarations of support and ten retinue invitations. Five invitations per turn also carry memories. The detailed read combines the controlled observer’s character, household, succession and relationship queries.
+
+Every local Mac Release sample must take under 3 seconds per turn and under 100 ms per detailed read. The test reports setup-independent timings, measures save and load separately, verifies folded memories and pins the same final checksum on all runners. The full suite also exercises the ten-year golden soak.

@@ -308,7 +308,21 @@ public sealed class CharacterObserverQueryTests
                 0,
                 []));
         Assert.True(original.Submit(initialMemory).IsValid);
-        _ = Assert.Single(original.ResolveTurn());
+        foreach (MemoryPublicity publicity in new[] { MemoryPublicity.Private, MemoryPublicity.Participants, MemoryPublicity.Public })
+        {
+            string key = publicity.ToString().ToLowerInvariant();
+            Assert.True(original.Submit(CampaignCommand.Create(
+                new($"command:test/g07-{key}"),
+                Subject,
+                original.World.Calendar.Date,
+                new RelationshipActionCommandPayload(
+                    publicity == MemoryPublicity.Public ? Stranger : successor,
+                    new RelationshipImpact(0, 7, 0, 0, 0, 0, 0, 0, 0),
+                    new($"memory_meaning:test/g07-{key}"),
+                    20, publicity, 0, []))).IsValid);
+        }
+        Assert.Equal(4, original.ResolveTurn().Count);
+        string personalHistories = Serialize(original.World.Relationships.CaptureSnapshot());
 
         CampaignDate deathDate = original.World.Calendar.Date.AddDays(2);
         SuccessionResolutionRule rule = ResolutionRule();
@@ -345,6 +359,9 @@ public sealed class CharacterObserverQueryTests
         ControlledCharacterObserverFacade replayFacade = new(replay.World);
         AssertControlled(originalFacade, Subject);
         AssertControlled(replayFacade, Subject);
+        Assert.True(originalFacade.TryGetRelationship(Subject, out var beforeDeath));
+        Assert.Contains(beforeDeath.DetailedRelationships.SelectMany(r => r.ActiveMemories),
+            m => m.Publicity == MemoryPublicity.Private);
 
         IReadOnlyList<CampaignEvent> originalEvents = original.ResolveTurn();
         IReadOnlyList<CampaignEvent> replayEvents = replay.ResolveTurn();
@@ -368,9 +385,23 @@ public sealed class CharacterObserverQueryTests
             successor,
             originalViews.Succession.CompletedResolution!
                 .SelectedSuccessorCharacterId);
-        Assert.NotNull(
-            Assert.Single(originalViews.Relationship.DetailedRelationships)
-                .ExactDimensions);
+        var ownLink = Assert.Single(originalViews.Relationship.DetailedRelationships);
+        Assert.Equal(2, ownLink.ExactDimensions!.Trust);
+        Assert.Equal(successor, Assert.Single(ownLink.ActiveMemories).SubjectCharacterId);
+
+        // Control changes, personal memories do not. The same live facade must re-evaluate visibility.
+        void AssertInheritedKnowledge(CampaignSimulation simulation, ControlledCharacterObserverFacade facade)
+        {
+            Assert.Equal(personalHistories, Serialize(simulation.World.Relationships.CaptureSnapshot()));
+            Assert.True(facade.TryGetRelationship(Subject, out var predecessor));
+            Assert.All(predecessor.DetailedRelationships, link => Assert.Null(link.ExactDimensions));
+            Assert.Equal(
+                ["memory_meaning:test/g07-participants", "memory_meaning:test/g07-public"],
+                predecessor.DetailedRelationships.SelectMany(r => r.ActiveMemories)
+                    .Select(m => m.MeaningId.Value).Order(StringComparer.Ordinal));
+        }
+        AssertInheritedKnowledge(original, originalFacade);
+        AssertInheritedKnowledge(replay, replayFacade);
 
         SaveEnvelope resolved = SaveEnvelope.Create(
             "test",
@@ -380,6 +411,7 @@ public sealed class CharacterObserverQueryTests
         CampaignSimulation restored = new(WorldState.Restore(resolved.Snapshot));
         ControlledCharacterObserverFacade restoredFacade = new(restored.World);
         AssertControlled(restoredFacade, successor);
+        AssertInheritedKnowledge(restored, restoredFacade);
         Assert.Equal(
             Serialize(originalViews),
             Serialize(CaptureViews(

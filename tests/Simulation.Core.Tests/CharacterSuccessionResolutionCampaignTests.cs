@@ -201,11 +201,13 @@ public sealed class CharacterSuccessionResolutionCampaignTests
         SuccessionNoAcceptedSuccessorBehavior behavior = disputed
             ? SuccessionNoAcceptedSuccessorBehavior.ContinueWithoutControlledCharacter
             : SuccessionNoAcceptedSuccessorBehavior.EndCampaign;
+        EntityId familyId = new("family:test/f9-lineage");
         CampaignSimulation simulation = CreateSimulation(
             seeds,
             SuccessionSnapshot(),
             resources: Resources((Subject, 17)),
-            estates: Estates((new("estate:test/f9-unaccepted"), Subject)));
+            estates: Estates((new("estate:test/f9-unaccepted"), Subject)),
+            familyId: familyId);
         SuccessionResolutionRule rule = Rule(
             [SuccessionCandidateBasis.BiologicalDescendant],
             [SuccessionLegalBasis.BiologicalDescendant],
@@ -246,6 +248,19 @@ public sealed class CharacterSuccessionResolutionCampaignTests
         Assert.Null(
             simulation.World.CharacterSuccessions.CampaignContinuity!
                 .ControlledCharacterId);
+
+        SaveEnvelope save = SaveEnvelope.Create("test", [], simulation, DateTimeOffset.UnixEpoch);
+        WorldState restored = WorldState.Restore(save.Snapshot);
+        Assert.Equal(save.Checksum, SimulationChecksum.Compute(restored.CaptureSnapshot()).Value);
+        FamilyState family = Assert.Single(restored.Characters.CaptureSnapshot().FamilyStates);
+        Assert.Equal(familyId, family.FamilyId);
+        Assert.Equal(seeds.Select(seed => seed.Id).Order(), family.MemberIds);
+        Assert.Equal(disputed ? 2 : 0, restored.Characters.Profiles.Count(person =>
+            person.FamilyId == familyId && person.Condition.VitalStatus == CharacterVitalStatus.Alive));
+        Assert.Equal(simulation.World.CharacterSuccessions.CampaignContinuity,
+            restored.CharacterSuccessions.CampaignContinuity);
+        Assert.Equal(17, restored.CharacterResources.GetWealth(Subject));
+        Assert.Equal(Subject, Assert.Single(restored.CharacterEstateHoldings.Holdings).OwnerCharacterId);
     }
 
     [Fact]
@@ -901,7 +916,8 @@ public sealed class CharacterSuccessionResolutionCampaignTests
         CharacterEstateHoldingWorldSnapshot? estates = null,
         HouseholdSeed? household = null,
         CareerWorldSnapshot? careers = null,
-        CharacterGuardianshipWorldSnapshot? guardianships = null)
+        CharacterGuardianshipWorldSnapshot? guardianships = null,
+        EntityId? familyId = null)
     {
         CharacterDefinition[] definitions = seeds
             .OrderBy(item => item.Id)
@@ -959,10 +975,14 @@ public sealed class CharacterSuccessionResolutionCampaignTests
             CharacterContractVersions.Snapshot,
             [],
             definitions,
-            [],
+            familyId is EntityId id
+                ? [new FamilyDefinition(CharacterContractVersions.Definition, id, new("loc:family/f9_lineage"))]
+                : [],
             householdDefinitions,
             states,
-            [],
+            familyId is EntityId family
+                ? [new FamilyState(CharacterContractVersions.State, family, states.Select(s => s.CharacterId).ToArray())]
+                : [],
             householdStates);
         return new CampaignSimulation(WorldState.Create(
             Date,
