@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05C verification |
+| Status | Active — SP-05C accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -109,6 +109,8 @@ The [council rules](../POLITICS.md#sp-05c-faction-courts-and-council-decisions) 
 | Persistence | Migrate the populated schema-31 fixture, preserve pending orders, verify interleaved grants and rulings, tier changes, recovery and replay |
 | Platform | Local Apple Silicon and hosted macOS arm64 and Windows x64 tests, native exports, smoke and artifact checks on the same implementation |
 
+[SP-05C verification](../evidence/SP-05C-EXACT-SHA-af18ea0.md) passed at `af18ea0544d8f61cc3ea79585ab459adfb708bbc` on local Apple Silicon and hosted macOS arm64 and Windows x64. The third acceptance criterion is met. Officeholders control proposal and review access, and the ruler’s decision changes which budget requests can be fulfilled.
+
 This package covers faction offices and the ruler's council. Imperial appointments and directives are a later workstream. SP-06 remains blocked pending full SP-05 acceptance.
 
 ## Edge cases and failure handling
@@ -139,7 +141,7 @@ This package covers faction offices and the ruler's council. Imperial appointmen
 
 - [x] Characters can lead loyal retinues while serving within another faction.
 - [x] Subfactions possess meaningful officers, resources, agendas, and paths to autonomy or control.
-- [ ] Courts and offices influence decisions rather than acting only as passive bonuses.
+- [x] Courts and offices influence decisions rather than acting only as passive bonuses.
 - [ ] Imperial grants create legal effects without transferring actual control automatically.
 - [ ] Clause-based treaties and coalitions resolve obligations, contributions, breaches, and succession.
 - [ ] Espionage is character-based, uncertain, and capable of political/military effects.

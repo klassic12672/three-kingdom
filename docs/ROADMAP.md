@@ -117,6 +117,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-05B](evidence/SP-05B-EXACT-SHA-e4a6243.md) adds subfaction treasuries, appointment by consent and negotiated financial autonomy. An endorsed request for sibling aid requires the ruler’s approval until the bloc gains internal discretion. Schema 31 preserves existing political memberships and service decisions.
 
+[SP-05C](evidence/SP-05C-EXACT-SHA-af18ea0.md) connects two appointed officers and the ruler to faction budgets. Independent review or a successful appeal brings a proposal to the ruler. An adopted reserve floor binds pending and future grants. Schema 32 preserves earlier worlds without creating courts.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -164,7 +166,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 32. Complete — SP-04X2 closes SP-04 at `ad2e1e8d74c5ec50b817a05f22f2b29b6b5dc74f`. The slowest of three measured turns took 198.997 ms and the slowest detailed read took 4.244 ms. Both hosted platforms passed 1,361 tests each and both downloaded artifacts passed inspection.
 33. Complete — SP-05A political membership and service is accepted at `3ad52ca87ad9cad0c699b2195541829341046f34`. Both hosted platforms passed 1,391 tests each, import, export and smoke. Both downloaded artifacts passed inspection.
 34. Complete — SP-05B subfaction governance is accepted at `e4a62435333623917b73f6d1feb5a9f6fec221ba`. Both native hosted platforms passed 1,421 tests each, import, export and smoke. Both downloaded packages passed inspection.
+35. Complete — SP-05C faction courts and council decisions are accepted at `af18ea0544d8f61cc3ea79585ab459adfb708bbc`. Both hosted platforms passed 1,453 tests each, import, native export and smoke. Both downloaded builds passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05C faction courts and council decisions](POLITICS.md#sp-05c-faction-courts-and-council-decisions) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next political workstream covers the emperor, imperial directives, seals, appointments and their limits. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

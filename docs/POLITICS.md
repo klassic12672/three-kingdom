@@ -84,6 +84,8 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedNam
 
 ## SP-05C faction courts and council decisions
 
+[SP-05C verification](evidence/SP-05C-EXACT-SHA-af18ea0.md) passed at `af18ea0` on local Apple Silicon and hosted macOS arm64 and Windows x64.
+
 A scenario can define one court per faction. Its two offices have distinct `office:` IDs. Both officers can propose a policy, but only the other officer can review it. A ruler cannot sit in either seat. The model concerns the faction's internal reserve. Imperial grants, territorial appointment and recognition remain separate.
 
 ### Appointment and audience
