@@ -30,7 +30,9 @@ if ($Platform -eq 'macos') {
 }
 & "$PSScriptRoot/test.ps1" -Configuration Release
 & "$PSScriptRoot/import.ps1"
-Remove-Item -Recurse -Force $OutputDirectory -ErrorAction SilentlyContinue
+if (Test-Path -LiteralPath $OutputDirectory) {
+    Remove-Item -LiteralPath $OutputDirectory -Recurse -Force
+}
 New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
 
 dotnet run --project "$Root/tools/Tools.ContentPipeline/Tools.ContentPipeline.csproj" --configuration Release --no-build -- manifest `
@@ -48,6 +50,10 @@ if ($Platform -eq 'macos') {
     if (-not $AppExecutable) { throw 'No macOS executable was produced.' }
     $Architectures = (& lipo -archs $AppExecutable.FullName).Trim()
     if ($Architectures -ne 'arm64') { throw 'macOS export is not arm64-only.' }
+    if ($Flavor -eq 'development') {
+        & codesign --verify --deep --strict $Output
+        if ($LASTEXITCODE -ne 0) { throw 'macOS development signature verification failed.' }
+    }
 }
 Copy-Item $Manifest (Join-Path $OutputDirectory 'build-manifest.json')
 Write-Host "Exported $Preset to $Output"

@@ -9,11 +9,11 @@
 | .NET SDK | `10.0.301` |
 | Git LFS | `3.7.1` or newer |
 
-The SDK is pinned by [`global.json`](../global.json); engine and template hashes are recorded in [`build/toolchain.json`](../build/toolchain.json). The preflight scripts reject a different SDK, engine, or template version with an actionable message. Install the .NET-enabled Godot editor and its matching templates from the [Godot download archive](https://godotengine.org/download/archive/4.6.1-stable/), and install the SDK from the [.NET 10 download page](https://dotnet.microsoft.com/download/dotnet/10.0).
+The SDK is pinned by [`global.json`](../global.json). Engine and template versions are recorded in [`build/toolchain.json`](../build/toolchain.json). The preflight scripts reject a different SDK, engine, or template version with an actionable message. Install the .NET-enabled Godot editor and its matching templates from the [Godot download archive](https://godotengine.org/download/archive/4.6.1-stable/), and install the SDK from the [.NET 10 download page](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 The documented editor is Visual Studio Code with the recommendations in [`.vscode/extensions.json`](../.vscode/extensions.json). A paid IDE is not required. The shared settings intentionally contain no machine-local editor path; configure such a path in VS Code user settings if the extension cannot discover Godot.
 
-On macOS, install Xcode command-line tools and accept the Xcode license. On Windows, install a current Windows 11 SDK so `signtool.exe` is available for release signing. Git LFS must be installed before checkout so binary objects are materialized.
+On macOS, install Xcode command-line tools and accept the Xcode license. On Windows, put PowerShell 7 (`pwsh`) on `PATH` for the scripts and repository tests. Install a current Windows 11 SDK for release signing with `signtool.exe`. Git LFS must be installed before checkout so binary objects are materialized.
 
 ## Repository layout
 
@@ -30,9 +30,11 @@ On macOS, install Xcode command-line tools and accept the Xcode license. On Wind
 
 The Godot project needs its adjacent classic [`Game.Presentation.sln`](../game/Game.Presentation.sln) for .NET export. The repository-wide [`ThreeKingdom.slnx`](../ThreeKingdom.slnx) is the normal CLI and VS Code entry point.
 
-## Commands
+## Individual commands
 
-macOS and Unix shell commands:
+Choose the command for the check you need. For a full development build, run the native export followed by smoke as in the [quick start](../README.md#quick-start). Export already runs the Release test script and headless import. The test script builds the solution, including validation and locked restore.
+
+### macOS and Unix shell
 
 ```bash
 ./scripts/preflight.sh --require-templates
@@ -45,7 +47,7 @@ macOS and Unix shell commands:
 ./scripts/smoke.sh macos
 ```
 
-Windows PowerShell commands:
+### Windows PowerShell
 
 ```powershell
 ./scripts/preflight.ps1 -RequireTemplates
@@ -57,7 +59,11 @@ Windows PowerShell commands:
 ./scripts/smoke.ps1
 ```
 
-The macOS arm64 export script derives an arm64-only custom template from the pinned official Universal 2 template using `lipo`. The derived archive is written under `artifacts/` and is never committed. This keeps the official template as the source of truth while satisfying the Apple Silicon-only target.
+### Development exports
+
+The macOS export script derives an arm64-only template from the pinned Universal 2 template using `lipo`. The generated archive stays under `artifacts/`. The macOS development preset uses Xcode `codesign` with the ad-hoc identity `-`. Both export scripts check the architecture and verify the development bundle signature. This requires no certificate or Apple account. [Release signing and notarization](RELEASE.md) remain separate.
+
+Open `artifacts/exports/macos-arm64-development/ThreeKingdom.app` directly in Finder or run `open artifacts/exports/macos-arm64-development/ThreeKingdom.app`. For an automated check, `./scripts/smoke.sh macos` runs the executable named by the exported app's `Info.plist` in place, without copying or re-signing it. Both platforms fail the smoke check if the native export is missing. Run the corresponding export command to create it.
 
 For deterministic simulation soaks, replay/checksum comparison, and save inspection, use `Tools.Simulation` as described in the [simulation guide](SIMULATION.md). The standard test scripts run its golden checksum and save-compatibility suite on both CI platforms.
 
@@ -74,7 +80,7 @@ For a clean-checkout verification:
 1. Clone the repository with Git LFS installed.
 2. Run `git lfs pull` and `git lfs fsck`.
 3. Install only the pinned SDK, Godot editor, and matching templates.
-4. Run the validation, test, import, export, and native smoke commands above.
+4. Run the native development export and smoke commands from the [quick start](../README.md#quick-start).
 
 Repository validation rejects broken local documentation links, missing required layout files, signing material in tracked paths, common machine-local absolute paths, missing LFS rules, malformed LFS pointers, and missing LFS objects. CI uses the same scripts.
 
@@ -82,7 +88,7 @@ Before the first commit exists, validation audits cached and nonignored untracke
 
 ## CI behavior
 
-[`ci.yml`](../.github/workflows/ci.yml) runs on a macOS 15 arm64 runner and Windows Server 2025 x64 runner. Each job checks out LFS objects, installs the exact .NET SDK and official Godot artifacts, validates documentation, restores locked dependencies, builds/tests, performs a headless import, exports the native development preset, and launches the result as a smoke test. Artifacts are explicitly named unsigned and are not release-ready.
+[`ci.yml`](../.github/workflows/ci.yml) runs on a macOS 15 arm64 runner and a Windows Server 2025 x64 runner. Each job checks out LFS objects, installs the pinned tools, and calls the native export script once. That script runs validation, locked restore, the Release build and test suite, and one explicit headless import before export. A separate smoke step launches the resulting build. Upload requires both steps to pass. The `-unsigned` artifact names identify development builds without release credentials, including the ad-hoc macOS app.
 
 Build-manifest schema 2 records the canonical top-level pack checksum as `contentManifestChecksum` and the aggregate validated registry checksum as `contentRegistryChecksum`. Both must match the same source revision before an artifact can support acceptance evidence.
 

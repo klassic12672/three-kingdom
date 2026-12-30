@@ -16,25 +16,23 @@ SP-00/M0, SP-01/SP-02, and SP-03 are complete with their required evidence. M2 a
 
 ## Quick start
 
-On macOS:
+Export a development build and smoke-test the resulting app on macOS.
 
 ```bash
-./scripts/test.sh Release
-./scripts/import.sh
 ./scripts/export.sh macos development
 ./scripts/smoke.sh macos
 ```
 
-On Windows PowerShell:
+To play, open `artifacts/exports/macos-arm64-development/ThreeKingdom.app` in Finder. The development preset applies a local ad-hoc signature during export.
+
+Use PowerShell 7 (`pwsh`) on Windows.
 
 ```powershell
-./scripts/test.ps1 -Configuration Release
-./scripts/import.ps1
 ./scripts/export.ps1 -Platform windows -Flavor development
 ./scripts/smoke.ps1
 ```
 
-All commands enforce the pinned .NET, Godot, export-template, and Git LFS prerequisites before doing work. See the [development guide](docs/DEVELOPMENT.md) for setup and the [release guide](docs/RELEASE.md) for tagged signing and packaging.
+Each export checks the pinned tools, validates content, builds and runs the Release tests, and imports the Godot project. Smoke tests require an existing export. See the [development guide](docs/DEVELOPMENT.md) for setup and the [release guide](docs/RELEASE.md) for tagged signing and packaging.
 
 ## Documentation
 

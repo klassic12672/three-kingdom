@@ -27,12 +27,10 @@ jobs:
         run: ./scripts/ci/install-godot.sh
       - name: Verify native runner architecture
         run: test "$(uname -m)" = arm64
-      - name: Validate, restore, build, and test
-        run: ./scripts/test.sh Release
-      - name: Headless Godot import
-        run: ./scripts/import.sh
-      - name: Export and launch macOS smoke build
-        run: ./scripts/export.sh macos development && ./scripts/smoke.sh macos
+      - name: Validate, build, test, import, and export macOS
+        run: ./scripts/export.sh macos development
+      - name: Launch exported macOS app
+        run: ./scripts/smoke.sh macos
       - uses: actions/upload-artifact@v4
         with:
           name: macos-arm64-development-unsigned
@@ -55,15 +53,12 @@ jobs:
       - name: Install pinned Godot and templates
         shell: pwsh
         run: ./scripts/ci/install-godot.ps1
-      - name: Validate, restore, build, and test
+      - name: Validate, build, test, import, and export Windows
         shell: pwsh
-        run: ./scripts/test.ps1 -Configuration Release
-      - name: Headless Godot import
+        run: ./scripts/export.ps1 -Platform windows -Flavor development
+      - name: Launch exported Windows executable
         shell: pwsh
-        run: ./scripts/import.ps1
-      - name: Export and launch Windows smoke build
-        shell: pwsh
-        run: ./scripts/export.ps1 -Platform windows -Flavor development; ./scripts/smoke.ps1
+        run: ./scripts/smoke.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64-development-unsigned

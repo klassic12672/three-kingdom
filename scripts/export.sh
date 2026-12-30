@@ -66,9 +66,12 @@ dotnet run --project "$ROOT/tools/Tools.ContentPipeline/Tools.ContentPipeline.cs
 
 "$GODOT_COMMAND" --headless --path "$ROOT/game" "$EXPORT_FLAG" "$PRESET" "$OUTPUT"
 if [[ "$PLATFORM" == "macos" ]]; then
-  APP_EXECUTABLE="$(find "$OUTPUT/Contents/MacOS" -maxdepth 1 -type f -perm -111 | head -n 1)"
-  [[ -n "$APP_EXECUTABLE" ]] || { printf 'No macOS executable was produced.\n' >&2; exit 1; }
+  APP_EXECUTABLE="$OUTPUT/Contents/MacOS/$(plutil -extract CFBundleExecutable raw -o - "$OUTPUT/Contents/Info.plist")"
+  [[ -f "$APP_EXECUTABLE" && -x "$APP_EXECUTABLE" ]] || { printf 'No macOS executable was produced.\n' >&2; exit 1; }
   [[ "$(lipo -archs "$APP_EXECUTABLE")" == "arm64" ]] || { printf 'macOS export is not arm64-only.\n' >&2; exit 1; }
+  if [[ "$FLAVOR" == "development" ]]; then
+    codesign --verify --deep --strict "$OUTPUT"
+  fi
 fi
 cp "$ROOT/game/generated/build-manifest.json" "$OUTPUT_DIR/build-manifest.json"
 printf 'Exported %s to %s\n' "$PRESET" "$OUTPUT"
