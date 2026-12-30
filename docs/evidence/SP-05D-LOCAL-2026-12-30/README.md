@@ -1,6 +1,6 @@
 # SP-05D local verification — imperial authority, edicts and legal grants
 
-**Local working tree on 2026-12-30.** The parent and local build manifest identify `c754013f2fc21e616f1d51a71639eb5e436d1bb1`. The [input inventory](inputs.json) identifies the 35 uncommitted package files. Its SHA-256 is `91cfd007611bfb50417d15881c55efbcd7a4c293ca6feb76ca4b6418972e42eb`. This report and its inventory are excluded from the input list. SP-05 and M2 remain active. Hosted acceptance is pending.
+**Local working tree on 2026-12-30.** The parent and local build manifest identify `c754013f2fc21e616f1d51a71639eb5e436d1bb1`. The [input inventory](inputs.json) identifies the 35 uncommitted package files. Its SHA-256 is `91cfd007611bfb50417d15881c55efbcd7a4c293ca6feb76ca4b6418972e42eb`. This report and its inventory are excluded from the input list. SP-05 and M2 remain active. Hosted acceptance was pending at the time of this local run. The [subsequent verification report](../SP-05D-EXACT-SHA-7a18194.md) covers the committed implementation at `7a18194`.
 
 ## Decisions under test
 

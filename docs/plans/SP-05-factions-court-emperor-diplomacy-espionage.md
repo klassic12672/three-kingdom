@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05D verification |
+| Status | Active — SP-05D accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -126,6 +126,8 @@ The [imperial rules](../POLITICS.md#sp-05d-imperial-edicts-and-legal-grants) cov
 | Persistence | Migrate the exact schema-32 fixture. Verify canonical order, pending replay, invalid evidence, retained grants, recovery and tier transitions. |
 | Platform | Local gates and Apple Silicon development launch plus hosted macOS arm64 and Windows x64 tests, import, native export, smoke and inspected artifacts at the same implementation. |
 
+[SP-05D verification](../evidence/SP-05D-EXACT-SHA-7a18194.md) passed at `7a181949fdc0049d955f9d0b659d5b7bbfae9ce6` on local Apple Silicon and hosted macOS arm64 and Windows x64. The fourth acceptance criterion is met. In the territorial appointment tests, accepting the edict gives the recipient a legal claim. The rival faction retains control and the local appointee remains in office.
+
 Treaties, espionage and war integration remain later work. SP-06 remains blocked by the full SP-05 gate.
 
 ## Edge cases and failure handling
@@ -157,7 +159,7 @@ Treaties, espionage and war integration remain later work. SP-06 remains blocked
 - [x] Characters can lead loyal retinues while serving within another faction.
 - [x] Subfactions possess meaningful officers, resources, agendas, and paths to autonomy or control.
 - [x] Courts and offices influence decisions rather than acting only as passive bonuses.
-- [ ] Imperial grants create legal effects without transferring actual control automatically.
+- [x] Imperial grants create legal effects without transferring actual control automatically.
 - [ ] Clause-based treaties and coalitions resolve obligations, contributions, breaches, and succession.
 - [ ] Espionage is character-based, uncertain, and capable of political/military effects.
 - [ ] Political conflict remains integrated with the wider campaign war.

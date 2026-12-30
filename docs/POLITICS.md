@@ -124,6 +124,8 @@ dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQ
 
 ## SP-05D imperial edicts and legal grants
 
+[SP-05D verification](evidence/SP-05D-EXACT-SHA-7a18194.md) passed at `7a18194` on local Apple Silicon and hosted macOS arm64 and Windows x64.
+
 A scenario can attach one imperial institution to an emperor character, a host faction court, an existing route stop and a seal. The scenario declares its legal instruments in advance. The [simulation contracts](../src/Simulation.Core/ImperialContracts.cs) keep the seal, court, emperor and actual territorial controller separate. The existing 191 development map receives no new historical assignments or controls.
 
 ### Authority and resistance

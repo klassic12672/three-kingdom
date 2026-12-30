@@ -119,6 +119,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-05C](evidence/SP-05C-EXACT-SHA-af18ea0.md) connects two appointed officers and the ruler to faction budgets. Independent review or a successful appeal brings a proposal to the ruler. An adopted reserve floor binds pending and future grants. Schema 32 preserves earlier worlds without creating courts.
 
+[SP-05D](evidence/SP-05D-EXACT-SHA-7a18194.md) covers imperial titles, civil offices, military honors and territorial appointments. Accepting a territorial appointment creates a legal claim. The existing controller, local appointee and local acceptance stay unchanged. Schema 33 adds an empty imperial register to older saves.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -167,7 +169,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 33. Complete — SP-05A political membership and service is accepted at `3ad52ca87ad9cad0c699b2195541829341046f34`. Both hosted platforms passed 1,391 tests each, import, export and smoke. Both downloaded artifacts passed inspection.
 34. Complete — SP-05B subfaction governance is accepted at `e4a62435333623917b73f6d1feb5a9f6fec221ba`. Both native hosted platforms passed 1,421 tests each, import, export and smoke. Both downloaded packages passed inspection.
 35. Complete — SP-05C faction courts and council decisions are accepted at `af18ea0544d8f61cc3ea79585ab459adfb708bbc`. Both hosted platforms passed 1,453 tests each, import, native export and smoke. Both downloaded builds passed inspection.
+36. Complete — SP-05D imperial edicts and legal grants are accepted at `7a181949fdc0049d955f9d0b659d5b7bbfae9ce6`. Hosted macOS and Windows each passed 1,502 tests, import, native export and smoke. Both downloaded packages passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05D imperial edicts and legal grants](POLITICS.md#sp-05d-imperial-edicts-and-legal-grants) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next political workstream covers diplomatic negotiations, treaty clauses and coalitions. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.
