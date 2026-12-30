@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05F verification |
+| Status | Active — SP-05F accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -156,6 +156,8 @@ The fifth workstream implements [character-based espionage](../POLITICS.md#sp-05
 | Performance | On the local Mac resolve ten concurrent missions in a 1,000-character, 20-faction scenario with turns under three seconds and cached reads under 100 ms. Record save and load costs separately. |
 | Platform | Check the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 including tests, Godot import, native export, launch and package inspection. |
 
+[SP-05F verification](../evidence/SP-05F-EXACT-SHA-26c581e.md) passed at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec` on local Apple Silicon and hosted macOS arm64 and Windows x64. The sixth acceptance criterion is met. Reports can be partial, mistaken or fabricated. An accepted insider can help interrupt supplies. Exposure changes the defending ruler’s assessment of the sponsor.
+
 Coups, defections and political integration with campaign warfare remain open. SP-06 remains blocked by the full SP-05 gate.
 
 ## Edge cases and failure handling
@@ -189,7 +191,7 @@ Coups, defections and political integration with campaign warfare remain open. S
 - [x] Courts and offices influence decisions rather than acting only as passive bonuses.
 - [x] Imperial grants create legal effects without transferring actual control automatically.
 - [x] Clause-based treaties and coalitions resolve obligations, contributions, breaches, and succession.
-- [ ] Espionage is character-based, uncertain, and capable of political/military effects.
+- [x] Espionage is character-based, uncertain, and capable of political/military effects.
 - [ ] Political conflict remains integrated with the wider campaign war.
 
 ## Risks

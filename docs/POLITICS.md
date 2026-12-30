@@ -213,6 +213,8 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedNam
 
 ## SP-05F espionage and counterintelligence
 
+[SP-05F verification](evidence/SP-05F-EXACT-SHA-26c581e.md) passed at `26c581e` on local Apple Silicon and hosted macOS arm64 and Windows x64.
+
 The [espionage contracts](../src/Simulation.Core/EspionageContracts.cs) use existing campaign characters and stops. The [application query](../src/Game.Application/IntelligenceQuery.cs) separates private operational facts from what a character has learned. The 191 scenario and map have no new assignments or espionage controls.
 
 ### Recruiting an agent

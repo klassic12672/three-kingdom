@@ -123,6 +123,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-05E](evidence/SP-05E-EXACT-SHA-b0454f9.md) adds negotiated treaties, coalition funds, guarantors, withdrawal and peace. Every signatory must approve the final terms. Personal promises lapse on death while institutional obligations keep their deadlines. Schema 34 adds an empty diplomatic ledger and funds to earlier worlds.
 
+[SP-05F](evidence/SP-05F-EXACT-SHA-26c581e.md) connects espionage to actual characters, service and relationships. Observations age in transit. Successful collusion can interrupt outgoing supplies at one stop, while exposure changes diplomatic risk. Schema 35 preserves prior obligations and adds an empty espionage journal.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -173,7 +175,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 35. Complete — SP-05C faction courts and council decisions are accepted at `af18ea0544d8f61cc3ea79585ab459adfb708bbc`. Both hosted platforms passed 1,453 tests each, import, native export and smoke. Both downloaded builds passed inspection.
 36. Complete — SP-05D imperial edicts and legal grants are accepted at `7a181949fdc0049d955f9d0b659d5b7bbfae9ce6`. Hosted macOS and Windows each passed 1,502 tests, import, native export and smoke. Both downloaded packages passed inspection.
 37. Complete — SP-05E treaties and coalitions are accepted at `b0454f975fc470926fbfa67e067d3823eb323242`. Hosted macOS and Windows each passed 1,565 tests, import, native export and smoke. Both downloaded packages passed inspection.
+38. Complete — SP-05F espionage and counterintelligence are accepted at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec`. Hosted macOS and Windows each passed 1,663 tests, import, native export and smoke. Both downloaded packages passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05F espionage and counterintelligence](POLITICS.md#sp-05f-espionage-and-counterintelligence) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next political workstream covers coups, defections, subfaction rebellion and their consequences before the remaining war integration. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.
