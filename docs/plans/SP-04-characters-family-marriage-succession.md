@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-04G accepted, SP-04X1 locally verified |
+| Status | Active — SP-04X1 accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-01](SP-01-simulation-calendar-determinism-saves.md), [SP-02](SP-02-content-localization-modding-research.md) |
@@ -1219,7 +1219,7 @@ The accepted G observer contracts supply one [read-only bilingual register](../C
 | Packaging | Mac development export and smoke, manifest and content identities, revision-bound captures |
 | Acceptance | Same implementation revision on hosted Mac and Windows with both downloaded artifacts inspected |
 
-The [local report](../evidence/SP-04X1-LOCAL-6b7d853/README.md) records passing content, persistence, inspector, Mac packaging and Windows cross-export checks at `6b7d853`. X1 remains pending hosted verification. X2 and the full-plan criteria below remain open.
+The [local report](../evidence/SP-04X1-LOCAL-6b7d853/README.md) records passing content, persistence, inspector, Mac packaging and Windows cross-export checks at `6b7d853`. The [hosted report](../evidence/SP-04X1-EXACT-SHA-6b7d853.md) confirms native macOS arm64 and Windows x64 checks and inspection of both downloaded builds at the same revision. SP-04X1 is accepted. SP-04X2 has not started and the full-plan criteria below remain open.
 
 ## Edge cases and failure handling
 

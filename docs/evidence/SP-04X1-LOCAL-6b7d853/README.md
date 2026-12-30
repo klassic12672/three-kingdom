@@ -1,6 +1,6 @@
 # SP-04X1 local verification — 191 character register
 
-**Local verification passed. Hosted acceptance pending.** M2 and SP-04 remain active. SP-04X2, SP-05, SP-07 and SP-08 have not started.
+**Local verification passed.** Hosted acceptance was pending at the time of this local run. The [subsequent hosted report](../SP-04X1-EXACT-SHA-6b7d853.md) records X1 acceptance at the same revision. M2 and SP-04 remain active. SP-04X2, SP-05, SP-07 and SP-08 have not started.
 
 | Item | Value |
 |---|---|
@@ -45,6 +45,6 @@ The development registry has two packs, 1,324 records and 2,998 translations. Th
 - [Shen An](06-shen_an-ko.png) illustrates withheld information, and [Shen Yue](07-shen_yue-en.png) shows the permitted service relationship.
 - [English at 140%](09-large-en.png) uses a single scrolling column.
 
-## Remaining evidence
+## Scope at the time of the local run
 
-No hosted workflow or physical Windows result is attributed to this revision. X1 requires automatic native hosted jobs at the exact implementation SHA and inspection of both downloaded artifacts. The independent local review included application visibility, release staging and rendering. The optional Ponytail skills were unavailable, so the review directly checked reuse of the existing contracts, native controls and scope. Human editorial and rights review of the development sample remains pending. No SP-04 completion or promotion is claimed.
+This local run covered Apple Silicon and a Windows cross-export. The separate hosted report covers native CI and both downloaded artifacts. Physical Windows testing remains pending. The independent local review included application visibility, release staging and rendering. The optional Ponytail skills were unavailable, so the review directly checked reuse of the existing contracts, native controls and scope. Human editorial and rights review of the development sample remains pending. No SP-04 completion or promotion is claimed.

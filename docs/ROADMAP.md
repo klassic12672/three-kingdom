@@ -105,6 +105,8 @@ SP-04F9's deterministic succession-death resolution has passing [exact-SHA hoste
 
 SP-04G's observer-filtered application queries and minimum character-event integration have passing [exact-SHA hosted macOS arm64/Windows x64 evidence](evidence/SP-04G-EXACT-SHA-4bc88ae.md) at `4bc88aee38bda5cd67902fbb93f8386f5a87f380`. G adds one bounded surface for character, reused relationship, household, and succession views; live controlled-character continuity; one narrow three-type character battle-contribution adapter; and a registered wound action. It adds no final battle/tactical, political, faction, court, diplomacy, office, title, army, AI, content, or UI subsystem. Save schema 29 is vocabulary-only over the exact F9 schema-28 world shape and authenticates a frozen exact-F9 fixture before preserving its snapshot, checksum, diagnostics, pending command, resolution, continuity, and source bytes. Its 329-case focused slice and zero-warning full Release gate pass 1,239 Simulation.Core, 73 Game.Content, 18 Game.Application, and 18 repository tests; both hosted platforms repeat the complete suite during native export/smoke. SP-04/M2 remain Active and SP-05/SP-07/SP-08 remain blocked.
 
+SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-character-register) to the development campaign map. The [local Mac review](evidence/SP-04X1-LOCAL-6b7d853/README.md) and [hosted macOS arm64 and Windows x64 checks](evidence/SP-04X1-EXACT-SHA-6b7d853.md) cover the same implementation. The sample includes five historical and three fictional characters. It preserves the observer filters and save schema 29.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -148,7 +150,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 28. Complete — SP-04F8 neutral explicit succession support is accepted at exact SHA `c946c8739d29e9f484bc921223e47cb5f24e38ab` with hosted macOS arm64/Windows x64 evidence, without adding support strength, eligibility, precedence, selection, resolution, or downstream effects.
 29. Complete — SP-04F9 deterministic succession resolution, inheritance, minimal regency hooks, and player continuity are accepted at exact SHA `d64ab315a96fda15a2802ebcc687bbf50924fa2c` with hosted macOS arm64/Windows x64 evidence and save schema 28.
 30. Complete — SP-04G observer-filtered character/relationship/household/succession queries, minimum battle contribution mapping, registered wounds, and save schema 29 are accepted at exact SHA `4bc88aee38bda5cd67902fbb93f8386f5a87f380` with hosted macOS arm64/Windows x64 evidence.
+31. Complete — SP-04X1 is accepted at `6b7d853f1596958dafde0982c4b7c5f3df1b04ef`. Each hosted platform passed 1,358 tests, import, native export and smoke. Both downloaded artifacts passed inspection.
 
-M0, M1, and SP-03 are complete. M2 remains Active and is not complete. SP-04 is Active: SP-04A through SP-04G have passing exact-SHA hosted macOS arm64/Windows x64 evidence at their accepted revisions. SP-05, SP-07, and SP-08 remain blocked. The [SP-04X1 local report](evidence/SP-04X1-LOCAL-6b7d853/README.md) records passing Mac checks and a local Windows cross-export at `6b7d853`. The [character register](CHARACTERS.md#sp-04x1-character-register) awaits exact-revision hosted evidence and artifact review before acceptance. SP-04X2 has not started.
+M0, M1 and SP-03 are complete. M2 and SP-04 remain active. SP-04A through SP-04G and SP-04X1 are accepted. SP-04X2 is next and has not started. SP-05, SP-07 and SP-08 remain blocked.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

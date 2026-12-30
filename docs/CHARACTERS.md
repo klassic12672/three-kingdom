@@ -1,6 +1,6 @@
 # Character, Family, and Household Foundation
 
-SP-04A through SP-04G have accepted exact-SHA hosted macOS arm64/Windows x64 evidence at the revisions linked in the package sections below. SP-04 remains Active and is not complete.
+SP-04A through SP-04G and SP-04X1 are accepted at the revisions linked below. SP-04 remains active.
 
 ## Package boundary
 
@@ -453,6 +453,8 @@ G adds no Godot screens, historical or shipped content, generic knowledge framew
 Current local verification on 2026-07-16 uses Darwin arm64, .NET SDK 10.0.301, and Godot 4.6.1. The combined succession/G Release filter passes 329/329 cases. `./scripts/validate.sh` retains 1,295 records and 2,820 translations at unchanged registry checksum `b04754a678bbb971045e4b2d602df5bf5c48fe26fc606b595449391e54d6b2a0`. `./scripts/test.sh Release` builds with zero warnings and passes 1,239 Simulation.Core, 73 Game.Content, 18 Game.Application, and 18 repository tests. Changed-file formatter verification, `git diff --check`, and `git lfs fsck` pass. Project architecture, simulation-engineer, Ponytail full/review, and final independent verification approve G01–G14 with no remaining local blocker. Accepted revision `4bc88aee38bda5cd67902fbb93f8386f5a87f380` subsequently passed [automatic exact-SHA hosted macOS arm64 and Windows x64 validation, two complete suite executions per platform, import, native export, automated smoke, manifest inspection, and artifact/API identity verification](evidence/SP-04G-EXACT-SHA-4bc88ae.md). G15 therefore passes and G is accepted.
 
 ## SP-04X1 character register
+
+SP-04X1 is accepted at `6b7d853`. See the [local bilingual review and screenshots](evidence/SP-04X1-LOCAL-6b7d853/README.md) and the [hosted checks and artifact inspection](evidence/SP-04X1-EXACT-SHA-6b7d853.md).
 
 The development campaign map opens a read-only character register from its top bar or C. Use the arrow keys and Enter, Tab and Shift+Tab, the text-size buttons, Page Up/Down, L for language and Esc or C to close. The native control retains selection by stable ID across language changes. Closing clears the displayed rows. The map remains available after closing.
 
