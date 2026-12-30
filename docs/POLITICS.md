@@ -51,7 +51,7 @@ dotnet test tests/Repository.Tests -c Release --no-restore --filter FullyQualifi
 
 [SP-05B verification](evidence/SP-05B-EXACT-SHA-e4a6243.md) passed at `e4a6243` on local Apple Silicon and hosted macOS arm64 and Windows x64.
 
-The [decision contracts](../src/Simulation.Core/SubfactionContracts.cs) implement negotiated financial autonomy within one major faction. A scenario initializes a finite `FactionBudget` per participating faction. Its unallocated reserve is the total minus the sum of balances held by its subfactions. An omitted budget has zero funds. Institutional balances never draw from private character accounts. The first package implementing these rules is available through the simulation and application queries. It includes no new player controls or historical alignments.
+The [decision contracts](../src/Simulation.Core/SubfactionContracts.cs) implement negotiated financial autonomy within one major faction. A scenario initializes a finite `FactionBudget` per participating faction. Its unallocated reserve is the total minus the sum of balances held by its subfactions. An omitted budget has zero funds. Institutional balances never draw from private character accounts. These decisions are available through simulation and application queries. The 191 map keeps its existing controls and alignments.
 
 | Decision | Actor | Effect |
 |---|---|---|
@@ -72,7 +72,7 @@ The parent may neither allocate funds to their own bloc nor ratify aid to a bloc
 
 `subfaction_decision.v1` commands require the latest source revision. The campaign replans before applying `subfaction_decided.v1`. The authority, amounts, event identity, affected participants and both transfer rows must agree. A transfer increments the two revisions in the same event. Conflicting requests for the same parent reserve compete in ordinary campaign order. A stale or unfunded order cancels without making a partial transfer.
 
-Decision makers must be living, capable and free. Recheck the proposing leader and steward at endorsement and approval. An interrupted order cancels. An unspent motion can still be withdrawn, rejected or cleared through staff replacement by an eligible actor. The historical record does not give a dead officer authority or transfer the office to an heir.
+Decision makers must be living, capable and free. Endorsement and approval also recheck the proposing leader and steward. An interrupted order cancels. An unspent motion can still be withdrawn, rejected or cleared through staff replacement by an eligible actor. The historical record does not give a dead officer authority or transfer the office to an heir.
 
 `SubfactionSituationQuery.Read()` resolves the controlled character anew. An available ruler sees the parent reserve, subordinate balances and endorsed motions. Bloc leaders and confirmed stewards see their own drafts and eligible aid targets. A nominee can answer without seeing the treasury. Ordinary members can see their leader, confirmed steward and autonomy status. A role change, incapacitation, captivity or ended control restricts the view. Raw command IDs and decision history stay inside the simulation.
 
@@ -80,4 +80,42 @@ Decision makers must be living, capable and free. Recheck the proposing leader a
 
 ```bash
 dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedName~Subfaction
+```
+
+## SP-05C faction courts and council decisions
+
+A scenario can define one court per faction. Its two offices have distinct `office:` IDs. Both officers can propose a policy, but only the other officer can review it. A ruler cannot sit in either seat. The model concerns the faction's internal reserve. Imperial grants, territorial appointment and recognition remain separate.
+
+### Appointment and audience
+
+The ruler nominates an explicit primary member of the faction to a vacant office. The candidate must accept before gaining powers. The candidate can decline, the ruler can withdraw the nomination or dismiss an officer, and a holder can resign. A departure clears the open proposal. There is at most one outstanding nomination and one proposal per court.
+
+A decision maker must be living, capable and free. Submission, resolution and event application check the office, actor and court revision. Death, captivity or incapacity suspends authority and invalidates a queued vote or ruling that needs the affected participant. Both officers must be available for a scored decision. The ruler can dismiss an unavailable holder and appoint a replacement. Replacing a holder confers no new title, territory or service and does not repeal an existing ruling.
+
+| Step | Actor | Consequence |
+|---|---|---|
+| File | Either sitting officer | Propose a new nonnegative reserve floor within the unallocated balance. A second occupied seat is required. |
+| Support | Other officer | The proposal reaches the ruler. |
+| Object | Other officer | Ruler access closes until the sponsor successfully appeals. |
+| Appeal | Sponsor | Spend influence to obtain an audience despite the objection. The ruler retains the final decision. |
+| Withdraw | Sponsor | Clear the proposal. Spent influence stays spent. |
+| Adopt or reject | Ruler | Close a supported or appealed proposal. Only adoption changes the floor. |
+
+A new tenure starts with 1 influence and 0 satisfaction. An appeal costs 2 influence, plus 1 if the sponsor is dissatisfied and minus 1 if the sponsor specifies an active SP-04 patronage bond from the ruler. Ending the bond before resolution invalidates the discounted request. A later termination leaves an already heard appeal intact. Each officer gains one point of influence and satisfaction when the final decision agrees with their position and loses one otherwise. Influence stays within 0–3 and satisfaction within −2–2. An officer without enough influence can still file a proposal and obtain support through ordinary review.
+
+### Binding effect
+
+With 100 unallocated units, a proposal for a 40-unit floor has no effect until adoption. After adoption, a new request for 61 fails at submission. If the request was already queued, it cancels at resolution. A request for 60 can still pass. Another ruling can lower the floor, including to zero. Existing balances remain with their owners. The SP-05B budget system alone transfers money. If an earlier grant leaves insufficient reserve for the proposed floor, adoption fails without charging either officer.
+
+### Knowledge and persistence
+
+`CouncilQuery.Read()` checks the controlled person on each call before reusing a cached immutable `CouncilView`. People outside the faction have no view. Members can see living holders and the adopted floor. The ruler and nominee can see the nomination. Officers see the proposal, while the ruler sees it only after support or appeal. Standing and the applicable appeal discount are private to the holder. Loss of eligibility or control, changes in patronage and new spending all affect reads independently of the court revision.
+
+The [v1 court contracts](../src/Simulation.Core/CourtContracts.cs) register `court_decision.v1` and `court_decided.v1`. [Schema 32](SIMULATION.md#save-behavior) preserves prior government decisions and starts older worlds with no courts. Validation walks retained financial and council events in reverse to check rulings against the reserve available at that time.
+
+The following checks use fictional test assignments. The 191 map and register retain their previous content and have no council controls.
+
+```bash
+dotnet test ThreeKingdom.slnx -c Release --no-restore --filter 'FullyQualifiedName~Court|FullyQualifiedName~Council'
+dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQualifiedName~CouncilPerformanceTests --logger 'console;verbosity=detailed'
 ```

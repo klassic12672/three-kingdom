@@ -90,6 +90,8 @@ public sealed class SubfactionWorldState : IAuthoritativeSubfactionQuery
         mandates.Values.Where(m => Bloc(m.SubfactionId).ParentFactionId == parentFactionId)
             .OrderBy(m => m.SubfactionId).ToArray();
 
+    internal long BudgetTotal(EntityId factionId) => budgets.GetValueOrDefault(factionId);
+
     public long GetReserve(EntityId factionId)
     {
         long remaining = budgets.GetValueOrDefault(factionId);

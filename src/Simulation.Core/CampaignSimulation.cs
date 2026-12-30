@@ -182,6 +182,23 @@ public sealed class CampaignSimulation
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
                 break;
+            case CourtDecisionCommandPayload court:
+                if (command.Phase != ResolutionPhase.Commands)
+                {
+                    issues.Add(new("court_phase", "Court decisions require the Commands phase."));
+                }
+                if (command.CommandId.IsValid && command.IssuedDate.IsValid)
+                {
+                    try
+                    {
+                        _ = World.Courts.Plan(command.IssuingActor, court, command.CommandId, command.IssuedDate);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        issues.Add(new("invalid_court_decision", exception.Message));
+                    }
+                }
+                break;
             case SubfactionDecisionCommandPayload decision:
                 if (command.Phase != ResolutionPhase.Commands)
                 {
@@ -193,6 +210,7 @@ public sealed class CampaignSimulation
                     try
                     {
                         _ = World.SubfactionGovernance.Plan(command.IssuingActor, decision, command.CommandId, command.IssuedDate);
+                        World.Courts.ValidateAllocation(decision);
                     }
                     catch (SimulationValidationException exception)
                     {
@@ -695,10 +713,24 @@ public sealed class CampaignSimulation
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
                     break;
+                case CourtDecisionCommandPayload court:
+                    try
+                    {
+                        var outcome = World.Courts.Plan(command.IssuingActor, court, command.CommandId, date);
+                        payload = outcome;
+                        affected = World.Courts.AffectedIds(outcome);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
+                    break;
                 case SubfactionDecisionCommandPayload decision:
                     try
                     {
                         var outcome = World.SubfactionGovernance.Plan(command.IssuingActor, decision, command.CommandId, date);
+                        World.Courts.ValidateAllocation(decision);
                         payload = outcome;
                         affected = World.SubfactionGovernance.AffectedIds(outcome);
                     }
@@ -1088,6 +1120,7 @@ public sealed class CampaignSimulation
         return command.Payload is RelationshipActionCommandPayload
             or PoliticalServiceCommandPayload
             or SubfactionDecisionCommandPayload
+            or CourtDecisionCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1101,6 +1134,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is CourtDecisionCommandPayload)
+        {
+            return CourtSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is SubfactionDecisionCommandPayload)
         {
             return SubfactionSystem.EventId(command.IssuedDate, command.CommandId);

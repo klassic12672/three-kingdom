@@ -226,6 +226,7 @@ public sealed class SaveStore
             WorldState restored = WorldState.Restore(envelope.Snapshot);
             restored.Politics.ValidateDiagnostics(envelope);
             restored.SubfactionGovernance.ValidateDiagnostics(envelope);
+            restored.Courts.ValidateDiagnostics(envelope);
         }
         catch (SimulationValidationException exception)
         {

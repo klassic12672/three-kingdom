@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05B accepted |
+| Status | Active — SP-05C verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -95,6 +95,21 @@ This step completes the internal resource and agenda decisions of the first work
 [SP-05B verification](../evidence/SP-05B-EXACT-SHA-e4a6243.md) passed at `e4a62435333623917b73f6d1feb5a9f6fec221ba` on local Apple Silicon and hosted macOS arm64 and Windows x64. The second acceptance criterion is met through the steward’s consent and endorsement, a finite treasury, competing objectives and the change in approval authority after recognition.
 
 Recognition here grants internal financial discretion. Sovereign recognition, court offices, treaties, espionage, rebellion and war integration remain open. SP-06 remains blocked by the complete SP-05 gate.
+
+## SP-05C faction court and reserve decisions
+
+The [council rules](../POLITICS.md#sp-05c-faction-courts-and-council-decisions) cover the second workstream. Appointed officers can propose and review an unallocated reserve floor. An objection blocks access to the ruler unless the sponsor can pay for an appeal. The ruler's decision affects both officers’ future standing and the amount available for later grants.
+
+| Gate | Required evidence |
+|---|---|
+| Offices | Consent, eligibility, separation of decision makers, replacement and stale orders |
+| Council | Independent review, opposition, appeal, active patronage, satisfaction, withdrawal and explicit ruler decisions |
+| Campaign | Enforce an adopted floor in the existing SP-05B allocation path, including competing and replayed orders. Keep territorial control independent. |
+| Information and performance | Verify a role-filtered cached read, loss of authority, sub-three-second routine turns and a cached court view under 100 ms |
+| Persistence | Migrate the populated schema-31 fixture, preserve pending orders, verify interleaved grants and rulings, tier changes, recovery and replay |
+| Platform | Local Apple Silicon and hosted macOS arm64 and Windows x64 tests, native exports, smoke and artifact checks on the same implementation |
+
+This package covers faction offices and the ruler's council. Imperial appointments and directives are a later workstream. SP-06 remains blocked pending full SP-05 acceptance.
 
 ## Edge cases and failure handling
 

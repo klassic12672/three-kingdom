@@ -40,6 +40,7 @@ public sealed record CommandValidationResult(bool IsValid, IReadOnlyList<Validat
 [JsonDerivedType(typeof(CharacterSuccessionSupportActionCommandPayload), "character_succession_support_action.v1")]
 [JsonDerivedType(typeof(PoliticalServiceCommandPayload), "political_service.v1")]
 [JsonDerivedType(typeof(SubfactionDecisionCommandPayload), SubfactionSystem.CommandType)]
+[JsonDerivedType(typeof(CourtDecisionCommandPayload), CourtSystem.CommandType)]
 public interface ICampaignCommandPayload;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
@@ -65,6 +66,7 @@ public interface ICampaignCommandPayload;
 [JsonDerivedType(typeof(CharacterSuccessionSupportActionResolvedEventPayload), "character_succession_support_action_resolved.v1")]
 [JsonDerivedType(typeof(PoliticalServiceResolvedEventPayload), "political_service_resolved.v1")]
 [JsonDerivedType(typeof(SubfactionDecidedEventPayload), SubfactionSystem.EventType)]
+[JsonDerivedType(typeof(CourtDecidedEventPayload), CourtSystem.EventType)]
 public interface ICampaignEventPayload;
 
 public sealed record AdjustResourcesCommandPayload(EntityId Target, long PeopleDelta, long FoodDelta, long GoldDelta)
@@ -105,6 +107,7 @@ public sealed record CampaignCommand(
         RetreatOrderPayload => "retreat_order.v1",
         SupplyOrderPayload => "supply_order.v1",
         ChangeControlCommandPayload => "change_control.v1",
+        CourtDecisionCommandPayload => CourtSystem.CommandType,
         SubfactionDecisionCommandPayload => SubfactionSystem.CommandType,
         PoliticalServiceCommandPayload => "political_service.v1",
         RelationshipActionCommandPayload => "relationship_action.v1",
@@ -160,6 +163,7 @@ public sealed record CampaignEvent(
         SupplyTransferredEventPayload => "supply_transferred.v1",
         SupplyProducedEventPayload => "supply_produced.v1",
         ArmySupplyConsumedEventPayload => "army_supply_consumed.v1",
+        CourtDecidedEventPayload => CourtSystem.EventType,
         SubfactionDecidedEventPayload => SubfactionSystem.EventType,
         PoliticalServiceResolvedEventPayload => "political_service_resolved.v1",
         RelationshipActionResolvedEventPayload => "relationship_action_resolved.v2",
@@ -256,4 +260,6 @@ public sealed record WorldSnapshot(
     public PoliticalWorldSnapshot Politics { get; init; } = PoliticalWorldSnapshot.Empty;
 
     public SubfactionGovernanceSnapshot SubfactionGovernance { get; init; } = SubfactionGovernanceSnapshot.Empty;
+
+    public CourtWorldSnapshot Courts { get; init; } = CourtWorldSnapshot.Empty;
 }

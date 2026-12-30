@@ -9,6 +9,17 @@ internal static class PoliticalSaveAssertions
     {
         AddSchema30Politics(expectedSnapshot);
         AddGovernance(expectedSnapshot);
+        AddCourt(expectedSnapshot);
+    }
+
+    internal static void AddCourt(JsonObject snapshot)
+    {
+        snapshot["courts"] = JsonSerializer.SerializeToNode(CourtWorldSnapshot.Empty, SimulationJson.CreateOptions());
+        snapshot["systemVersions"]!.AsArray().Add(new JsonObject
+        {
+            ["systemId"] = CourtSystem.SystemId,
+            ["version"] = CourtSystem.Version,
+        });
     }
 
     internal static void AddGovernance(JsonObject expectedSnapshot)
@@ -35,6 +46,17 @@ internal static class PoliticalSaveAssertions
 
     internal static void ProjectBeforePolitics(JsonObject snapshot)
     {
+        Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(CourtWorldSnapshot.Empty,
+            SimulationJson.CreateOptions()), snapshot["courts"]));
+        snapshot.Remove("courts");
+        var versionsBeforeCourts = snapshot["systemVersions"]!.AsArray();
+        var court = versionsBeforeCourts.SingleOrDefault(v => v?["systemId"]?.GetValue<string>() == CourtSystem.SystemId);
+        if (court is not null)
+        {
+            Assert.Equal(CourtSystem.Version, court["version"]!.GetValue<int>());
+            versionsBeforeCourts.Remove(court);
+        }
+
         Assert.True(JsonNode.DeepEquals(
             JsonSerializer.SerializeToNode(SubfactionGovernanceSnapshot.Empty, SimulationJson.CreateOptions()),
             snapshot["subfactionGovernance"]));

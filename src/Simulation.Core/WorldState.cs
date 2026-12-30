@@ -33,6 +33,8 @@ public interface IWorldQuery
 
     IAuthoritativeSubfactionQuery SubfactionGovernance { get; }
 
+    IAuthoritativeCourtQuery Courts { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -55,6 +57,7 @@ public sealed class WorldState : IWorldQuery
         new(CharacterSuccessionSystem.SystemId, CharacterSuccessionSystem.Version),
         new(PoliticalSystem.SystemId, PoliticalSystem.Version),
         new(SubfactionSystem.SystemId, SubfactionSystem.Version),
+        new(CourtSystem.SystemId, CourtSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -79,7 +82,8 @@ public sealed class WorldState : IWorldQuery
         CharacterPregnancyWorldSnapshot characterPregnancies,
         CharacterSuccessionWorldSnapshot characterSuccessions,
         PoliticalWorldSnapshot politics,
-        SubfactionGovernanceSnapshot subfactionGovernance)
+        SubfactionGovernanceSnapshot subfactionGovernance,
+        CourtWorldSnapshot courts)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -122,6 +126,7 @@ public sealed class WorldState : IWorldQuery
         ValidateSuccessionResolutionCrossSubsystemEvidence();
         Politics = new PoliticalWorldState(politics, Characters, calendar.Date);
         SubfactionGovernance = new SubfactionWorldState(subfactionGovernance, Politics, Characters, calendar.Date);
+        Courts = new CourtWorldState(courts, Politics, Characters, Careers, SubfactionGovernance, calendar.Date);
     }
 
     private void ValidateCharacterEducationAttainmentGuardianships()
@@ -237,6 +242,8 @@ public sealed class WorldState : IWorldQuery
 
     public SubfactionWorldState SubfactionGovernance { get; }
 
+    public CourtWorldState Courts { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -265,6 +272,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativePoliticalWorldQuery IWorldQuery.Politics => Politics;
 
     IAuthoritativeSubfactionQuery IWorldQuery.SubfactionGovernance => SubfactionGovernance;
+
+    IAuthoritativeCourtQuery IWorldQuery.Courts => Courts;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -450,7 +459,8 @@ public sealed class WorldState : IWorldQuery
         CharacterPregnancyWorldSnapshot characterPregnancies,
         CharacterSuccessionWorldSnapshot? characterSuccessions = null,
         PoliticalWorldSnapshot? politics = null,
-        SubfactionGovernanceSnapshot? subfactionGovernance = null)
+        SubfactionGovernanceSnapshot? subfactionGovernance = null,
+        CourtWorldSnapshot? courts = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -467,7 +477,8 @@ public sealed class WorldState : IWorldQuery
             characterPregnancies,
             characterSuccessions ?? CharacterSuccessionWorldSnapshot.Empty,
             politics ?? PoliticalWorldSnapshot.Empty,
-            subfactionGovernance ?? SubfactionGovernanceSnapshot.Empty);
+            subfactionGovernance ?? SubfactionGovernanceSnapshot.Empty,
+            courts ?? CourtWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -499,6 +510,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.CharacterSuccessions is null
             || snapshot.Politics is null
             || snapshot.SubfactionGovernance is null
+            || snapshot.Courts is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -531,6 +543,13 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(SubfactionSystem.SystemId, SubfactionSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == CourtSystem.SystemId)
+            && snapshot.Courts is { ContractVersion: CourtSystem.Version, Courts.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is CourtDecisionCommandPayload))
+        {
+            versions = [.. versions, new SystemVersion(CourtSystem.SystemId, CourtSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -559,7 +578,8 @@ public sealed class WorldState : IWorldQuery
             characterPregnancies,
             characterSuccessions,
             snapshot.Politics,
-            snapshot.SubfactionGovernance)
+            snapshot.SubfactionGovernance,
+            snapshot.Courts)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -595,6 +615,14 @@ public sealed class WorldState : IWorldQuery
                     throw new SimulationValidationException("Subfaction decision predates the current calendar.");
                 }
                 world.SubfactionGovernance.ValidatePending(pending, decision);
+            }
+            else if (pending.Payload is CourtDecisionCommandPayload court)
+            {
+                if (pending.IssuedDate.CompareTo(snapshot.Calendar.Date) < 0)
+                {
+                    throw new SimulationValidationException("Court decision predates the current calendar.");
+                }
+                world.Courts.ValidatePending(pending, court);
             }
         }
 
@@ -823,6 +851,7 @@ public sealed class WorldState : IWorldQuery
         CharacterSuccessions = CharacterSuccessions.CaptureSnapshot(),
         Politics = Politics.CaptureSnapshot(),
         SubfactionGovernance = SubfactionGovernance.CaptureSnapshot(),
+        Courts = Courts.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -873,7 +902,11 @@ public sealed class WorldState : IWorldQuery
                 or ArmySupplyConsumedEventPayload:
                 Geography.Apply(campaignEvent.Payload, campaignEvent.ResolutionDate);
                 break;
+            case CourtDecidedEventPayload court:
+                Courts.Apply(campaignEvent, court);
+                break;
             case SubfactionDecidedEventPayload subfaction:
+                Courts.ValidateAllocation(subfaction.Request);
                 SubfactionGovernance.Apply(campaignEvent, subfaction);
                 break;
             case PoliticalServiceResolvedEventPayload service:

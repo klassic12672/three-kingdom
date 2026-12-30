@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 31 adds empty subfaction governance and its system registration to canonical state.
-        Assert.Equal("ddc73b6704b7fa8cdeadf92980275344f5af64a8cd3f0954545f3d1054322661", result.Checksum.Value);
+        // Schema 32 adds the empty court snapshot and its system registration to canonical state.
+        Assert.Equal("dec18a157a295e7d1c125953d3410e0c5f09ce535900739391f47ba4667cb1a1", result.Checksum.Value);
     }
 
     [Theory]
