@@ -2,7 +2,7 @@ namespace Simulation.Core;
 
 public sealed class CampaignSimulation
 {
-    private const int DiagnosticLimit = 256;
+    internal const int DiagnosticLimit = 256;
     private static readonly ResolutionPhase[] OrderedPhases = Enum.GetValues<ResolutionPhase>()
         .Order()
         .ToArray();
@@ -181,6 +181,24 @@ public sealed class CampaignSimulation
                 break;
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
+                break;
+            case PoliticalServiceCommandPayload service:
+                if (command.Phase != ResolutionPhase.Commands)
+                {
+                    issues.Add(new("political_service_phase", "Service actions require the Commands phase."));
+                }
+
+                if (command.CommandId.IsValid && command.IssuedDate.IsValid)
+                {
+                    try
+                    {
+                        _ = World.Politics.Plan(command.IssuingActor, service, command.CommandId, command.IssuedDate);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        issues.Add(new("invalid_political_service", exception.Message));
+                    }
+                }
                 break;
             case RelationshipActionCommandPayload relationship:
                 AddIssues(
@@ -659,6 +677,18 @@ public sealed class CampaignSimulation
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
                     break;
+                case PoliticalServiceCommandPayload service:
+                    try
+                    {
+                        payload = World.Politics.Plan(command.IssuingActor, service, command.CommandId, date);
+                        affected = World.Politics.AffectedIds(service);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
+                    break;
                 case RelationshipActionCommandPayload relationship:
                     CommandValidationResult relationshipValidation = World.Relationships.ValidateAction(
                         command.IssuingActor,
@@ -1025,6 +1055,7 @@ public sealed class CampaignSimulation
         }
 
         return command.Payload is RelationshipActionCommandPayload
+            or PoliticalServiceCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1038,6 +1069,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is PoliticalServiceCommandPayload)
+        {
+            return PoliticalSystem.ServiceEventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is RelationshipActionCommandPayload)
         {
             return RelationshipWorldState.DeriveEventId(command.IssuedDate, command.CommandId);

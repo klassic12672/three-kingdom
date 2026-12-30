@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Ready to start |
+| Status | Active — SP-05A verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -64,6 +64,20 @@ Characters + territories + offices + relationships + intelligence
 5. Implement spy recruitment, cover/access, reports, suspicion, missions, double agency, collusion, and counterintelligence.
 6. Implement coups, defections, subfaction rebellion/independence, provincial recognition, and political aftermath.
 7. Integrate political structures into war declarations, alliance participation, battle command, captured territory, and peace.
+
+## SP-05A political membership and service
+
+The first independently verifiable step covers primary faction affiliation, an optional compatible subfaction, separate faction service and an observer-filtered read model. The [politics guide](../POLITICS.md) defines the v1 contracts, authority checks and service transitions. An existing retinue leader can serve another faction while keeping personal ties, allegiances and geographic state. This package changes no authored 191 alignment.
+
+| Check | Required proof |
+|---|---|
+| Separate affiliations | Reject incompatible membership and missing leadership mandates. Preserve unaffiliated people, personal employment, retinue ties, trust and geographic control. |
+| Decisions | Validate both parties, every exit, competing offers, stale revisions, custody, incapacity, death and event identity. |
+| Knowledge | Limit political reads to the controlled person and their own leadership role. Check ended and transferred control. |
+| Persistence | Validate canonical state, pending replay, tier transitions, diagnostic evidence, schema 29→30, recovery and historical checksums. |
+| Platform | Confirm the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64, including export, smoke and artifacts. |
+
+Further work in the first workstream includes resources, agendas, autonomy and recognition. Offices, court, treaties, espionage, coups and war integration remain open. SP-06 remains blocked by the complete SP-05 gate.
 
 ## Edge cases and failure handling
 

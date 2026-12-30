@@ -467,7 +467,8 @@ public sealed class SaveStoreTests : IDisposable
                 pregnancySystemVersion["version"] = 999;
                 break;
             case "missing-character-successions":
-                snapshot.Remove("characterSuccessions");
+                PoliticalSaveAssertions.ProjectBeforePolitics(snapshot);
+        snapshot.Remove("characterSuccessions");
                 break;
             case "null-character-successions":
                 snapshot["characterSuccessions"] = null;
@@ -521,7 +522,7 @@ public sealed class SaveStoreTests : IDisposable
         compatible["snapshot"] = JsonSerializer.SerializeToNode(
             historical,
             SimulationJson.CreateOptions());
-        RemoveSerializedCharacterSuccessions(compatible["snapshot"]!.AsObject());
+        RemoveSuccessionAndPolitics(compatible["snapshot"]!.AsObject());
         foreach (JsonObject state in compatible["snapshot"]!["characters"]!["characterStates"]!
                      .AsArray()
                      .OfType<JsonObject>())
@@ -3060,7 +3061,7 @@ public sealed class SaveStoreTests : IDisposable
         compatible["snapshot"] = JsonSerializer.SerializeToNode(
             historical,
             SimulationJson.CreateOptions());
-        RemoveSerializedCharacterSuccessions(compatible["snapshot"]!.AsObject());
+        RemoveSuccessionAndPolitics(compatible["snapshot"]!.AsObject());
         foreach (JsonObject state in compatible["snapshot"]!["characters"]!["characterStates"]!
                      .AsArray()
                      .OfType<JsonObject>())
@@ -3135,6 +3136,7 @@ public sealed class SaveStoreTests : IDisposable
             .Single(item => item["systemId"]!.GetValue<string>() == "simulation.characters")
             ["version"] = CharacterContractVersions.Snapshot;
         AddSerializedEmptyCharacterSuccessions(expectedSnapshot);
+        PoliticalSaveAssertions.AddEmptyPolitics(expectedSnapshot);
         JsonNode migratedSnapshot = JsonSerializer.SerializeToNode(
             migrated.Snapshot,
             SimulationJson.CreateOptions())!;
@@ -3758,7 +3760,7 @@ public sealed class SaveStoreTests : IDisposable
         RemoveSystemVersion(snapshot, CharacterGuardianshipSystem.SystemId);
         snapshot.Remove("characterPregnancies");
         RemoveSystemVersion(snapshot, CharacterPregnancySystem.SystemId);
-        RemoveSerializedCharacterSuccessions(snapshot);
+        RemoveSuccessionAndPolitics(snapshot);
         DowngradeCharactersToLegacy(snapshot);
         schemaFour["schemaVersion"] = 4;
         WorldSnapshot historical = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)!;
@@ -3846,14 +3848,7 @@ public sealed class SaveStoreTests : IDisposable
         historicalShape.Remove("careers");
         historicalShape.Remove("characterGuardianships");
         historicalShape.Remove("characterPregnancies");
-        historicalShape.Remove("characterSuccessions");
-        JsonNode? successionVersion = historicalShape["systemVersions"]!.AsArray()
-            .SingleOrDefault(node => node?["systemId"]?.GetValue<string>()
-                == CharacterSuccessionSystem.SystemId);
-        if (successionVersion is not null)
-        {
-            historicalShape["systemVersions"]!.AsArray().Remove(successionVersion);
-        }
+        RemoveSuccessionAndPolitics(historicalShape);
         if (schemaVersion < 5)
         {
             historicalShape.Remove("relationships");
@@ -4964,7 +4959,7 @@ public sealed class SaveStoreTests : IDisposable
             systemVersions.Remove(pregnancyVersion);
         }
 
-        RemoveSerializedCharacterSuccessions(serialized);
+        RemoveSuccessionAndPolitics(serialized);
 
         DowngradeSerializedCharactersFromV3(serialized);
 
@@ -4986,7 +4981,7 @@ public sealed class SaveStoreTests : IDisposable
             systemVersions.Remove(pregnancyVersion);
         }
 
-        RemoveSerializedCharacterSuccessions(serialized);
+        RemoveSuccessionAndPolitics(serialized);
 
         DowngradeSerializedCharactersFromV3(serialized);
 
@@ -4998,13 +4993,14 @@ public sealed class SaveStoreTests : IDisposable
         JsonObject serialized = JsonSerializer.SerializeToNode(
             snapshot,
             CanonicalJson.Options)!.AsObject();
-        RemoveSerializedCharacterSuccessions(serialized);
+        RemoveSuccessionAndPolitics(serialized);
         DowngradeSerializedCharactersFromV3(serialized);
         return JsonSerializer.Serialize(serialized, CanonicalJson.Options);
     }
 
-    private static void RemoveSerializedCharacterSuccessions(JsonObject snapshot)
+    private static void RemoveSuccessionAndPolitics(JsonObject snapshot)
     {
+        PoliticalSaveAssertions.ProjectBeforePolitics(snapshot);
         snapshot.Remove("characterSuccessions");
         JsonNode? version = snapshot["systemVersions"]!.AsArray().SingleOrDefault(node =>
             node?["systemId"]?.GetValue<string>() == CharacterSuccessionSystem.SystemId);

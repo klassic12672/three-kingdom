@@ -157,6 +157,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 31. Complete — SP-04X1 is accepted at `6b7d853f1596958dafde0982c4b7c5f3df1b04ef`. Each hosted platform passed 1,358 tests, import, native export and smoke. Both downloaded artifacts passed inspection.
 32. Complete — SP-04X2 closes SP-04 at `ad2e1e8d74c5ec50b817a05f22f2b29b6b5dc74f`. The slowest of three measured turns took 198.997 ms and the slowest detailed read took 4.244 ms. Both hosted platforms passed 1,361 tests each and both downloaded artifacts passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 remains active. SP-05 is unblocked and has not started. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05A political membership and service](POLITICS.md) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

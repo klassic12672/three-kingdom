@@ -65,6 +65,7 @@ public sealed class SaveSchemaRegistry
             new SaveMigrationV26ToV27(),
             new SaveMigrationV27ToV28(),
             new SaveMigrationV28ToV29(),
+            new SaveMigrationV29ToV30(),
         ]).ToArray();
         if (registered.Any(item => item.ToSchemaVersion != item.FromSchemaVersion + 1))
         {
@@ -134,9 +135,14 @@ public sealed class SaveSchemaRegistry
 
     internal static void ValidateHistoricalSourceChecksum(JsonObject source, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 28)
+        if (schemaVersion is < 1 or > 29)
         {
             throw new SaveCompatibilityException($"Save schema {schemaVersion} has no historical checksum contract.");
+        }
+
+        if (ContainsPoliticalData(source))
+        {
+            throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 30 political data.");
         }
 
         ValidateHistoricalSourceShape(source, schemaVersion);
@@ -287,6 +293,19 @@ public sealed class SaveSchemaRegistry
         successions["campaignContinuity"] = null;
     }
 
+    private static bool ContainsPoliticalData(JsonNode? node) => node switch
+    {
+        JsonObject obj => obj.ContainsKey("politics") || obj.ContainsKey("subfactionId")
+            || obj.ContainsKey("expectedRevision") || obj.ContainsKey("offeredOn")
+            || IsSystemId(obj, PoliticalSystem.SystemId)
+            || obj["$type"]?.GetValue<string>() is "political_service.v1" or "political_service_resolved.v1"
+            || obj["commandType"]?.GetValue<string>() == "political_service.v1"
+            || obj["eventType"]?.GetValue<string>() == "political_service_resolved.v1"
+            || obj.Any(entry => ContainsPoliticalData(entry.Value)),
+        JsonArray array => array.Any(ContainsPoliticalData),
+        _ => false,
+    };
+
     private static void ValidateHistoricalSourceShape(JsonObject source, int schemaVersion)
     {
         JsonObject snapshot = RequireHistoricalObject(source, "snapshot", schemaVersion, "snapshot");
@@ -433,7 +452,7 @@ public sealed class SaveSchemaRegistry
                     $"Save schema 27 requires exactly one '{CharacterSuccessionSystem.SystemId}@3' system-version registration.");
             }
         }
-        else if (schemaVersion == 28)
+        else if (schemaVersion is 28 or 29)
         {
             JsonObject characterSuccessions = RequireHistoricalObject(
                 snapshot,
@@ -442,7 +461,7 @@ public sealed class SaveSchemaRegistry
                 "snapshot.characterSuccessions");
             ValidateCharacterSuccessionSnapshotShape(
                 characterSuccessions,
-                "Save schema 28");
+                $"Save schema {schemaVersion}");
             JsonObject[] successionSystemVersions = systemVersions
                 .Where(version => IsSystemId(
                     version,
@@ -455,7 +474,7 @@ public sealed class SaveSchemaRegistry
                     CharacterSuccessionSystem.Version))
             {
                 throw new SaveCompatibilityException(
-                    $"Save schema 28 requires exactly one '{CharacterSuccessionSystem.SystemId}@{CharacterSuccessionSystem.Version}' system-version registration.");
+                    $"Save schema {schemaVersion} requires exactly one '{CharacterSuccessionSystem.SystemId}@{CharacterSuccessionSystem.Version}' system-version registration.");
             }
         }
 
@@ -539,7 +558,7 @@ public sealed class SaveSchemaRegistry
                 $"Schema {schemaVersion} unexpectedly contains schema 10 character-marriage data.");
         }
 
-        if (schemaVersion is >= 10 and <= 28)
+        if (schemaVersion is >= 10 and <= 29)
         {
             ValidateCharacterMarriageSnapshotShape(
                 RequireHistoricalObject(
@@ -695,7 +714,14 @@ public sealed class SaveSchemaRegistry
                 ValidateCurrentCharacterSuccessionDiagnostics(source);
                 ValidateRetainedSuccessionDeathDiagnosticsMatchSnapshot(source);
                 ValidateSuccessionDeathDiagnosticSemanticEvidence(source);
-                RejectGDiscriminators(source, "save payload");
+                if (schemaVersion == 28)
+                {
+                    RejectGDiscriminators(source, "save payload");
+                }
+                else
+                {
+                    ValidateCurrentCharacterWoundDiagnostics(source);
+                }
             }
         }
 
@@ -1102,6 +1128,16 @@ public sealed class SaveSchemaRegistry
         {
             throw new SaveCompatibilityException(
                 $"Current save schema is missing required 'simulation.characters@{CharacterContractVersions.Snapshot}' system-version data.");
+        }
+
+        if (snapshot["politics"] is not JsonObject politics
+            || !HasInt(politics, "contractVersion") || politics["contractVersion"]!.GetValue<int>() != PoliticalSystem.ContractVersion
+            || politics["factions"] is not JsonArray || politics["subfactions"] is not JsonArray
+            || politics["memberships"] is not JsonArray || politics["services"] is not JsonArray
+            || systemVersions.OfType<JsonObject>().Count(v => IsSystemId(v, PoliticalSystem.SystemId)) != 1
+            || !systemVersions.OfType<JsonObject>().Any(v => IsSystemVersion(v, PoliticalSystem.SystemId, PoliticalSystem.Version)))
+        {
+            throw new SaveCompatibilityException("Current save requires a complete political snapshot and one supported political system.");
         }
 
         if (!systemVersions.Any(IsCurrentRelationshipSystemVersion))
@@ -7122,7 +7158,7 @@ public sealed class SaveMigrationV27ToV28 : ISaveMigration
             SimulationJson.CreateOptions())
             ?? throw new SaveCompatibilityException(
                 "Migrated schema 28 snapshot is empty.");
-        source["checksum"] = SimulationChecksum.Compute(migratedSnapshot).Value;
+        source["checksum"] = SimulationChecksum.ComputeForSaveSchema(migratedSnapshot, ToSchemaVersion).Value;
         source["schemaVersion"] = ToSchemaVersion;
         return source;
     }
@@ -7137,6 +7173,27 @@ public sealed class SaveMigrationV28ToV29 : ISaveMigration
     public JsonObject Migrate(JsonObject source)
     {
         SaveSchemaRegistry.ValidateHistoricalSourceChecksum(source, FromSchemaVersion);
+        source["schemaVersion"] = ToSchemaVersion;
+        return source;
+    }
+}
+
+public sealed class SaveMigrationV29ToV30 : ISaveMigration
+{
+    public int FromSchemaVersion => 29;
+
+    public int ToSchemaVersion => 30;
+
+    public JsonObject Migrate(JsonObject source)
+    {
+        SaveSchemaRegistry.ValidateHistoricalSourceChecksum(source, FromSchemaVersion);
+        JsonObject snapshot = source["snapshot"]!.AsObject();
+        snapshot["politics"] = JsonSerializer.SerializeToNode(PoliticalWorldSnapshot.Empty, CanonicalJson.Options);
+        snapshot["systemVersions"]!.AsArray().Add(JsonSerializer.SerializeToNode(
+            new SystemVersion(PoliticalSystem.SystemId, PoliticalSystem.Version), CanonicalJson.Options));
+        var migrated = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)
+            ?? throw new SaveCompatibilityException("Migrated schema 30 snapshot is empty.");
+        source["checksum"] = SimulationChecksum.Compute(migrated).Value;
         source["schemaVersion"] = ToSchemaVersion;
         return source;
     }

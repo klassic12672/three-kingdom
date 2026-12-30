@@ -223,7 +223,8 @@ public sealed class SaveStore
 
         try
         {
-            _ = WorldState.Restore(envelope.Snapshot);
+            WorldState restored = WorldState.Restore(envelope.Snapshot);
+            restored.Politics.ValidateDiagnostics(envelope);
         }
         catch (SimulationValidationException exception)
         {

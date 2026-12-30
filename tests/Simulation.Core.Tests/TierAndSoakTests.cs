@@ -44,9 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // SP-04F9 advances the checksum-covered character-succession snapshot/system
-        // contract to v4, changing only this synthetic workload's canonical representation.
-        Assert.Equal("d3b27aa7c4349a025f274e2386143af8d9ee4fa3fc2c5a8c6941b4d51d261799", result.Checksum.Value);
+        // Schema 30 adds the empty politics graph and its system registration to canonical state.
+        Assert.Equal("35e3150a3007d5790e4c6ab1cb780ed380b4ff9973ec6ea024a205f3fbfe2351", result.Checksum.Value);
     }
 
     [Theory]

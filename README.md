@@ -12,7 +12,7 @@ A character-driven historical grand-strategy RPG spanning late Han China, Manchu
 - Launch languages: Korean and English
 - Networking: single-player only
 
-M0, M1, SP-03 and [SP-04](docs/evidence/SP-04X2-COMPLETION.md) are complete. M2 remains active. SP-05 is ready to start. Press `C` on the development campaign map to open the [191 character register](docs/CHARACTERS.md#sp-04x1-character-register). Follow the [roadmap](docs/ROADMAP.md) for current acceptance and dependency gates.
+M0, M1, SP-03 and [SP-04](docs/evidence/SP-04X2-COMPLETION.md) are complete. M2 and [SP-05](docs/POLITICS.md) are active. Press `C` on the development campaign map to open the [191 character register](docs/CHARACTERS.md#sp-04x1-character-register). Follow the [roadmap](docs/ROADMAP.md) for current acceptance and dependency gates.
 
 ## Quick start
 

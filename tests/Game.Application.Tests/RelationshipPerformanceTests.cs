@@ -87,7 +87,7 @@ public sealed class RelationshipPerformanceTests(ITestOutputHelper output)
         output.WriteLine($"save_ms={saveElapsed.TotalMilliseconds:F3}");
         output.WriteLine($"load_ms={loadElapsed.TotalMilliseconds:F3}");
         output.WriteLine($"checksum={checksum.Value}");
-        Assert.Equal("8e370d5455153888d804760671cd63254ba28d6e5a38ad4d7675e53db35e4c21", checksum.Value);
+        Assert.Equal("a71abfdf78c38c9cb903d7224dedf20305a16a3cc540f648ccb91116d34e2fde", checksum.Value);
 
 #if !DEBUG
         // Enforce the budget on the development Mac. CI runs the same workload and verifies its checksum.

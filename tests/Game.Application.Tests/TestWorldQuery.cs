@@ -38,6 +38,8 @@ internal sealed class TestWorldQuery : IWorldQuery
 
     public IAuthoritativeCharacterSuccessionWorldQuery CharacterSuccessions => SuccessionData;
 
+    public IAuthoritativePoliticalWorldQuery Politics => null!;
+
     public bool TryGetEntity(
         EntityId id,
         [NotNullWhen(true)] out SyntheticEntitySnapshot? entity)

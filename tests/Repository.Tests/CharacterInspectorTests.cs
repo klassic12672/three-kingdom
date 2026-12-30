@@ -164,6 +164,72 @@ public sealed class CharacterInspectorTests
     }
 
     [Fact]
+    public void PoliticalViewsSeparatePersonalServiceFromCrossFactionOffersAndRecheckControl()
+    {
+        // Fictional test-only allegiances over the X1 roster. Do not alter the development pack.
+        EntityId north = new("faction:test/north");
+        EntityId south = new("faction:test/south");
+        EntityId bloc = new("subfaction:test/river");
+        EntityId elder = new("character:year191/cao_song");
+        var politics = new PoliticalWorldSnapshot(1,
+            [new(1, north, new("loc:test/north"), elder), new(1, south, new("loc:test/south"), Shen)],
+            [new(1, bloc, new("loc:test/river"), north, Cao)],
+            [new(1, elder, north, null), new(1, Cao, north, bloc), new(1, Shen, south, null)], []);
+        var sample = CharacterSample191.CreateSimulation(Sample.Characters).World.CaptureSnapshot();
+        var sim = new CampaignSimulation(WorldState.Restore(sample with { Politics = politics }));
+        var officer = new PoliticalSituationQuery(sim.World, Cao);
+        var leader = new PoliticalSituationQuery(sim.World, Shen);
+        var outsider = new PoliticalSituationQuery(sim.World, elder);
+        Assert.Null(new PoliticalSituationQuery(sim.World).Read());
+        Assert.Equal(Cao, Assert.Single(new PoliticalSituationQuery(sim.World, Yi).Read()!.PersonalEmployers).PrincipalId);
+
+        foreach (var person in new[] { Cao, Yue })
+        {
+            var offer = CampaignCommand.Create(new($"command:test/invite/{person.Value.Replace(':', '/')}"),
+                Shen, sim.World.Calendar.Date, new PoliticalServiceCommandPayload(south, person, PoliticalServiceAction.Offer, 0));
+            Assert.True(sim.Submit(offer).IsValid);
+        }
+        Assert.Equal(2, sim.ResolveTurn().Count);
+        Assert.Equal(2, leader.Read()!.ServiceAsFactionLeader.Count);
+        Assert.Empty(outsider.Read()!.ServiceAsFactionLeader);
+        Assert.Empty(outsider.Read()!.PersonalService);
+        var prior = officer.Read()!;
+        Assert.Equal(north, prior.Allegiance!.Id);
+        Assert.Equal(bloc, prior.Subfaction!.Id);
+        Assert.Equal(Yue, Assert.Single(prior.RetinueMembers));
+        var invitation = Assert.Single(prior.PersonalService);
+        Assert.Equal(PoliticalServiceStatus.Offered, invitation.Status);
+        Assert.Equal(south, invitation.Faction.Id);
+        Assert.True(sim.Submit(CampaignCommand.Create(new("command:test/accept-service"), Cao,
+            sim.World.Calendar.Date, new PoliticalServiceCommandPayload(south, Cao,
+                PoliticalServiceAction.Accept, invitation.Revision))).IsValid);
+        Assert.Single(sim.ResolveTurn());
+        Assert.Equal(PoliticalServiceStatus.Serving, Assert.Single(officer.Read()!.PersonalService).Status);
+        Assert.Equal(PoliticalServiceStatus.Offered, Assert.Single(prior.PersonalService).Status);
+        Assert.Equal(north, officer.Read()!.Allegiance!.Id);
+        Assert.Equal(Yue, Assert.Single(officer.Read()!.RetinueMembers));
+
+        var current = sim.World.CaptureSnapshot();
+        PoliticalSituationView? AfterTransfer(EntityId? successor)
+        {
+            var state = new PlayerCampaignContinuityState(CharacterSuccessionContractVersions.CampaignContinuity,
+                successor is null ? PlayerCampaignContinuityStatus.Ended : PlayerCampaignContinuityStatus.Active,
+                successor, new(191, 12, 1), 0, new("command:test/transfer"), new("event:test/transfer"));
+            WorldState restored = WorldState.Restore(current with
+            {
+                CharacterSuccessions = current.CharacterSuccessions with { CampaignContinuity = state },
+            });
+            return new PoliticalSituationQuery(restored, Cao).Read();
+        }
+        Assert.Null(AfterTransfer(null));
+        var transferred = AfterTransfer(Yue)!;
+        Assert.Equal(Yue, transferred.ControlledCharacterId);
+        Assert.Null(transferred.Allegiance);
+        Assert.Empty(transferred.RetinueMembers);
+        Assert.Equal(PoliticalServiceStatus.Offered, Assert.Single(transferred.PersonalService).Status);
+    }
+
+    [Fact]
     public void OptionalMemoryTextFallsBackInBothLanguagesWithoutExposingPrivateMemories()
     {
         var sample = Sample;
@@ -239,7 +305,7 @@ public sealed class CharacterInspectorTests
         var data = Sample;
         var original = CharacterSample191.CreateSimulation(data.Characters);
         var envelope = SaveEnvelope.Create("0.1.0", data.Manifests, original, DateTimeOffset.UnixEpoch);
-        Assert.Equal(29, envelope.SchemaVersion);
+        Assert.Equal(30, envelope.SchemaVersion);
         Assert.Equal(envelope.Checksum, SimulationChecksum.Compute(
             CharacterSample191.CreateSimulation(data.Characters).World.CaptureSnapshot()).Value);
         var folder = Directory.CreateTempSubdirectory("characters-191-");

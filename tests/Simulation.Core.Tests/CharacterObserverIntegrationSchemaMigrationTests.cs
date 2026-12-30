@@ -55,10 +55,13 @@ public sealed class CharacterObserverIntegrationSchemaMigrationTests : IDisposab
         Assert.Equal(
             SaveEnvelope.CurrentSchemaVersion,
             migrated["schemaVersion"]!.GetValue<int>());
-        Assert.Equal(FrozenChecksum, migrated["checksum"]!.GetValue<string>());
-        Assert.True(JsonNode.DeepEquals(
-            original["snapshot"],
-            migrated["snapshot"]));
+        JsonObject schema29 = new SaveMigrationV28ToV29().Migrate((JsonObject)original.DeepClone());
+        Assert.Equal(29, schema29["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(FrozenChecksum, schema29["checksum"]!.GetValue<string>());
+        Assert.True(JsonNode.DeepEquals(original["snapshot"], schema29["snapshot"]));
+        var expected = (JsonObject)original["snapshot"]!.DeepClone();
+        PoliticalSaveAssertions.AddEmptyPolitics(expected);
+        Assert.True(JsonNode.DeepEquals(expected, migrated["snapshot"]));
         Assert.True(JsonNode.DeepEquals(
             original["diagnosticCommands"],
             migrated["diagnosticCommands"]));
@@ -68,9 +71,8 @@ public sealed class CharacterObserverIntegrationSchemaMigrationTests : IDisposab
 
         SaveEnvelope envelope = migrated.Deserialize<SaveEnvelope>(
             SimulationJson.CreateOptions())!;
-        Assert.Equal(
-            FrozenChecksum,
-            SimulationChecksum.Compute(envelope.Snapshot).Value);
+        Assert.Equal(FrozenChecksum, SimulationChecksum.ComputeForSaveSchema(envelope.Snapshot, 29).Value);
+        Assert.Equal(envelope.Checksum, SimulationChecksum.Compute(envelope.Snapshot).Value);
         CampaignSimulation simulation = new(WorldState.Restore(envelope.Snapshot));
         Assert.Equal(
             Successor,

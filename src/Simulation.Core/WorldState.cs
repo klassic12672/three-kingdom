@@ -29,6 +29,8 @@ public interface IWorldQuery
 
     IAuthoritativeCharacterSuccessionWorldQuery CharacterSuccessions { get; }
 
+    IAuthoritativePoliticalWorldQuery Politics { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -49,6 +51,7 @@ public sealed class WorldState : IWorldQuery
         new(CharacterGuardianshipSystem.SystemId, CharacterGuardianshipSystem.Version),
         new(CharacterPregnancySystem.SystemId, CharacterPregnancySystem.Version),
         new(CharacterSuccessionSystem.SystemId, CharacterSuccessionSystem.Version),
+        new(PoliticalSystem.SystemId, PoliticalSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -71,7 +74,8 @@ public sealed class WorldState : IWorldQuery
         CharacterMarriageWorldSnapshot characterMarriages,
         CharacterGuardianshipWorldSnapshot characterGuardianships,
         CharacterPregnancyWorldSnapshot characterPregnancies,
-        CharacterSuccessionWorldSnapshot characterSuccessions)
+        CharacterSuccessionWorldSnapshot characterSuccessions,
+        PoliticalWorldSnapshot politics)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -112,6 +116,7 @@ public sealed class WorldState : IWorldQuery
             Characters,
             calendar);
         ValidateSuccessionResolutionCrossSubsystemEvidence();
+        Politics = new PoliticalWorldState(politics, Characters, calendar.Date);
     }
 
     private void ValidateCharacterEducationAttainmentGuardianships()
@@ -223,6 +228,8 @@ public sealed class WorldState : IWorldQuery
 
     public CharacterSuccessionWorldState CharacterSuccessions { get; }
 
+    public PoliticalWorldState Politics { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -247,6 +254,8 @@ public sealed class WorldState : IWorldQuery
 
     IAuthoritativeCharacterSuccessionWorldQuery IWorldQuery.CharacterSuccessions =>
         CharacterSuccessions;
+
+    IAuthoritativePoliticalWorldQuery IWorldQuery.Politics => Politics;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -430,7 +439,8 @@ public sealed class WorldState : IWorldQuery
         CharacterMarriageWorldSnapshot characterMarriages,
         CharacterGuardianshipWorldSnapshot characterGuardianships,
         CharacterPregnancyWorldSnapshot characterPregnancies,
-        CharacterSuccessionWorldSnapshot? characterSuccessions = null)
+        CharacterSuccessionWorldSnapshot? characterSuccessions = null,
+        PoliticalWorldSnapshot? politics = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -445,7 +455,8 @@ public sealed class WorldState : IWorldQuery
             characterMarriages,
             characterGuardianships,
             characterPregnancies,
-            characterSuccessions ?? CharacterSuccessionWorldSnapshot.Empty);
+            characterSuccessions ?? CharacterSuccessionWorldSnapshot.Empty,
+            politics ?? PoliticalWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -475,6 +486,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.CharacterGuardianships is null
             || snapshot.CharacterPregnancies is null
             || snapshot.CharacterSuccessions is null
+            || snapshot.Politics is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -486,8 +498,22 @@ public sealed class WorldState : IWorldQuery
             throw new SaveCompatibilityException($"Unsupported world snapshot contract version {snapshot.ContractVersion}.");
         }
 
+        // A standalone pre-politics snapshot may omit the registration only with no political data.
+        // Current save envelopes require an explicit snapshot and registration before deserialization.
+        IReadOnlyList<SystemVersion> versions = snapshot.SystemVersions;
+        if (!versions.Any(v => v?.SystemId == PoliticalSystem.SystemId)
+            && snapshot.Politics is
+            {
+                ContractVersion: PoliticalSystem.ContractVersion,
+                Factions.Count: 0, Subfactions.Count: 0, Memberships.Count: 0, Services.Count: 0,
+            }
+            && !snapshot.PendingCommands.Any(c => c.Payload is PoliticalServiceCommandPayload))
+        {
+            versions = [.. versions, new SystemVersion(PoliticalSystem.SystemId, PoliticalSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
-            snapshot.SystemVersions,
+            versions,
             snapshot.Characters,
             snapshot.Relationships,
             snapshot.Careers,
@@ -512,7 +538,8 @@ public sealed class WorldState : IWorldQuery
             characterMarriages,
             characterGuardianships,
             characterPregnancies,
-            characterSuccessions)
+            characterSuccessions,
+            snapshot.Politics)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -526,6 +553,20 @@ public sealed class WorldState : IWorldQuery
             if (!world.entities.TryAdd(canonical.Id, canonical))
             {
                 throw new SimulationValidationException($"Duplicate entity ID '{canonical.Id}' in snapshot.");
+            }
+        }
+
+        foreach (var pending in snapshot.PendingCommands)
+        {
+            if (pending.Payload is PoliticalServiceCommandPayload service)
+            {
+                if (pending.Phase != ResolutionPhase.Commands || pending.IssuedDate.CompareTo(snapshot.Calendar.Date) < 0)
+                {
+                    throw new SimulationValidationException("Invalid pending political service date or phase.");
+                }
+
+                // An earlier decision may have made a valid pending request stale. Recheck its live state at resolution.
+                world.Politics.ValidatePending(pending, service);
             }
         }
 
@@ -752,6 +793,7 @@ public sealed class WorldState : IWorldQuery
         CharacterGuardianships = CharacterGuardianships.CaptureSnapshot(),
         CharacterPregnancies = CharacterPregnancies.CaptureSnapshot(),
         CharacterSuccessions = CharacterSuccessions.CaptureSnapshot(),
+        Politics = Politics.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -801,6 +843,9 @@ public sealed class WorldState : IWorldQuery
                 or SupplyProducedEventPayload
                 or ArmySupplyConsumedEventPayload:
                 Geography.Apply(campaignEvent.Payload, campaignEvent.ResolutionDate);
+                break;
+            case PoliticalServiceResolvedEventPayload service:
+                Politics.Apply(campaignEvent, service);
                 break;
             case RelationshipActionResolvedEventPayload:
                 Relationships.Apply(campaignEvent, Calendar.TurnIndex);

@@ -18,7 +18,7 @@ public readonly record struct SimulationChecksum(string Value)
 
     internal static SimulationChecksum ComputeForSaveSchema(WorldSnapshot snapshot, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 28)
+        if (schemaVersion is < 1 or > 29)
         {
             throw new ArgumentOutOfRangeException(nameof(schemaVersion));
         }
@@ -61,6 +61,8 @@ public readonly record struct SimulationChecksum(string Value)
         // world shape and predates succession resolution and player
         // continuity state. Schema 28 is the exact F9 world shape and differs
         // from schema 29 only in registered character-wound vocabulary.
+        // Schema 29 predates the independent political graph.
+        canonical.Remove("politics");
         if (schemaVersion < 28)
         {
             StripCharacterSuccessionV4Fields(canonical);
@@ -360,7 +362,11 @@ public readonly record struct SimulationChecksum(string Value)
             }
 
             string? systemId = version["systemId"]?.GetValue<string>();
-            if (schemaVersion < 20
+            if (StringComparer.Ordinal.Equals(systemId, PoliticalSystem.SystemId))
+            {
+                versions.RemoveAt(index);
+            }
+            else if (schemaVersion < 20
                 && StringComparer.Ordinal.Equals(systemId, "simulation.characters"))
             {
                 version["version"] = schemaVersion < 6
@@ -464,6 +470,7 @@ public readonly record struct SimulationChecksum(string Value)
         CharacterGuardianships = snapshot.CharacterGuardianships.Canonicalize(),
         CharacterPregnancies = snapshot.CharacterPregnancies.Canonicalize(),
         CharacterSuccessions = snapshot.CharacterSuccessions.Canonicalize(),
+        Politics = snapshot.Politics.Canonicalize(),
     };
 
     private static RelationshipWorldSnapshot CanonicalizeRelationships(RelationshipWorldSnapshot snapshot) =>

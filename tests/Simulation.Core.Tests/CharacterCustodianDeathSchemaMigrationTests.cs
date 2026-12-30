@@ -110,6 +110,7 @@ public sealed class CharacterCustodianDeathSchemaMigrationTests
             ["systemId"] = CharacterSuccessionSystem.SystemId,
             ["version"] = CharacterSuccessionSystem.Version,
         });
+        PoliticalSaveAssertions.AddEmptyPolitics(snapshot);
         expected["checksum"] = SimulationChecksum.Compute(
             snapshot.Deserialize<WorldSnapshot>(SimulationJson.CreateOptions())!).Value;
     }
