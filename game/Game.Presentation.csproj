@@ -7,6 +7,7 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="MapSources.txt" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../src/Game.Application/Game.Application.csproj" />
     <ProjectReference Include="../src/Game.Content/Game.Content.csproj" />
   </ItemGroup>

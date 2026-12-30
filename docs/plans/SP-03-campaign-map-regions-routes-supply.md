@@ -110,6 +110,10 @@ The previous [bounded-layout report](../evidence/SP-03-presentation-working-tree
 
 The working-tree report verifies and product-accepts the two presentation criteria locally. Exact implementation SHA `f91dfce730f1e116bd17321e8a0a654a69823c69` then passed [hosted macOS arm64 and Windows x64 CI](../evidence/SP-03-EXACT-SHA-f91dfce.md) through LFS checkout, validation, build, 113/113 tests, Godot import, native development export, automated smoke, manifest checks, and artifact upload with the same expected content checksums. Together the local presentation record and exact-SHA hosted evidence complete SP-03. Detailed cartographic refinement remains deferred to pre–Early Access work. M2 remains Active, and SP-04 package planning is next.
 
+### M2 presentation follow-up, 2026-12-30
+
+The owner brought the visual refresh forward ahead of SP-04X1. The [local relief follow-up](../evidence/SP-03-relief-working-tree-2026-12-30/README.md) covers the map and navigation only. The original package evidence above retains its original scope. Historical boundary reconstruction and full-world expansion remain deferred. The release gates and completed SP-03 baseline are unchanged.
+
 ## Risks
 
 | Risk | Mitigation |

@@ -55,24 +55,39 @@ Scenario content may provide explicit observer/counterparty diplomacy categories
 
 ## Presentation and battle handoff
 
-`CampaignMapView` draws a geographically plausible stylized overview with a project-authored land silhouette, projection, river bands, mountain decoration, typed routes, stops, bilingual labels, selection, and deterministic label placement. Anchor candidates derive from the attributed DILA snapshot; the projected coordinates and convex containment hulls remain gameplay presentation geometry, not surveyed historical borders. The old circular containment layout has been removed.
+The Korean default view opens at 1× on all 13 Later Han regions. The [relief layers and attribution](content/CAMPAIGN_RELIEF.md) describe the topographic reference, modern rivers, coastline, inferred grouping lines and uncertainty. The labels and data share the projection in `LaterHanGeographyGenerator`. Province lettering is offset for readability. Two water symbols are placed on the illustrated river. Their stored positions, the original eight stops, ten edges and all traversal and supply values remain unchanged.
 
-The map uses semantic zoom: the overview emphasizes region names, the middle tier reveals district boundaries and labels, and close zoom reveals county-rank points and labels. Mouse-wheel zoom and middle-button drag pan the map; launch arguments `--map-zoom=` and `--map-center=x,y` support repeatable visual evidence. Geometry is clipped below the top bar and labels use deterministic collision rejection.
+| Action | Control |
+|---|---|
+| Go to the Central Plains at 10× | Click Luoyang or the lower-right target, or press Space |
+| Return to the overview | Click the compass or zoom readout, or press Home |
+| Inspect the map | Mouse wheel or pinch over the desired point, drag with the left or middle button, or use the lower-right − and + controls |
+| Inspect a province, district, locality, stop or route | Hover a label or marker, click to pin, Esc to clear. Terrain clicks select the visible administrative tier. |
+| Switch layers or language | 1–9 or the mode menu, L or the language menu |
 
-All nine map modes remain backed by the same observer-filtered presentation query and do not mutate or rebuild simulation state. Static topology, geometry, terrain, route types, and localized names come from the validated graph; all dynamic/hidden presentation values come from `CampaignMapPresentationState`.
+Districts appear as the camera approaches. In Administration (3), county-level lines and points start at 3.55× and labels at 4.4×. Other modes use lighter boundaries from 5.7× and names from 11.5×. The renderer reserves label space for controls, the inspector and the network. Drawing, highlighting and route picking use the same curved paths. The overview consolidates the strategic network into one Luoyang shortcut.
 
-Supply rendering separates stored quantity from route capacity, raw throughput, observer-usable effective throughput, availability, and disruption. Stop inspectors also expose known production, stationed demand, and shortage. Administrative containment hulls remain visually distinct from route connectivity, and stop/route/region/district/locality picking uses deterministic hit ordering.
+Thin lines subdivide only the land inside a single district. Hover open ground for a preview and click to pin a locality with its parent region and district. Labels, stops and routes keep their picking priority. A district without a verified matching atlas cannot supply a locality subdivision. See the [inference method and limitations](content/CAMPAIGN_RELIEF.md#county-level-subdivision) and [local input and rendering checks](evidence/SP-03-localities-working-tree-2026-12-30/README.md).
+
+Four strategic symbols (Mengjin, Songshan, Xingyang and the Yellow River ferry) can fall outside their assigned locality on the illustrative map. Selecting a locality lists and highlights its scenario stops by `LocalityId`, including offset symbols. The stop inspector reports the same membership. The map never infers it from pixel position.
+
+Static colors on land distinguish terrain and administrative groupings. Mode-specific flags, diamonds, route styles and inspectors consume the existing observer-filtered `CampaignMapPresentationState` in all nine modes. The political legend lists known controllers only. Supply shows the distinction between stores, capacity, raw and effective throughput, availability and disruption. A pinned selection takes precedence over hover.
+
+Launch options include `--locale=ko-KR`, `--locale=en-US`, `--map-zoom=`, `--map-center=x,y` and `--map-mode=`. With no explicit camera zoom, requested stop and route selections open at campaign scale.
 
 `BattleLocationDescriptor` provides terrain, weather, elevation, fronts, river/coast flags, and reinforcement routes for either a stop or route encounter. It contains no Godot references and can be serialized in saves, replays, tests, or a later `BattleSetup` contract.
 
 ## Verification
 
 ```bash
-dotnet run --project tools/Tools.ContentPipeline -- later-han generate
 ./scripts/validate.sh
 ./scripts/test.sh Release
-dotnet run --project tools/Tools.ContentPipeline -- content geography --output game/generated/geography-191.json
+./scripts/build.sh Debug
 ./scripts/import.sh
+GODOT_REAL="$(realpath "$(command -v godot)")"
+"$GODOT_REAL" --headless --path game -- --check-map --locale=ko-KR
+"$GODOT_REAL" --headless --path game -- --check-map --locale=en-US
+"$GODOT_REAL" --path game -- --benchmark-modes --map-zoom=4.8
 ```
 
 If direct macOS launch through a shell symlink stalls before `_Ready()`, resolve the application-bundle executable and force the native architecture:
@@ -84,4 +99,6 @@ GODOT_REAL="$(realpath "$(command -v godot)")"
 
 Automated coverage includes exact imported hierarchy counts and containment, source/release metadata, bilingual labels, the versioned content pack, an exact snapshot of all ten strategic route mechanics, graph failures, all map-mode query inputs, explicit diplomacy, supply presentation inputs, known-information thresholds, deterministic/non-mutating queries, deterministic paths, movement, seasonal blocking, interception, retreat, reinforcement, supply bottlenecks and shared daily capacity, port transport, independent political state, fog of war, battle descriptors, snapshot persistence, and fail-safe content/save compatibility.
 
-The expanded hierarchy and stylized-map Apple Silicon results are recorded in the [Later Han working-tree evidence report](evidence/SP-03-later-han-map-working-tree-2026-07-13/README.md). Exact implementation SHA `f91dfce730f1e116bd17321e8a0a654a69823c69` passed the corresponding [hosted macOS arm64 and Windows x64 gates](evidence/SP-03-EXACT-SHA-f91dfce.md) with matching content identities. The older [presentation report](evidence/SP-03-presentation-working-tree-2026-07-12/README.md) remains historical evidence for the preceding bounded test layout and must not be used as visual evidence for the replacement map.
+The Debug-only `--check-map` probe sends viewport input to the actual map and checks province labels, focus and return, all stops, curved route hits, district and locality selection, zoom and panning. Rendered checks are separate. See the [local relief refresh](evidence/SP-03-relief-working-tree-2026-12-30/README.md).
+
+The original expanded hierarchy and stylized-map Apple Silicon results are recorded in the [Later Han working-tree evidence report](evidence/SP-03-later-han-map-working-tree-2026-07-13/README.md). Exact implementation SHA `f91dfce730f1e116bd17321e8a0a654a69823c69` passed the corresponding [hosted macOS arm64 and Windows x64 gates](evidence/SP-03-EXACT-SHA-f91dfce.md) with matching content identities. The older [presentation report](evidence/SP-03-presentation-working-tree-2026-07-12/README.md) remains historical evidence for the preceding bounded test layout and must not be used as visual evidence for the replacement map.

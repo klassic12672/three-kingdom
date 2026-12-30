@@ -34,6 +34,8 @@ Use PowerShell 7 (`pwsh`) on Windows.
 
 Each export checks the pinned tools, validates content, builds and runs the Release tests, and imports the Godot project. Smoke tests require an existing export. See the [development guide](docs/DEVELOPMENT.md) for setup and the [release guide](docs/RELEASE.md) for tagged signing and packaging.
 
+The [campaign map](docs/CAMPAIGN_GEOGRAPHY.md) opens in Korean on all 13 Later Han regions. Click Luoyang or press Space to explore the Central Plains. Click the compass or press Home to return. Press L to switch languages and 1–9 to switch map modes.
+
 ## Documentation
 
 - [Master development plan](docs/MASTER_PLAN.md)

@@ -17,7 +17,6 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 52.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
@@ -28,18 +27,26 @@ script = ExtResource("2_map")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 20.0
-offset_top = 10.0
-offset_right = -20.0
-offset_bottom = 44.0
+offset_left = 74.0
+offset_top = 11.0
+offset_right = -22.0
+offset_bottom = 46.0
 grow_horizontal = 2
 theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="TopBar"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.79, 0.56, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 21
 text = ""
+
+[node name="Status" type="Label" parent="TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.73, 0.74, 0.64, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+clip_text = true
 
 [node name="Modes" type="OptionButton" parent="TopBar"]
 layout_mode = 2
@@ -48,9 +55,3 @@ custom_minimum_size = Vector2(190, 0)
 [node name="Locales" type="OptionButton" parent="TopBar"]
 layout_mode = 2
 custom_minimum_size = Vector2(110, 0)
-
-[node name="Status" type="Label" parent="TopBar"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = ""
-horizontal_alignment = 2

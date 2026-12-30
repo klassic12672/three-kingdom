@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Master-plan version | 0.2.0 |
-| Updated | 2026-07-16 |
+| Updated | 2026-12-30 |
 | Active milestone | **M2 — 191 campaign slice** |
 | Scheduling policy | Milestone gates; no public dates before M4 |
 
@@ -119,7 +119,7 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 ## Current work order
 
 1. Preserve the completed SP-03 functional-map baseline established by the accepted Later Han Apple Silicon [working-tree presentation evidence](evidence/SP-03-later-han-map-working-tree-2026-07-13/README.md) and exact-SHA [hosted macOS/Windows evidence](evidence/SP-03-EXACT-SHA-f91dfce.md).
-2. Keep detailed cartographic refinement deferred to pre–Early Access work.
+2. At the owner’s request, improve the [M2 campaign map presentation](evidence/SP-03-relief-working-tree-2026-12-30/README.md) before SP-04X1. Preserve the accepted SP-03 mechanics. Source refinement of historical boundaries and full-world content remains deferred.
 3. Preserve the accepted SP-04A foundations for save integrity/recovery, typed-content validation/schema coverage, authoritative query naming, and evidence traceability at exact revision `eaa3aaf3a0687a231d2a3441e5be4954e905e9ea`, supported by the [passing hosted macOS arm64/Windows x64 report](evidence/SP-04A-EXACT-SHA-eaa3aaf.md).
 4. Preserve the locally verified SP-04B-L bounded directional relationship/memory kernel, schema-5 migration chain, observer-filtered summaries, bounded-history evidence, local performance results, and accepted exact-SHA SP-04B-H hosted evidence at `ff7420fbefb5dcb7d42dcff82746d61c39d02b7a`.
 5. Preserve the SP-04C0 character-v2 descriptor/condition/typed-kinship contracts, owning-pack override lineage, strict authored v1/v2 normalization, authenticated schema-5-to-6 migration, and exact-SHA hosted evidence at `7d4612d21784ceebbcd574ea00231785b9408036`.

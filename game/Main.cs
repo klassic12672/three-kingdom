@@ -20,7 +20,7 @@ public partial class Main : Control
         string manifest = ReadBuildManifest();
         artifact = ReadGeographyArtifact();
         map = GetNode<CampaignMapView>("CampaignMap");
-        string selectedLocale = ReadArgument("--locale=") == "ko-KR" ? "ko-KR" : "en-US";
+        string selectedLocale = ReadArgument("--locale=") == "en-US" ? "en-US" : "ko-KR";
         map.Initialize(artifact, selectedLocale);
         ApplyStartupCamera();
 
@@ -44,9 +44,27 @@ public partial class Main : Control
         locales.Select(selectedLocale == "ko-KR" ? 1 : 0);
         locales.ItemSelected += index => ApplyLocale(index == 1 ? "ko-KR" : "en-US");
 
+        StyleSelector(modes);
+        StyleSelector(locales);
+        GetNode<Label>("TopBar/Title").AddThemeFontOverride("font", new SystemFont
+        {
+            FontNames = ["AppleMyungjo", "Batang", "Noto Serif CJK KR", "Georgia"],
+            FontWeight = 650,
+        });
         ApplyLocale(selectedLocale);
         ApplyStartupSelection();
+        if ((map.SelectedStopId.HasValue || map.SelectedRouteId.HasValue) && ReadArgument("--map-zoom=") is null)
+        {
+            map.FocusCampaign(animate: false);
+        }
 
+#if DEBUG
+        if (OS.GetCmdlineUserArgs().Contains("--check-map", StringComparer.Ordinal))
+        {
+            map.CheckInteractions();
+            return;
+        }
+#endif
         if (ReadArgument("--capture=") is not null)
         {
             CallDeferred(nameof(CaptureRequested));
@@ -62,6 +80,26 @@ public partial class Main : Control
         if (OS.GetCmdlineUserArgs().Contains("--smoke-test", StringComparer.Ordinal))
         {
             GetTree().Quit();
+        }
+    }
+
+    private static void StyleSelector(OptionButton selector)
+    {
+        selector.AddThemeFontSizeOverride("font_size", 15);
+        selector.AddThemeColorOverride("font_color", new Color("#f5dbac"));
+        foreach (string state in new[] { "normal", "hover", "pressed", "focus" })
+        {
+            StyleBoxFlat frame = new()
+            {
+                BgColor = new Color(state == "normal" ? "#1f3532" : "#364740"),
+                DrawCenter = state != "focus",
+                BorderColor = new Color(state == "normal" ? "#937849" : "#e0c285"),
+                ContentMarginLeft = 14,
+                ContentMarginRight = 12,
+            };
+            frame.SetBorderWidthAll(1);
+            frame.SetCornerRadiusAll(3);
+            selector.AddThemeStyleboxOverride(state, frame);
         }
     }
 
@@ -105,6 +143,22 @@ public partial class Main : Control
         else if (key.Keycode == Key.Escape)
         {
             map.ClearSelection();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (key.Keycode is Key.Home or Key.Space or Key.Minus or Key.Equal or Key.Plus)
+        {
+            switch (key.Keycode)
+            {
+                case Key.Space:
+                    map.FocusCampaign();
+                    break;
+                case Key.Home:
+                    map.ShowOverview();
+                    break;
+                default:
+                    map.StepZoom(key.Keycode == Key.Minus ? 1f / 1.32f : 1.32f);
+                    break;
+            }
             GetViewport().SetInputAsHandled();
         }
     }
