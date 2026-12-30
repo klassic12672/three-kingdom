@@ -125,6 +125,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-05F](evidence/SP-05F-EXACT-SHA-26c581e.md) connects espionage to actual characters, service and relationships. Observations age in transit. Successful collusion can interrupt outgoing supplies at one stop, while exposure changes diplomatic risk. Schema 35 preserves prior obligations and adds an empty espionage journal.
 
+[SP-05G](evidence/SP-05G-EXACT-SHA-34dd12b.md) adds coordinated coups, military defection, rebellion and external recognition. Court authority can change without invalidating earlier rulings. A garrison can change sides with its seat while appointments and personal service remain intact. Schema 36 records these decisions and subsequent transfers of contested seats.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -176,7 +178,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 36. Complete — SP-05D imperial edicts and legal grants are accepted at `7a181949fdc0049d955f9d0b659d5b7bbfae9ce6`. Hosted macOS and Windows each passed 1,502 tests, import, native export and smoke. Both downloaded packages passed inspection.
 37. Complete — SP-05E treaties and coalitions are accepted at `b0454f975fc470926fbfa67e067d3823eb323242`. Hosted macOS and Windows each passed 1,565 tests, import, native export and smoke. Both downloaded packages passed inspection.
 38. Complete — SP-05F espionage and counterintelligence are accepted at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec`. Hosted macOS and Windows each passed 1,663 tests, import, native export and smoke. Both downloaded packages passed inspection.
+39. Complete — SP-05G coups, defections and independence are accepted at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea`. Hosted macOS and Windows each passed 1,755 tests, import, native export and smoke. Both downloaded packages passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05G coups, defections and independence](POLITICS.md#sp-05g-coups-defections-and-independence) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. Six of the seven SP-05 acceptance criteria are met. The next political workstream connects political authority to war declarations, allied participation, battle command, captured territory and peace. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

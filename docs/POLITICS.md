@@ -282,6 +282,8 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter 'FullyQualifiedNa
 
 ## SP-05G coups, defections and independence
 
+[SP-05G verification](evidence/SP-05G-EXACT-SHA-34dd12b.md) passed at `34dd12b` on local Apple Silicon and hosted macOS arm64 and Windows x64.
+
 A [garrison mandate](../src/Simulation.Core/CrisisContracts.cs) binds a named faction member, an existing army and one stop. The scenario supplies these assignments. The historical 191 bookmark has no new mandates, characters or crisis controls.
 
 ### Preparing a political challenge

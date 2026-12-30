@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05G verification |
+| Status | Active — SP-05G accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -171,6 +171,8 @@ The sixth workstream covers [political crises and their aftermath](../POLITICS.m
 | Compatibility | Preserve the populated schema-35 fixture, verify replay, tier transitions, pending decisions, tamper rejection, diagnostic eviction and recovery. |
 | Performance | Run ten concurrent defections across 20 factions and 1,000 people. Check the local three-second turn and 100 ms cached read budgets and record save and load timings. |
 | Platform | Verify the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 with tests, import, export, launch and inspection of both downloads. |
+
+[SP-05G verification](../evidence/SP-05G-EXACT-SHA-34dd12b.md) passed at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea` on local Apple Silicon and hosted macOS arm64 and Windows x64. This completes the sixth workstream. The SP-05 acceptance count remains six of seven.
 
 War declarations, alliance participation, battle command, captured territory and peace remain in the seventh workstream. SP-06 still depends on full SP-05 acceptance.
 
