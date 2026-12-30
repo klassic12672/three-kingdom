@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05E verification |
+| Status | Active — SP-05E accepted |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -141,6 +141,8 @@ The fourth workstream covers the [negotiation and coalition rules](../POLITICS.m
 | Persistence | Verify the populated schema-33 fixture, registration, canonical ordering, retained diagnostics, stale pending decisions, tier transitions, recovery and deterministic replay. |
 | Platform | Verify the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 including tests, native import, export, launch and inspection of both packages. |
 
+[SP-05E verification](../evidence/SP-05E-EXACT-SHA-b0454f9.md) passed at `b0454f975fc470926fbfa67e067d3823eb323242` on local Apple Silicon and hosted macOS arm64 and Windows x64. The fifth acceptance criterion is met. Ratified terms govern contributions, surety, breach and peace. A successor’s mandate depends on the actual succession decision and the obligations that survive it.
+
 Espionage, coups and integration with campaign warfare remain later work. SP-06 remains blocked by the full SP-05 gate.
 
 ## Edge cases and failure handling
@@ -173,7 +175,7 @@ Espionage, coups and integration with campaign warfare remain later work. SP-06 
 - [x] Subfactions possess meaningful officers, resources, agendas, and paths to autonomy or control.
 - [x] Courts and offices influence decisions rather than acting only as passive bonuses.
 - [x] Imperial grants create legal effects without transferring actual control automatically.
-- [ ] Clause-based treaties and coalitions resolve obligations, contributions, breaches, and succession.
+- [x] Clause-based treaties and coalitions resolve obligations, contributions, breaches, and succession.
 - [ ] Espionage is character-based, uncertain, and capable of political/military effects.
 - [ ] Political conflict remains integrated with the wider campaign war.
 

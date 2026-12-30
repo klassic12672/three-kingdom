@@ -162,6 +162,8 @@ The seal comparison and witness procedure are the bounded document-dispute rules
 
 ## SP-05E treaties and coalitions
 
+[SP-05E verification](evidence/SP-05E-EXACT-SHA-b0454f9.md) passed at `b0454f9` on local Apple Silicon and hosted macOS arm64 and Windows x64.
+
 The [diplomatic contracts](../src/Simulation.Core/DiplomaticContracts.cs) model negotiated obligations between two to six factions. The 191 data and campaign map are unchanged. The examples below use fictional parties.
 
 ### Negotiating an agreement
