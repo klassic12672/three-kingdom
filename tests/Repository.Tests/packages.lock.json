@@ -99,6 +99,12 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "game.application": {
+        "type": "Project",
+        "dependencies": {
+          "Simulation.Core": "[0.1.0, )"
+        }
+      },
       "game.content": {
         "type": "Project",
         "dependencies": {

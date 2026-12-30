@@ -29,6 +29,11 @@ if ($Platform -eq 'macos') {
     if ($LASTEXITCODE -ne 0) { throw 'macOS arm64 template preparation failed.' }
 }
 & "$PSScriptRoot/test.ps1" -Configuration Release
+if ($Flavor -eq 'release') {
+    dotnet run --project "$Root/tools/Tools.ContentPipeline" -c Release --no-build -- content campaign `
+        --repository-root $Root --output "$Root/game/generated" --release
+    if ($LASTEXITCODE -ne 0) { throw 'Release campaign generation failed.' }
+}
 & "$PSScriptRoot/import.ps1"
 if (Test-Path -LiteralPath $OutputDirectory) {
     Remove-Item -LiteralPath $OutputDirectory -Recurse -Force

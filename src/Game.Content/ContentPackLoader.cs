@@ -8,7 +8,13 @@ public sealed class ContentPackLoader
 {
     private static readonly JsonSerializerOptions JsonOptions = ContentJson.CreateOptions();
 
-    public ContentLoadResult LoadRepository(string dataRoot, string gameVersion)
+    public ContentLoadResult LoadRepository(string dataRoot, string gameVersion) =>
+        LoadRepository(dataRoot, gameVersion, includeCharacterSample: false);
+
+    public ContentLoadResult LoadDevelopmentRepository(string dataRoot, string gameVersion) =>
+        LoadRepository(dataRoot, gameVersion, includeCharacterSample: true);
+
+    private ContentLoadResult LoadRepository(string dataRoot, string gameVersion, bool includeCharacterSample)
     {
         string root = Path.GetFullPath(dataRoot);
         List<string> manifests = [];
@@ -16,6 +22,11 @@ public sealed class ContentPackLoader
         if (File.Exists(builtIn))
         {
             manifests.Add(builtIn);
+        }
+
+        if (includeCharacterSample)
+        {
+            manifests.Add(Path.Combine(root, "development", "characters-191", "content-manifest.json"));
         }
 
         string mods = Path.Combine(root, "mods");

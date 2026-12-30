@@ -1,0 +1,30 @@
+key,locale,text,context,variables,review_state,source_content_ids,release_marked
+loc:custom/shen/family,en-US,Shen family,Family name,,draft,family:custom/shen,false
+loc:custom/shen/household,en-US,Shen An’s household,Household name,,draft,household:custom/shen,false
+loc:custom/shen_an/name,en-US,Shen An,Custom character,,draft,character:custom/shen_an,false
+loc:custom/shen_yi/name,en-US,Shen Yi,Custom character,,draft,character:custom/shen_yi,false
+loc:custom/shen_yue/name,en-US,Shen Yue,Custom character,,draft,character:custom/shen_yue,false
+loc:year191/ability/administration,en-US,Administration,Scenario ability,,draft,ability:year191/administration,false
+loc:year191/ability/bookkeeping,en-US,Bookkeeping,Scenario ability,,draft,ability:year191/bookkeeping,false
+loc:year191/ability/command,en-US,Command,Scenario ability,,draft,ability:year191/command,false
+loc:year191/ambition/restore_house,en-US,Rebuild the family,Scenario ambition,,draft,ambition:year191/restore_house,false
+loc:year191/ambition/restore_order,en-US,Restore order,Scenario ambition,,draft,ambition:year191/restore_order,false
+loc:year191/ambition/secure_dong,en-US,Secure Dong Commandery,Scenario ambition,,draft,ambition:year191/secure_dong,false
+loc:year191/aptitude/cavalry,en-US,Cavalry tactics,Scenario aptitude,,draft,aptitude:year191/cavalry,false
+loc:year191/aptitude/strategy,en-US,Military strategy,Scenario aptitude,,draft,aptitude:year191/strategy,false
+loc:year191/bian/family,en-US,Bian family,Family name,,draft,family:year191/bian,false
+loc:year191/cao/family,en-US,Cao family,Family name,,draft,family:year191/cao,false
+loc:year191/cao/household,en-US,Cao Cao’s household,Household name,,draft,household:year191/cao,false
+loc:year191/cao_ang/name,en-US,Cao Ang,Historical character,,draft,character:year191/cao_ang,false
+loc:year191/cao_cao/courtesy,en-US,Mengde,Courtesy name,,draft,character:year191/cao_cao,false
+loc:year191/cao_cao/name,en-US,Cao Cao,Historical character,,draft,character:year191/cao_cao,false
+loc:year191/cao_pi/name,en-US,Cao Pi,Historical character,,draft,character:year191/cao_pi,false
+loc:year191/cao_song/courtesy,en-US,Jugao,Courtesy name,,draft,character:year191/cao_song,false
+loc:year191/cao_song/household,en-US,Cao Song’s household,Household name,,draft,household:year191/cao_song,false
+loc:year191/cao_song/name,en-US,Cao Song,Historical character,,draft,character:year191/cao_song,false
+loc:year191/lady_bian/name,en-US,Lady Bian,Historical character,,draft,character:year191/lady_bian,false
+loc:year191/reputation/former_grand_commandant,en-US,Former Grand Commandant,Scenario reputation,,draft,reputation:year191/former_grand_commandant,false
+loc:year191/reputation/strict_official,en-US,Strict official,Scenario reputation,,draft,reputation:year191/strict_official,false
+loc:year191/trait/composed,en-US,Composed,Scenario trait,,draft,trait:year191/composed,false
+loc:year191/trait/meticulous,en-US,Meticulous,Scenario trait,,draft,trait:year191/meticulous,false
+loc:year191/trait/quick_witted,en-US,Quick-witted,Scenario trait,,draft,trait:year191/quick_witted,false

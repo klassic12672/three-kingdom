@@ -50,12 +50,15 @@ public static class ContentChecksum
         static string NormalizePath(string path) => path.Replace('\\', '/');
     }
 
-    public static string ComputeRegistry(IEnumerable<LoadedContentPack> packs)
+    public static string ComputeRegistry(IEnumerable<LoadedContentPack> packs) =>
+        ComputeOrderedPacks(packs.Select(p => (p.Manifest.PackId.Value, p.Manifest.Version, p.Checksum)));
+
+    internal static string ComputeOrderedPacks(IEnumerable<(string Id, string Version, string Checksum)> packs)
     {
         string canonical = string.Join(
             '\n',
-            packs.OrderBy(pack => pack.Manifest.PackId)
-                .Select(pack => $"{pack.Manifest.PackId.Value}@{pack.Manifest.Version}:{pack.Checksum}"));
+            packs.OrderBy(pack => pack.Id, StringComparer.Ordinal)
+                .Select(pack => $"{pack.Id}@{pack.Version}:{pack.Checksum}"));
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
     }
 }

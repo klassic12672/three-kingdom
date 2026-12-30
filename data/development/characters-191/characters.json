@@ -1,0 +1,1040 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "schemaVersion": 1,
+      "id": "ability:year191/administration",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/ability/administration"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "ability",
+        "nameKey": "loc:year191/ability/administration",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ability:year191/bookkeeping",
+      "recordType": "character_identity_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:year191/ability/bookkeeping"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "ability",
+        "nameKey": "loc:year191/ability/bookkeeping",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ability:year191/command",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/ability/command"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "ability",
+        "nameKey": "loc:year191/ability/command",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ambition:year191/restore_house",
+      "recordType": "character_identity_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:year191/ambition/restore_house"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "ambition",
+        "nameKey": "loc:year191/ambition/restore_house",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ambition:year191/restore_order",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/ambition/restore_order"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "ambition",
+        "nameKey": "loc:year191/ambition/restore_order",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "ambition:year191/secure_dong",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/ambition/secure_dong"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "ambition",
+        "nameKey": "loc:year191/ambition/secure_dong",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "aptitude:year191/cavalry",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/aptitude/cavalry"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "aptitude",
+        "nameKey": "loc:year191/aptitude/cavalry",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "aptitude:year191/strategy",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/aptitude/strategy"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "aptitude",
+        "nameKey": "loc:year191/aptitude/strategy",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:custom/shen_an",
+      "recordType": "character_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:custom/shen_an/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:custom/shen_an/name",
+        "courtesyNameKey": null,
+        "originKind": "custom",
+        "cultureId": "culture:han",
+        "originLocationId": "locality:later_han/w004",
+        "birthDate": {
+          "year": 142,
+          "month": 4,
+          "day": 12
+        },
+        "abilityIds": [
+          "ability:year191/bookkeeping"
+        ],
+        "aptitudeIds": [],
+        "traitIds": [],
+        "ambitionIds": [
+          "ambition:year191/restore_house"
+        ],
+        "reputationIds": [],
+        "flawIds": [],
+        "references": [
+          "ability:year191/bookkeeping",
+          "ambition:year191/restore_house",
+          "culture:han",
+          "locality:later_han/w004"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:custom/shen_yi",
+      "recordType": "character_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:custom/shen_yi/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:custom/shen_yi/name",
+        "courtesyNameKey": null,
+        "originKind": "custom",
+        "cultureId": "culture:han",
+        "originLocationId": "locality:later_han/w004",
+        "birthDate": {
+          "year": 171,
+          "month": 3,
+          "day": 9
+        },
+        "abilityIds": [],
+        "aptitudeIds": [],
+        "traitIds": [],
+        "ambitionIds": [
+          "ambition:year191/restore_house"
+        ],
+        "reputationIds": [],
+        "flawIds": [],
+        "references": [
+          "ambition:year191/restore_house",
+          "culture:han",
+          "locality:later_han/w004"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:custom/shen_yue",
+      "recordType": "character_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:custom/shen_yue/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:custom/shen_yue/name",
+        "courtesyNameKey": null,
+        "originKind": "custom",
+        "cultureId": "culture:han",
+        "originLocationId": "locality:later_han/w004",
+        "birthDate": {
+          "year": 167,
+          "month": 9,
+          "day": 17
+        },
+        "abilityIds": [
+          "ability:year191/bookkeeping"
+        ],
+        "aptitudeIds": [],
+        "traitIds": [
+          "trait:year191/meticulous"
+        ],
+        "ambitionIds": [],
+        "reputationIds": [],
+        "flawIds": [],
+        "references": [
+          "ability:year191/bookkeeping",
+          "culture:han",
+          "locality:later_han/w004",
+          "trait:year191/meticulous"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:year191/cao_ang",
+      "recordType": "character_definition",
+      "contentTag": "historical",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/bian",
+        "source:year191/cao_children"
+      ],
+      "localizationKeys": [
+        "loc:year191/cao_ang/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/cao_ang/name",
+        "courtesyNameKey": null,
+        "originKind": "authored",
+        "cultureId": "culture:han",
+        "originLocationId": null,
+        "birthDate": {
+          "year": 176,
+          "month": 1,
+          "day": 1
+        },
+        "abilityIds": [],
+        "aptitudeIds": [],
+        "traitIds": [],
+        "ambitionIds": [],
+        "reputationIds": [],
+        "flawIds": [],
+        "references": [
+          "culture:han"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:year191/cao_cao",
+      "recordType": "character_definition",
+      "contentTag": "historical",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_line",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/cao_cao/courtesy",
+        "loc:year191/cao_cao/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/cao_cao/name",
+        "courtesyNameKey": "loc:year191/cao_cao/courtesy",
+        "originKind": "authored",
+        "cultureId": "culture:han",
+        "originLocationId": "locality:later_han/k010",
+        "birthDate": {
+          "year": 155,
+          "month": 1,
+          "day": 1
+        },
+        "abilityIds": [
+          "ability:year191/administration",
+          "ability:year191/command"
+        ],
+        "aptitudeIds": [
+          "aptitude:year191/cavalry",
+          "aptitude:year191/strategy"
+        ],
+        "traitIds": [
+          "trait:year191/quick_witted"
+        ],
+        "ambitionIds": [
+          "ambition:year191/restore_order",
+          "ambition:year191/secure_dong"
+        ],
+        "reputationIds": [
+          "reputation:year191/strict_official"
+        ],
+        "flawIds": [],
+        "references": [
+          "ability:year191/administration",
+          "ability:year191/command",
+          "ambition:year191/restore_order",
+          "ambition:year191/secure_dong",
+          "aptitude:year191/cavalry",
+          "aptitude:year191/strategy",
+          "culture:han",
+          "locality:later_han/k010",
+          "reputation:year191/strict_official",
+          "trait:year191/quick_witted"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:year191/cao_pi",
+      "recordType": "character_definition",
+      "contentTag": "historical",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/bian",
+        "source:year191/cao_children",
+        "source:year191/cao_pi"
+      ],
+      "localizationKeys": [
+        "loc:year191/cao_pi/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/cao_pi/name",
+        "courtesyNameKey": null,
+        "originKind": "authored",
+        "cultureId": "culture:han",
+        "originLocationId": "locality:later_han/k010",
+        "birthDate": {
+          "year": 187,
+          "month": 11,
+          "day": 1
+        },
+        "abilityIds": [],
+        "aptitudeIds": [],
+        "traitIds": [],
+        "ambitionIds": [],
+        "reputationIds": [],
+        "flawIds": [],
+        "references": [
+          "culture:han",
+          "locality:later_han/k010"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:year191/cao_song",
+      "recordType": "character_definition",
+      "contentTag": "historical",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_line",
+        "source:year191/households"
+      ],
+      "localizationKeys": [
+        "loc:year191/cao_song/courtesy",
+        "loc:year191/cao_song/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/cao_song/name",
+        "courtesyNameKey": "loc:year191/cao_song/courtesy",
+        "originKind": "authored",
+        "cultureId": "culture:han",
+        "originLocationId": null,
+        "birthDate": {
+          "year": 130,
+          "month": 1,
+          "day": 1
+        },
+        "abilityIds": [],
+        "aptitudeIds": [],
+        "traitIds": [],
+        "ambitionIds": [],
+        "reputationIds": [
+          "reputation:year191/former_grand_commandant"
+        ],
+        "flawIds": [],
+        "references": [
+          "culture:han",
+          "reputation:year191/former_grand_commandant"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character:year191/lady_bian",
+      "recordType": "character_definition",
+      "contentTag": "historical",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/bian",
+        "source:year191/cao_children"
+      ],
+      "localizationKeys": [
+        "loc:year191/lady_bian/name"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/lady_bian/name",
+        "courtesyNameKey": null,
+        "originKind": "authored",
+        "cultureId": "culture:han",
+        "originLocationId": "locality:later_han/af004",
+        "birthDate": {
+          "year": 160,
+          "month": 12,
+          "day": 1
+        },
+        "abilityIds": [],
+        "aptitudeIds": [],
+        "traitIds": [
+          "trait:year191/composed"
+        ],
+        "ambitionIds": [],
+        "reputationIds": [],
+        "flawIds": [],
+        "references": [
+          "culture:han",
+          "locality:later_han/af004",
+          "trait:year191/composed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "character_world:year191/households",
+      "recordType": "character_world",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/bian",
+        "source:year191/cao_children",
+        "source:year191/cao_line",
+        "source:year191/households"
+      ],
+      "localizationKeys": [],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "identityDefinitionIds": [
+          "ability:year191/administration",
+          "ability:year191/bookkeeping",
+          "ability:year191/command",
+          "ambition:year191/restore_house",
+          "ambition:year191/restore_order",
+          "ambition:year191/secure_dong",
+          "aptitude:year191/cavalry",
+          "aptitude:year191/strategy",
+          "reputation:year191/former_grand_commandant",
+          "reputation:year191/strict_official",
+          "trait:year191/composed",
+          "trait:year191/meticulous",
+          "trait:year191/quick_witted"
+        ],
+        "characterDefinitionIds": [
+          "character:custom/shen_an",
+          "character:custom/shen_yi",
+          "character:custom/shen_yue",
+          "character:year191/cao_ang",
+          "character:year191/cao_cao",
+          "character:year191/cao_pi",
+          "character:year191/cao_song",
+          "character:year191/lady_bian"
+        ],
+        "familyDefinitionIds": [
+          "family:custom/shen",
+          "family:year191/bian",
+          "family:year191/cao"
+        ],
+        "householdDefinitionIds": [
+          "household:custom/shen",
+          "household:year191/cao",
+          "household:year191/cao_song"
+        ],
+        "characterStates": [
+          {
+            "contractVersion": 2,
+            "characterId": "character:custom/shen_an",
+            "parentIds": [],
+            "parentLinks": [],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          },
+          {
+            "contractVersion": 2,
+            "characterId": "character:custom/shen_yi",
+            "parentIds": [
+              "character:custom/shen_an"
+            ],
+            "parentLinks": [
+              {
+                "parentCharacterId": "character:custom/shen_an",
+                "kind": "biological"
+              }
+            ],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          },
+          {
+            "contractVersion": 2,
+            "characterId": "character:custom/shen_yue",
+            "parentIds": [
+              "character:custom/shen_an"
+            ],
+            "parentLinks": [
+              {
+                "parentCharacterId": "character:custom/shen_an",
+                "kind": "biological"
+              }
+            ],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          },
+          {
+            "contractVersion": 2,
+            "characterId": "character:year191/cao_ang",
+            "parentIds": [
+              "character:year191/cao_cao"
+            ],
+            "parentLinks": [
+              {
+                "parentCharacterId": "character:year191/cao_cao",
+                "kind": "biological"
+              }
+            ],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          },
+          {
+            "contractVersion": 2,
+            "characterId": "character:year191/cao_cao",
+            "parentIds": [
+              "character:year191/cao_song"
+            ],
+            "parentLinks": [
+              {
+                "parentCharacterId": "character:year191/cao_song",
+                "kind": "biological"
+              }
+            ],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          },
+          {
+            "contractVersion": 2,
+            "characterId": "character:year191/cao_pi",
+            "parentIds": [
+              "character:year191/cao_cao",
+              "character:year191/lady_bian"
+            ],
+            "parentLinks": [
+              {
+                "parentCharacterId": "character:year191/cao_cao",
+                "kind": "biological"
+              },
+              {
+                "parentCharacterId": "character:year191/lady_bian",
+                "kind": "biological"
+              }
+            ],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          },
+          {
+            "contractVersion": 2,
+            "characterId": "character:year191/cao_song",
+            "parentIds": [],
+            "parentLinks": [],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          },
+          {
+            "contractVersion": 2,
+            "characterId": "character:year191/lady_bian",
+            "parentIds": [],
+            "parentLinks": [],
+            "condition": {
+              "vitalStatus": "alive",
+              "healthStatus": "healthy",
+              "isIncapacitated": false,
+              "custodyStatus": "free",
+              "custodianId": null
+            }
+          }
+        ],
+        "familyStates": [
+          {
+            "contractVersion": 2,
+            "familyId": "family:custom/shen",
+            "memberIds": [
+              "character:custom/shen_an",
+              "character:custom/shen_yi",
+              "character:custom/shen_yue"
+            ]
+          },
+          {
+            "contractVersion": 2,
+            "familyId": "family:year191/bian",
+            "memberIds": [
+              "character:year191/lady_bian"
+            ]
+          },
+          {
+            "contractVersion": 2,
+            "familyId": "family:year191/cao",
+            "memberIds": [
+              "character:year191/cao_ang",
+              "character:year191/cao_cao",
+              "character:year191/cao_pi",
+              "character:year191/cao_song"
+            ]
+          }
+        ],
+        "householdStates": [
+          {
+            "contractVersion": 2,
+            "householdId": "household:custom/shen",
+            "headCharacterId": "character:custom/shen_an",
+            "memberIds": [
+              "character:custom/shen_an",
+              "character:custom/shen_yi",
+              "character:custom/shen_yue"
+            ]
+          },
+          {
+            "contractVersion": 2,
+            "householdId": "household:year191/cao",
+            "headCharacterId": "character:year191/cao_cao",
+            "memberIds": [
+              "character:year191/cao_ang",
+              "character:year191/cao_cao",
+              "character:year191/cao_pi",
+              "character:year191/lady_bian"
+            ]
+          },
+          {
+            "contractVersion": 2,
+            "householdId": "household:year191/cao_song",
+            "headCharacterId": "character:year191/cao_song",
+            "memberIds": [
+              "character:year191/cao_song"
+            ]
+          }
+        ],
+        "references": [
+          "ability:year191/administration",
+          "ability:year191/bookkeeping",
+          "ability:year191/command",
+          "ambition:year191/restore_house",
+          "ambition:year191/restore_order",
+          "ambition:year191/secure_dong",
+          "aptitude:year191/cavalry",
+          "aptitude:year191/strategy",
+          "character:custom/shen_an",
+          "character:custom/shen_yi",
+          "character:custom/shen_yue",
+          "character:year191/cao_ang",
+          "character:year191/cao_cao",
+          "character:year191/cao_pi",
+          "character:year191/cao_song",
+          "character:year191/lady_bian",
+          "family:custom/shen",
+          "family:year191/bian",
+          "family:year191/cao",
+          "household:custom/shen",
+          "household:year191/cao",
+          "household:year191/cao_song",
+          "reputation:year191/former_grand_commandant",
+          "reputation:year191/strict_official",
+          "trait:year191/composed",
+          "trait:year191/meticulous",
+          "trait:year191/quick_witted"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "culture:han",
+      "recordType": "culture",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions"
+      ],
+      "localizationKeys": [
+        "culture:han"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "nameKey": "culture:han",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "family:custom/shen",
+      "recordType": "family_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:custom/shen/family"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:custom/shen/family",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "family:year191/bian",
+      "recordType": "family_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/bian"
+      ],
+      "localizationKeys": [
+        "loc:year191/bian/family"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/bian/family",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "family:year191/cao",
+      "recordType": "family_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/cao_children",
+        "source:year191/cao_line"
+      ],
+      "localizationKeys": [
+        "loc:year191/cao/family"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/cao/family",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "household:custom/shen",
+      "recordType": "household_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:custom/shen/household"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:custom/shen/household",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "household:year191/cao",
+      "recordType": "household_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/bian",
+        "source:year191/cao_children",
+        "source:year191/households"
+      ],
+      "localizationKeys": [
+        "loc:year191/cao/household"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/cao/household",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "household:year191/cao_song",
+      "recordType": "household_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/households"
+      ],
+      "localizationKeys": [
+        "loc:year191/cao_song/household"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "nameKey": "loc:year191/cao_song/household",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "reputation:year191/former_grand_commandant",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_line"
+      ],
+      "localizationKeys": [
+        "loc:year191/reputation/former_grand_commandant"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "reputation",
+        "nameKey": "loc:year191/reputation/former_grand_commandant",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "reputation:year191/strict_official",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/reputation/strict_official"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "reputation",
+        "nameKey": "loc:year191/reputation/strict_official",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "trait:year191/composed",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/bian"
+      ],
+      "localizationKeys": [
+        "loc:year191/trait/composed"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "trait",
+        "nameKey": "loc:year191/trait/composed",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "trait:year191/meticulous",
+      "recordType": "character_identity_definition",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:year191/trait/meticulous"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "trait",
+        "nameKey": "loc:year191/trait/meticulous",
+        "references": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "trait:year191/quick_witted",
+      "recordType": "character_identity_definition",
+      "contentTag": "inferred",
+      "classification": "general",
+      "sourceIds": [
+        "source:year191/assumptions",
+        "source:year191/cao_campaign",
+        "source:year191/cao_modern"
+      ],
+      "localizationKeys": [
+        "loc:year191/trait/quick_witted"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 2,
+        "kind": "trait",
+        "nameKey": "loc:year191/trait/quick_witted",
+        "references": []
+      }
+    }
+  ]
+}

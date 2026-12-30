@@ -99,3 +99,15 @@ Under [ADR-0001](adr/0001-mac-first-development-deferred-physical-windows-verifi
 Hosted Windows smoke proves the automated build path, not physical hardware behavior. Before M4 closes or a public demo ships, record physical Windows x64 smoke, input/display, packaged-save, and representative-playtesting evidence. Keep OS-specific APIs isolated behind presentation or platform assemblies so simulation, application, content, and save behavior remains portable.
 
 Production Developer ID signing/notarization, Authenticode, Steam, clean-install/update, and release-candidate validation are deferred from M0 to SP-15. They remain mandatory before public promotion.
+
+## Character register checks
+
+The Debug editor build and development exports include the [191 register](CHARACTERS.md#sp-04x1-character-register). After `./scripts/build.sh Debug` and `./scripts/import.sh`, run the two input checks on macOS.
+
+```sh
+GODOT_REAL="$(realpath "$(command -v godot)")"
+"$GODOT_REAL" --headless --path game -- --check-characters --locale=ko-KR
+"$GODOT_REAL" --headless --path game -- --check-characters --locale=en-US
+```
+
+Use `--character=character:year191/cao_cao` after the Godot argument separator to open a subject directly. `--character-scale=140` selects enlarged text for rendered checks. The smoke run opens the development register and reports `CHARACTER_INSPECTOR_READY`. Release exports omit the development pack. See [campaign staging](CONTENT_PIPELINE.md#sp-04x1-development-data).

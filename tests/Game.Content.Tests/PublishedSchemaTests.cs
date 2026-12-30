@@ -8,6 +8,40 @@ namespace Game.Content.Tests;
 public sealed class PublishedSchemaTests
 {
     [Fact]
+    public void CharacterSampleFilesAndTranslationsMatchPublishedSchemas()
+    {
+        string data = Path.Combine(FindRepositoryRoot(), "data");
+        string directory = Path.Combine(data, "development", "characters-191");
+        var options = new BuildOptions { SchemaRegistry = new SchemaRegistry() };
+        JsonSchema Schema(string name) => JsonSchema.FromFile(Path.Combine(data, "schemas", $"{name}.schema.json"), options);
+        foreach (var (file, schema) in new[]
+        {
+            ("characters", "content-record"),
+            ("sources", "source-reference"),
+            ("asset-provenance", "asset-provenance"),
+            ("content-manifest", "content-manifest"),
+        })
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, file + ".json")));
+            Assert.True(Schema(schema).Evaluate(document.RootElement).IsValid, file);
+        }
+
+        var loader = new ContentPackLoader();
+        var baseline = loader.LoadRepository(data, "0.1.0").Registry;
+        var result = loader.LoadDevelopmentRepository(data, "0.1.0");
+        Assert.Empty(result.Report.Diagnostics);
+        var rows = result.Registry.LocalizationEntries.Where(row => !baseline.TryGetText(row.Key, row.Locale, out _)).ToArray();
+        Assert.NotEmpty(rows);
+        var localization = Schema("localization-entry");
+        var json = ContentJson.CreateOptions();
+        foreach (var row in rows)
+        {
+            Assert.True(localization.Evaluate(JsonSerializer.SerializeToElement(row, json)).IsValid, row.Key.Value);
+            Assert.False(row.ReleaseMarked);
+        }
+    }
+
+    [Fact]
     public void InitialPublishedSchemasAreValidDraft202012Documents()
     {
         string root = FindRepositoryRoot();

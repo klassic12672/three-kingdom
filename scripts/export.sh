@@ -53,6 +53,10 @@ if [[ "$PLATFORM" == "macos" ]]; then
   "$ROOT/scripts/prepare-macos-arm64-template.sh"
 fi
 "$ROOT/scripts/test.sh" Release
+if [[ "$FLAVOR" == "release" ]]; then
+  dotnet run --project "$ROOT/tools/Tools.ContentPipeline" -c Release --no-build -- content campaign \
+    --repository-root "$ROOT" --output "$ROOT/game/generated" --release
+fi
 "$ROOT/scripts/import.sh"
 rm -rf "$OUTPUT_DIR"
 mkdir -p "$OUTPUT_DIR"

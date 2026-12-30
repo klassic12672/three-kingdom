@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/assumptions",
+      "claim": "The eight-person fixture models a late-191 starting state. The supplied primary sources establish kinship but leave some ages and details uncertain.",
+      "location": "data/development/characters-191/characters.json",
+      "confidence": "low",
+      "notes": "Dates use the proleptic campaign calendar. All historical month and day values are simulation placeholders. The years 130 for Cao Song and 176 for Cao Ang are low-confidence scenario choices. Healthy and free initial conditions, Han culture labels, character descriptors and goals are gameplay assumptions. The Shen family is fictional. No Romance narrative is used. The recorded political union is a setup device for an existing relationship. Its date and decision sequence are illustrative. The report about Cao Cao is recalled in this scenario. The retinue, appointment of a scribe, designation, claim and support are game examples, not claims about the historical succession.",
+      "citation": "SP-04X1, age, condition, affiliation and descriptor assumptions.",
+      "sourceTier": "development_fixture"
+    },
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/bian",
+      "claim": "Lady Bian (卞氏) was from Kaiyang in Langya and was Cao Pi’s mother. She entered Cao Cao’s household as a concubine. The biography recounts her steadying his followers after a report of his death.",
+      "location": "https://zh.wikisource.org/zh-hant/三國志/卷05",
+      "confidence": "high",
+      "notes": "Kaiyang is her recorded place of origin. A Wei shu annotation names Baiting in Qi as the birthplace in the twelfth month of Yanxi 3. The birth field uses the era year 160 with an approximate date, without converting the lunar day. Her later position as principal wife belongs after the start of Jian’an.",
+      "citation": "Chen Shou, Sanguozhi 5, Wei, biography of Wuxuan Bian Huanghou, opening and Luoyang episode. Pei Songzhi, notes quoting Wei shu and Wei lüe.",
+      "sourceTier": "primary_historical_text"
+    },
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/cao_campaign",
+      "claim": "The early biography describes Cao Cao as quick to judge a situation. It records his work in Jinan, his call to arms and his campaign at Puyang in the second Chuping year (191).",
+      "location": "https://zh.wikisource.org/zh-hant/三國志/卷01",
+      "confidence": "high",
+      "notes": "Command, military planning and civil administration are game interpretations of these episodes. The named ambitions are possible objectives for play. The fixture creates no office or guaranteed outcome.",
+      "citation": "Chen Shou, Sanguozhi 1, Wei, Wudi ji, early career and Chuping years 1–2.",
+      "sourceTier": "primary_historical_text"
+    },
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/cao_children",
+      "claim": "Cao Cao’s sons included Cao Ang (曹昂) by Lady Liu and Cao Pi by Lady Bian. The biography gives Cao Ang’s courtesy name as Zixiu (子脩).",
+      "location": "https://zh.wikisource.org/zh-hant/三國志/卷20",
+      "confidence": "high",
+      "notes": "Lady Liu and Lady Ding are outside the eight-person roster. The limited parent links omit them. No maternal relationship between Cao Ang and Lady Bian is supplied. The timing of Cao Ang’s courtesy name is unclear, so it is not displayed at his scenario age.",
+      "citation": "Chen Shou, Sanguozhi 20, Wei, opening list of Wudi’s sons and biography of Fengmin Wang Ang.",
+      "sourceTier": "primary_historical_text"
+    },
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/cao_line",
+      "claim": "Cao Cao (曹操), courtesy Mengde (孟德), came from Qiao in Pei. His father was Cao Song (曹嵩), whose courtesy name Jugao (巨高) appears in the Xu Han shu annotation.",
+      "location": "https://zh.wikisource.org/zh-hant/三國志/卷01",
+      "confidence": "high",
+      "notes": "The biography describes Cao Teng adopting Cao Song and leaves the birth lineage of Song open. Other accounts cited by Pei Songzhi suggest Xiahou ancestry. Neither a Xiahou parent nor a biological tie to Cao Teng is asserted here. The final annal records Cao Cao’s death in 220 at a traditional age of 66.",
+      "citation": "Chen Shou, Sanguozhi 1, Wei, Wudi ji, opening genealogy and last year of Jian’an. Pei Songzhi, notes quoting Xu Han shu, Cao Man zhuan and Shiyu.",
+      "sourceTier": "primary_historical_text"
+    },
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/cao_modern",
+      "claim": "The modern biography gives Cao Cao’s life dates as 155–220 and discusses his military and political career.",
+      "location": "https://www.degruyterbrill.com/document/isbn/9789004188303/html",
+      "confidence": "high",
+      "notes": "The year 155 is used for scenario age calculations. The precise birth day remains unspecified in these biographical references.",
+      "citation": "Rafe de Crespigny, Imperial Warlord, A Biography of Cao Cao 155–220 AD, Brill, 2010, title and publisher summary.",
+      "sourceTier": "modern_scholarship"
+    },
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/cao_pi",
+      "claim": "Cao Pi (曹丕) was born at Qiao in winter of the fourth Zhongping year (187).",
+      "location": "https://zh.wikisource.org/zh-hant/三國志/卷02",
+      "confidence": "high",
+      "notes": "The source gives the later courtesy name Zihuan (子桓). The fixture omits this form for a child in 191, along with later ranks and titles.",
+      "citation": "Chen Shou, Sanguozhi 2, Wei, Wendi ji, opening.",
+      "sourceTier": "primary_historical_text"
+    },
+    {
+      "schemaVersion": 1,
+      "sourceId": "source:year191/households",
+      "claim": "Cao Song sought refuge in Langya amid the unrest under Dong Zhuo. A separate household headed by Cao Song is a plausible scenario arrangement.",
+      "location": "https://zh.wikisource.org/zh-hant/三國志/卷01",
+      "confidence": "low",
+      "notes": "The retrospective entry for Xingping 1 names Langya. Household heads, co-residence and the exact 191 grouping are inferred. The Bian family remains distinct from the Cao family. No exact travel itinerary, census or legal succession is assumed.",
+      "citation": "Chen Shou, Sanguozhi 1, Wei, Wudi ji, Xingping 1 retrospective on Cao Song. SP-04X1 household interpretation.",
+      "sourceTier": "historical_inference"
+    }
+  ]
+}

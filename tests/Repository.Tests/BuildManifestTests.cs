@@ -17,7 +17,7 @@ public sealed class BuildManifestTests
         Assert.Equal("4.6.1.stable.mono.official.14d19694e", manifest.GodotVersion);
         Assert.Equal("10.0.301", manifest.DotnetSdkVersion);
         Assert.Equal("f6024dea64ac6db0ae3af3bdc134a449e6f68223f89e98657e7dab120aa656ef", manifest.ContentManifestChecksum);
-        Assert.Equal("b04754a678bbb971045e4b2d602df5bf5c48fe26fc606b595449391e54d6b2a0", manifest.ContentRegistryChecksum);
+        Assert.Equal("dd89eec2bda2ac32ae7548cb428f7f7e43db9387054a277101d9964e17efb3a8", manifest.ContentRegistryChecksum);
         Assert.NotEqual(manifest.ContentManifestChecksum, manifest.ContentRegistryChecksum);
     }
 

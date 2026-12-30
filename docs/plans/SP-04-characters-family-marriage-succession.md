@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — through SP-04G accepted |
+| Status | Active — SP-04G accepted, SP-04X1 in verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-01](SP-01-simulation-calendar-determinism-saves.md), [SP-02](SP-02-content-localization-modding-research.md) |
@@ -1206,6 +1206,20 @@ Current local verification on 2026-07-16 uses Darwin arm64, .NET SDK 10.0.301, a
 | G13 | Schema 28 rejects G vocabulary; schema 29 validates pending/resolved wound shape, exact diagnostics, save/load, and tampering | Historical/current raw-shape and round-trip matrix | Local pass |
 | G14 | Focused/full suites, validation, formatter, diff/LFS gates, Ponytail, and independent verification pass | Local repository closeout | Local pass |
 | G15 | The exact implementation SHA passes hosted macOS arm64 and Windows x64 with artifact/API identity evidence | Automatic exact-SHA hosted CI | Hosted pass at `4bc88aee38bda5cd67902fbb93f8386f5a87f380` |
+
+## SP-04X1 — 191 character register
+
+The accepted G observer contracts supply one [read-only bilingual register](../CHARACTERS.md#sp-04x1-character-register) in the existing map scene. A separate [development pack](../../data/development/characters-191/content-manifest.json) contributes five historical and three custom characters. Registered actions exercise visible memories, distinct service, household and succession roles. Save schema 29, the original core manifest, the approved observer field lists and the campaign map remain compatible.
+
+| Check | Evidence required |
+|---|---|
+| Authored data and history | Published schema, source and localization validation, ID isolation, dependency checks |
+| Persistence | Manifest-aware compressed save/load, replay and bilingual projections before and after restore |
+| Inspector | Hidden-memory and inactive-observer negatives, selection, scaling, keyboard, both locales, rendered examples |
+| Packaging | Mac development export and smoke, manifest and content identities, revision-bound captures |
+| Acceptance | Same implementation revision on hosted Mac and Windows with both downloaded artifacts inspected |
+
+X1 remains pending hosted verification. X2 and the full-plan criteria below remain open.
 
 ## Edge cases and failure handling
 

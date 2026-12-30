@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "packId": "core:characters_191",
+  "version": "0.1.0",
+  "minimumGameVersion": "0.1.0",
+  "contentSchemaVersion": 1,
+  "isBuiltIn": true,
+  "releaseEligible": false,
+  "dependencies": [
+    {
+      "packId": "core:base",
+      "versionRequirement": ">=0.2.0",
+      "required": true
+    }
+  ],
+  "loadPriority": 10,
+  "files": [
+    {
+      "path": "asset-provenance.json",
+      "kind": "provenance",
+      "sha256": "427bc853754c83bccc1baa0275170692c65b512c29978ce7d0407037b3409aed"
+    },
+    {
+      "path": "characters.json",
+      "kind": "records",
+      "sha256": "fa76a46bb4aaf8b47611c4eeb8eafd3ebdb50b7ed2a64ce34162e91346abcc35"
+    },
+    {
+      "path": "en-US.csv",
+      "kind": "localization",
+      "sha256": "037fb504a7b38b0cbebb70440aa808543003ccf8ec81f745029ccc9a3617f570"
+    },
+    {
+      "path": "ko-KR.csv",
+      "kind": "localization",
+      "sha256": "004607448db31419f2952894798c26a1ee91b0c740fc9fb41c1fa7cd67675595"
+    },
+    {
+      "path": "sources.json",
+      "kind": "sources",
+      "sha256": "21ad5248c2448ac70869405aeec495a5e941a5bb432fb8488725020375168f11"
+    },
+    {
+      "path": "ui.en-US.csv",
+      "kind": "localization",
+      "sha256": "9bdf4d967d7ceb2cef21546e2fbc7afdf5a772a0a3d7c031b4ae703c14a4c46c"
+    },
+    {
+      "path": "ui.ko-KR.csv",
+      "kind": "localization",
+      "sha256": "dd3bee4d65f7caf66100e9383cb209eff7535d9ea7fc82e2f7022cbaa84e4a96"
+    }
+  ],
+  "authors": [
+    "Three Kingdoms project"
+  ],
+  "provenance": {
+    "license": "Development-only compilation of historical facts and original fictional examples. Human review pending.",
+    "rightsHolder": "Three Kingdoms project and respective rights holders",
+    "sourceRegister": "sources.json",
+    "assetRegister": "asset-provenance.json"
+  },
+  "checksum": "503d9509db7c4436abd45ef6d73d83325ccc0ea4bc37b95799257f06b9436047"
+}

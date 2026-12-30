@@ -1,0 +1,30 @@
+key,locale,text,context,variables,review_state,source_content_ids,release_marked
+loc:custom/shen/family,ko-KR,심씨 가문,Family name,,draft,family:custom/shen,false
+loc:custom/shen/household,ko-KR,심안의 가구,Household name,,draft,household:custom/shen,false
+loc:custom/shen_an/name,ko-KR,심안,Custom character,,draft,character:custom/shen_an,false
+loc:custom/shen_yi/name,ko-KR,심의,Custom character,,draft,character:custom/shen_yi,false
+loc:custom/shen_yue/name,ko-KR,심월,Custom character,,draft,character:custom/shen_yue,false
+loc:year191/ability/administration,ko-KR,행정,Scenario ability,,draft,ability:year191/administration,false
+loc:year191/ability/bookkeeping,ko-KR,장부 관리,Scenario ability,,draft,ability:year191/bookkeeping,false
+loc:year191/ability/command,ko-KR,통솔,Scenario ability,,draft,ability:year191/command,false
+loc:year191/ambition/restore_house,ko-KR,가문 재건,Scenario ambition,,draft,ambition:year191/restore_house,false
+loc:year191/ambition/restore_order,ko-KR,질서 회복,Scenario ambition,,draft,ambition:year191/restore_order,false
+loc:year191/ambition/secure_dong,ko-KR,동군 안정,Scenario ambition,,draft,ambition:year191/secure_dong,false
+loc:year191/aptitude/cavalry,ko-KR,기병 운용,Scenario aptitude,,draft,aptitude:year191/cavalry,false
+loc:year191/aptitude/strategy,ko-KR,병법,Scenario aptitude,,draft,aptitude:year191/strategy,false
+loc:year191/bian/family,ko-KR,변씨 가문,Family name,,draft,family:year191/bian,false
+loc:year191/cao/family,ko-KR,조씨 가문,Family name,,draft,family:year191/cao,false
+loc:year191/cao/household,ko-KR,조조의 가구,Household name,,draft,household:year191/cao,false
+loc:year191/cao_ang/name,ko-KR,조앙,Historical character,,draft,character:year191/cao_ang,false
+loc:year191/cao_cao/courtesy,ko-KR,맹덕,Courtesy name,,draft,character:year191/cao_cao,false
+loc:year191/cao_cao/name,ko-KR,조조,Historical character,,draft,character:year191/cao_cao,false
+loc:year191/cao_pi/name,ko-KR,조비,Historical character,,draft,character:year191/cao_pi,false
+loc:year191/cao_song/courtesy,ko-KR,거고,Courtesy name,,draft,character:year191/cao_song,false
+loc:year191/cao_song/household,ko-KR,조숭의 가구,Household name,,draft,household:year191/cao_song,false
+loc:year191/cao_song/name,ko-KR,조숭,Historical character,,draft,character:year191/cao_song,false
+loc:year191/lady_bian/name,ko-KR,변씨,Historical character,,draft,character:year191/lady_bian,false
+loc:year191/reputation/former_grand_commandant,ko-KR,전 태위,Scenario reputation,,draft,reputation:year191/former_grand_commandant,false
+loc:year191/reputation/strict_official,ko-KR,엄정한 관리,Scenario reputation,,draft,reputation:year191/strict_official,false
+loc:year191/trait/composed,ko-KR,침착함,Scenario trait,,draft,trait:year191/composed,false
+loc:year191/trait/meticulous,ko-KR,꼼꼼함,Scenario trait,,draft,trait:year191/meticulous,false
+loc:year191/trait/quick_witted,ko-KR,기민함,Scenario trait,,draft,trait:year191/quick_witted,false

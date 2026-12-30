@@ -12,7 +12,7 @@ A character-driven historical grand-strategy RPG spanning late Han China, Manchu
 - Launch languages: Korean and English
 - Networking: single-player only
 
-SP-00/M0, SP-01/SP-02, and SP-03 are complete with their required evidence. M2 and SP-04 remain active. SP-04A character/family/household foundations have passing exact-SHA hosted macOS arm64 and Windows x64 evidence for `eaa3aaf3a0687a231d2a3441e5be4954e905e9ea`; see the [SP-04A hosted report](docs/evidence/SP-04A-EXACT-SHA-eaa3aaf.md). SP-04B-L relationship/memory work is locally verified and has passing [exact-SHA hosted macOS arm64/Windows x64 evidence](docs/evidence/SP-04B-EXACT-SHA-ff7420f.md) at `ff7420fbefb5dcb7d42dcff82746d61c39d02b7a`. Full SP-04 remains incomplete and SP-05 remains blocked. Physical Windows and production signing remain M4/SP-15 gates under ADR-0001.
+M0, M1 and the SP-03 map baseline are complete. M2 and SP-04 remain active. [SP-04G](docs/evidence/SP-04G-EXACT-SHA-4bc88ae.md) is accepted. The [191 character register](docs/CHARACTERS.md#sp-04x1-character-register) is available in development builds. Follow the [roadmap](docs/ROADMAP.md) for current acceptance and dependency gates.
 
 ## Quick start
 
@@ -35,6 +35,8 @@ Use PowerShell 7 (`pwsh`) on Windows.
 Each export checks the pinned tools, validates content, builds and runs the Release tests, and imports the Godot project. Smoke tests require an existing export. See the [development guide](docs/DEVELOPMENT.md) for setup and the [release guide](docs/RELEASE.md) for tagged signing and packaging.
 
 The [campaign map](docs/CAMPAIGN_GEOGRAPHY.md) opens in Korean on all 13 Later Han regions. Click Luoyang or press Space to explore the Central Plains. Click the compass or press Home to return. Press L to switch languages and 1–9 to switch map modes.
+
+Open **인물록 / Characters** with C or the top bar. Select a name with the mouse or use ↑/↓ and Enter. L changes the language while preserving the selection. Esc or C closes the register. The eight-person example uses Cao Cao’s perspective and keeps the map camera in place.
 
 ## Documentation
 

@@ -1,0 +1,61 @@
+key,locale,text,context,variables,review_state,source_content_ids,release_marked
+loc:ui/inspector/title,ko-KR,인물록,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/note,ko-KR,191년 예시 · 나이 일부와 고용·승계는 가상 설정입니다.,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/controlled,ko-KR,조작 인물,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/history,ko-KR,역사 인물,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/custom,ko-KR,창작 인물,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/smaller,ko-KR,글자 축소,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/larger,ko-KR,글자 확대,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/close,ko-KR,닫기,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/switch_language,ko-KR,English,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/unknown,ko-KR,확인된 정보 없음,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/none,ko-KR,없음,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/age,ko-KR,{age}세,191 inspector example,age,draft,character_world:year191/households,false
+loc:ui/inspector/alive,ko-KR,생존,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/dead,ko-KR,사망,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/courtesy,ko-KR,자,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/identity,ko-KR,신상,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/relations,ko-KR,관계와 기억,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/home,ko-KR,가문과 가구,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/succession,ko-KR,승계,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/origin,ko-KR,출신지,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/culture,ko-KR,문화,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/reputation,ko-KR,평판,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/abilities,ko-KR,능력,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/aptitudes,ko-KR,적성,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/traits,ko-KR,특성,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/ambitions,ko-KR,포부,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/known,ko-KR,기억,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/trust,ko-KR,신뢰,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/respect,ko-KR,존경,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/memory,ko-KR,기억의 내용이 전해지지 않습니다.,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/retinue,ko-KR,사병단원,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/leader,ko-KR,사병단 지휘관,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/employer,ko-KR,고용주,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/employees,ko-KR,고용한 인물,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/family,ko-KR,가문,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/household,ko-KR,가구,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/head,ko-KR,가구주,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/members,ko-KR,구성원,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/parents,ko-KR,부모,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/children,ko-KR,자녀,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/spouse,ko-KR,정실 혼인,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/concubinage,ko-KR,측실 관계,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/betrothal,ko-KR,정략 약혼,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/romance,ko-KR,교제 중,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/designation,ko-KR,후계자 지명,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/claims,ko-KR,계승권 주장,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/support,ko-KR,지지 관계,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/successor,ko-KR,확정 후계자,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/disputed,ko-KR,승계 분쟁,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/unresolved,ko-KR,미확정,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/regency,ko-KR,섭정,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/required,ko-KR,필요,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/regent,ko-KR,섭정인,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/recommendation,ko-KR,심월을 조조에게 천거했다.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/doubt,ko-KR,심의에게 가업을 맡길지 망설였다.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/entrust,ko-KR,심월에게 호위를 맡겼다.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/accounts,ko-KR,심의의 장부를 검토했다.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/pledge,ko-KR,조조의 초청을 받아 사병단에 합류했다.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/report,ko-KR,조조에게 장부를 제출했다.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/steadfast,ko-KR,조조가 죽었다는 소문에 흩어지려던 일행을 붙잡았다.,191 inspector example,,draft,character_world:year191/households,false

@@ -79,6 +79,23 @@ public static class ContentArtifacts
         outputPath,
         GeographicContentLoader.CreateRuntimeArtifact(registry));
 
+    public static void WriteCampaign(ContentRegistry registry, string directory)
+    {
+        // A previous export may refer to a different registry or source revision.
+        File.Delete(Path.Combine(directory, "build-manifest.json"));
+        string people = Path.Combine(directory, "characters-191.json");
+        if (registry.Packs.Any(pack => pack.Manifest.PackId == CharacterRuntimeArtifact.PackId))
+        {
+            Write(people, CharacterRuntimeArtifact.Create(registry));
+        }
+        else
+        {
+            // Release exports share the generated directory with editor builds.
+            File.Delete(people);
+        }
+        WriteGeography(registry, Path.Combine(directory, "geography-191.json"));
+    }
+
     private static void Write<T>(string path, T value)
     {
         string fullPath = Path.GetFullPath(path);

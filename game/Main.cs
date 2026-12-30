@@ -17,8 +17,21 @@ public partial class Main : Control
 
     public override void _Ready()
     {
-        string manifest = ReadBuildManifest();
-        artifact = ReadGeographyArtifact();
+        try
+        {
+            StartCampaignView();
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.ToString());
+            GetTree().Quit(1);
+        }
+    }
+
+    private void StartCampaignView()
+    {
+        artifact = ReadGeographyArtifact(out var characters);
+        string manifest = ReadBuildManifest(artifact.ContentChecksum);
         map = GetNode<CampaignMapView>("CampaignMap");
         string selectedLocale = ReadArgument("--locale=") == "en-US" ? "en-US" : "ko-KR";
         map.Initialize(artifact, selectedLocale);
@@ -46,11 +59,17 @@ public partial class Main : Control
 
         StyleSelector(modes);
         StyleSelector(locales);
+        var status = GetNode<Label>("TopBar/Status");
+        status.Resized += () => FitStatus(status);
         GetNode<Label>("TopBar/Title").AddThemeFontOverride("font", new SystemFont
         {
             FontNames = ["AppleMyungjo", "Batang", "Noto Serif CJK KR", "Georgia"],
             FontWeight = 650,
         });
+        if (characters is not null)
+        {
+            InstallInspector(artifact, characters);
+        }
         ApplyLocale(selectedLocale);
         ApplyStartupSelection();
         if ((map.SelectedStopId.HasValue || map.SelectedRouteId.HasValue) && ReadArgument("--map-zoom=") is null)
@@ -59,6 +78,19 @@ public partial class Main : Control
         }
 
 #if DEBUG
+        if (OS.GetCmdlineUserArgs().Contains("--check-characters", StringComparer.Ordinal))
+        {
+            CheckInspector();
+            return;
+        }
+        if (ReadArgument("--character=") is string person)
+        {
+            OpenInspector(EntityId.TryParse(person, out var id) ? id : null);
+            if (ReadArgument("--character-scale=") is string scale && int.TryParse(scale, out int percent))
+            {
+                inspector!.SetCaptureScale(percent);
+            }
+        }
         if (OS.GetCmdlineUserArgs().Contains("--check-map", StringComparer.Ordinal))
         {
             map.CheckInteractions();
@@ -79,11 +111,19 @@ public partial class Main : Control
 
         if (OS.GetCmdlineUserArgs().Contains("--smoke-test", StringComparer.Ordinal))
         {
+#if DEBUG
+            if (!OpenInspector(null))
+            {
+                GetTree().Quit(1);
+                return;
+            }
+            GD.Print("CHARACTER_INSPECTOR_READY");
+#endif
             GetTree().Quit();
         }
     }
 
-    private static void StyleSelector(OptionButton selector)
+    private static void StyleSelector(Button selector)
     {
         selector.AddThemeFontSizeOverride("font_size", 15);
         selector.AddThemeColorOverride("font_color", new Color("#f5dbac"));
@@ -111,6 +151,33 @@ public partial class Main : Control
             return;
         }
 
+        if (key.Keycode == Key.C && characterQuery is not null)
+        {
+            if (inspector!.Visible)
+            {
+                CloseInspector();
+            }
+            else
+            {
+                OpenInspector(selectedPerson);
+            }
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (inspector?.Visible == true)
+        {
+            if (key.Keycode == Key.Escape)
+            {
+                CloseInspector();
+            }
+            else if (key.Keycode == Key.L)
+            {
+                SwitchLanguage();
+            }
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         int modeIndex = key.Keycode switch
         {
             Key.Key1 => 0,
@@ -135,9 +202,7 @@ public partial class Main : Control
 
         if (key.Keycode == Key.L)
         {
-            int localeIndex = locales.Selected == 1 ? 0 : 1;
-            locales.Select(localeIndex);
-            ApplyLocale(localeIndex == 1 ? "ko-KR" : "en-US");
+            SwitchLanguage();
             GetViewport().SetInputAsHandled();
         }
         else if (key.Keycode == Key.Escape)
@@ -171,6 +236,15 @@ public partial class Main : Control
         }
 
         map.SetLocale(selectedLocale);
+        inspectorLocale = selectedLocale;
+        if (characterQuery is not null)
+        {
+            registerButton!.Text = $"{characterQuery.Text("title", selectedLocale)}   [C]";
+            if (inspector!.Visible)
+            {
+                OpenInspector(selectedPerson);
+            }
+        }
         for (int index = 0; index < modes.ItemCount; index++)
         {
             modes.SetItemText(index, map.GetModeDisplayName((CampaignMapMode)modes.GetItemId(index)));
@@ -179,12 +253,21 @@ public partial class Main : Control
         locales.SetItemText(0, map.GetUiText("locale/en"));
         locales.SetItemText(1, map.GetUiText("locale/ko"));
         GetNode<Label>("TopBar/Title").Text = map.GetUiText("title");
-        GetNode<Label>("TopBar/Status").Text = map.GetUiText("status")
+        var status = GetNode<Label>("TopBar/Status");
+        status.TooltipText = map.GetUiText("status")
             .Replace("{regions}", artifact.Geography.Graph.Regions.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{districts}", artifact.Geography.Graph.Districts.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{localities}", artifact.Geography.Graph.Localities.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{stops}", artifact.Geography.Graph.Stops.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{routes}", artifact.Geography.Graph.Routes.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        FitStatus(status);
+    }
+
+    private static void FitStatus(Label status)
+    {
+        float width = status.GetThemeFont("font").GetStringSize(status.TooltipText, HorizontalAlignment.Left,
+            -1, status.GetThemeFontSize("font_size")).X;
+        status.Text = width <= status.Size.X ? status.TooltipText : "";
     }
 
     private void ApplyStartupCamera()
@@ -292,10 +375,19 @@ public partial class Main : Control
     private static string? ReadArgument(string prefix) => OS.GetCmdlineUserArgs()
         .FirstOrDefault(argument => argument.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];
 
-    private static GeographicRuntimeArtifact ReadGeographyArtifact()
+    private static GeographicRuntimeArtifact ReadGeographyArtifact(out CharacterRuntimeArtifact? characters)
     {
-        if (Godot.FileAccess.FileExists(GeographyArtifactPath))
+        characters = null;
+        const string peoplePath = "res://generated/characters-191.json";
+        if (Godot.FileAccess.FileExists(GeographyArtifactPath)
+            && (!OS.IsDebugBuild() || Godot.FileAccess.FileExists(peoplePath)))
         {
+            if (OS.IsDebugBuild())
+            {
+                using var peopleFile = Godot.FileAccess.Open(peoplePath, Godot.FileAccess.ModeFlags.Read);
+                characters = JsonSerializer.Deserialize<CharacterRuntimeArtifact>(peopleFile.GetAsText(), ContentJson.CreateOptions())
+                    ?? throw new InvalidDataException("Character runtime artifact is empty.");
+            }
             using Godot.FileAccess file = Godot.FileAccess.Open(
                 GeographyArtifactPath,
                 Godot.FileAccess.ModeFlags.Read);
@@ -305,22 +397,41 @@ public partial class Main : Control
                 ?? throw new InvalidDataException("Geography runtime artifact is empty.");
         }
 
+        if (!OS.HasFeature("editor"))
+        {
+            throw new InvalidDataException("Packaged campaign data is incomplete.");
+        }
         string dataRoot = ProjectSettings.GlobalizePath("res://../data");
-        ContentLoadResult content = new ContentPackLoader().LoadRepository(dataRoot, "0.1.0");
+        var loader = new ContentPackLoader();
+        ContentLoadResult content = OS.IsDebugBuild()
+            ? loader.LoadDevelopmentRepository(dataRoot, "0.1.0")
+            : loader.LoadRepository(dataRoot, "0.1.0");
         content.ThrowIfInvalid();
+        if (OS.IsDebugBuild())
+        {
+            characters = CharacterRuntimeArtifact.Create(content.Registry);
+        }
         return GeographicContentLoader.CreateRuntimeArtifact(content.Registry);
     }
 
-    private static string ReadBuildManifest()
+    private static string ReadBuildManifest(string checksum)
     {
-        if (!Godot.FileAccess.FileExists(BuildManifestPath))
+        if (OS.HasFeature("editor"))
         {
             return "Build manifest: development editor run (not packaged)";
         }
 
-        using Godot.FileAccess file = Godot.FileAccess.Open(
-            BuildManifestPath,
-            Godot.FileAccess.ModeFlags.Read);
-        return file.GetAsText();
+        using var file = Godot.FileAccess.Open(BuildManifestPath, Godot.FileAccess.ModeFlags.Read)
+            ?? throw new InvalidDataException("Packaged build manifest is missing.");
+        string json = file.GetAsText();
+        using JsonDocument manifest = JsonDocument.Parse(json);
+        var root = manifest.RootElement;
+        if (root.GetProperty("schemaVersion").GetInt32() != 2 ||
+            root.GetProperty("contentRegistryChecksum").GetString() != checksum ||
+            root.GetProperty("buildConfiguration").GetString() != (OS.IsDebugBuild() ? "Development" : "Release"))
+        {
+            throw new InvalidDataException("The build manifest and campaign data do not match.");
+        }
+        return json;
     }
 }

@@ -17,6 +17,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Game.Application/Game.Application.csproj" />
     <ProjectReference Include="../../tools/Tools.ContentPipeline/Tools.ContentPipeline.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -80,6 +80,7 @@ public static class Program
             return 1;
         }
 
+        _ = CharacterRuntimeArtifact.Create(content.Registry);
         Console.WriteLine(
             $"Repository and content are valid: {content.Registry.RecordCount} records, " +
             $"{content.Registry.LocalizationCount} translations, checksum {content.Registry.Checksum}.");
@@ -97,6 +98,12 @@ public static class Program
         ContentLoadResult result = LoadContent(root, args);
         switch (args[1])
         {
+            case "campaign":
+                result.ThrowIfInvalid();
+                string directory = Path.GetFullPath(RequiredOption(args, "--output"), root);
+                ContentArtifacts.WriteCampaign(result.Registry, directory);
+                Console.WriteLine($"Wrote campaign runtime data to {directory}.");
+                return 0;
             case "validate":
                 WriteDiagnostics(result.Report);
                 Console.WriteLine(
@@ -136,7 +143,11 @@ public static class Program
     {
         string dataRoot = GetOption(args, "--data-root") ?? Path.Combine(root, "data");
         string gameVersion = GetOption(args, "--game-version") ?? ReadGameVersion(root);
-        return new ContentPackLoader().LoadRepository(Path.GetFullPath(dataRoot, root), gameVersion);
+        var loader = new ContentPackLoader();
+        bool development = GetOption(args, "--data-root") is null && !args.Contains("--release");
+        return development
+            ? loader.LoadDevelopmentRepository(Path.GetFullPath(dataRoot, root), gameVersion)
+            : loader.LoadRepository(Path.GetFullPath(dataRoot, root), gameVersion);
     }
 
     private static string ReadGameVersion(string root)
@@ -197,6 +208,7 @@ public static class Program
         Console.Error.WriteLine("  Tools.ContentPipeline content report --output FILE [--data-root PATH] [--game-version VERSION]");
         Console.Error.WriteLine("  Tools.ContentPipeline content fixtures --output FILE [--data-root PATH] [--game-version VERSION]");
         Console.Error.WriteLine("  Tools.ContentPipeline content geography --output FILE [--data-root PATH] [--game-version VERSION]");
+        Console.Error.WriteLine("  Tools.ContentPipeline content campaign --output DIR [--release]");
         Console.Error.WriteLine("  Tools.ContentPipeline later-han generate [--repository-root PATH]");
         Console.Error.WriteLine("  Tools.ContentPipeline later-han import-locations --dila-xml PATH [--repository-root PATH]");
     }

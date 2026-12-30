@@ -43,7 +43,10 @@ public sealed record BuildManifest(
 
         string gameVersion = RequiredString(version.RootElement, "projectVersion", versionPath);
         string dataRoot = Path.Combine(repositoryRoot, "data");
-        ContentLoadResult content = new ContentPackLoader().LoadRepository(dataRoot, gameVersion);
+        var loader = new ContentPackLoader();
+        ContentLoadResult content = StringComparer.OrdinalIgnoreCase.Equals(configuration, "Development")
+            ? loader.LoadDevelopmentRepository(dataRoot, gameVersion)
+            : loader.LoadRepository(dataRoot, gameVersion);
         content.ThrowIfInvalid();
         if (StringComparer.OrdinalIgnoreCase.Equals(configuration, "Release")
             && content.LoadOrder.Any(pack => !pack.Manifest.ReleaseEligible))

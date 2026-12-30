@@ -1,0 +1,61 @@
+key,locale,text,context,variables,review_state,source_content_ids,release_marked
+loc:ui/inspector/title,en-US,Characters,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/note,en-US,"191 sample · Some ages, service and succession are illustrative.",191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/controlled,en-US,Controlled,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/history,en-US,Historical,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/custom,en-US,Custom,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/smaller,en-US,Smaller text,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/larger,en-US,Larger text,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/close,en-US,Close,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/switch_language,en-US,한국어,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/unknown,en-US,Unknown,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/none,en-US,None,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/age,en-US,Age {age},191 inspector example,age,draft,character_world:year191/households,false
+loc:ui/inspector/alive,en-US,Alive,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/dead,en-US,Deceased,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/courtesy,en-US,Courtesy name,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/identity,en-US,Profile,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/relations,en-US,Relationships & memories,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/home,en-US,Family & household,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/succession,en-US,Succession,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/origin,en-US,Origin,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/culture,en-US,Culture,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/reputation,en-US,Reputation,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/abilities,en-US,Abilities,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/aptitudes,en-US,Aptitudes,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/traits,en-US,Traits,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/ambitions,en-US,Ambitions,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/known,en-US,Memories,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/trust,en-US,Trust,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/respect,en-US,Respect,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/memory,en-US,Details unavailable,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/retinue,en-US,Retinue,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/leader,en-US,Retinue leader,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/employer,en-US,Employer,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/employees,en-US,Employees,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/family,en-US,Family,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/household,en-US,Household,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/head,en-US,Household head,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/members,en-US,Members,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/parents,en-US,Parents,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/children,en-US,Children,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/spouse,en-US,Legal marriage,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/concubinage,en-US,Concubinage,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/betrothal,en-US,Political betrothal,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/romance,en-US,Courtship,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/designation,en-US,Designated heir,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/claims,en-US,Claimants,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/support,en-US,Support,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/successor,en-US,Legal successor,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/disputed,en-US,Disputed,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/unresolved,en-US,Undecided,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/regency,en-US,Regency,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/required,en-US,Required,191 inspector example,,draft,character_world:year191/households,false
+loc:ui/inspector/regent,en-US,Regent,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/recommendation,en-US,Recommended Shen Yue to Cao Cao.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/doubt,en-US,Hesitated to entrust the family estate to Shen Yi.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/entrust,en-US,Entrusted Shen Yue with escort duty.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/accounts,en-US,Reviewed Shen Yi’s accounts.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/pledge,en-US,Accepted Cao Cao’s invitation to his retinue.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/report,en-US,Submitted the accounts to Cao Cao.,191 inspector example,,draft,character_world:year191/households,false
+memory_meaning:households_191/steadfast,en-US,Kept the household together amid false reports of Cao Cao’s death.,191 inspector example,,draft,character_world:year191/households,false
