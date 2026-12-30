@@ -49,6 +49,12 @@ public sealed class CourtSaveTests : IDisposable
         Assert.True(JsonNode.DeepEquals(expected, source));
         expected["schemaVersion"] = 32;
         PoliticalSaveAssertions.AddCourt(expected["snapshot"]!.AsObject());
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 32).Value;
+        var schema32 = new SaveMigrationV31ToV32().Migrate((JsonObject)source.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema32));
+        PoliticalSaveAssertions.AddImperial(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 33;
         expected["checksum"] = SimulationChecksum.Compute(
             expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, current));
@@ -111,7 +117,7 @@ public sealed class CourtSaveTests : IDisposable
         Assert.Throws<SaveCompatibilityException>(() => store.Load(SavePath));
         var recovered = store.LoadWithRecovery(SavePath);
         Assert.Equal(SavePath + ".1", recovered.SourcePath);
-        Assert.Equal(32, recovered.Envelope.SchemaVersion);
+        Assert.Equal(33, recovered.Envelope.SchemaVersion);
         Assert.Equal(corrupt, File.ReadAllBytes(SavePath));
         Assert.Equal(fallback, File.ReadAllBytes(SavePath + ".1"));
     }

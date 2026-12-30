@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 32 adds the empty court snapshot and its system registration to canonical state.
-        Assert.Equal("dec18a157a295e7d1c125953d3410e0c5f09ce535900739391f47ba4667cb1a1", result.Checksum.Value);
+        // Schema 33 adds the empty imperial register and its system registration to canonical state.
+        Assert.Equal("06d3985bb83ca5c7a5addf58b7ce00873de548a075efb29107621d23d6045174", result.Checksum.Value);
     }
 
     [Theory]

@@ -44,6 +44,8 @@ internal sealed class TestWorldQuery : IWorldQuery
 
     public IAuthoritativeCourtQuery Courts => throw new NotSupportedException();
 
+    public IAuthoritativeImperialQuery Imperial => throw new NotSupportedException();
+
     public bool TryGetEntity(
         EntityId id,
         [NotNullWhen(true)] out SyntheticEntitySnapshot? entity)

@@ -18,7 +18,7 @@ public readonly record struct SimulationChecksum(string Value)
 
     internal static SimulationChecksum ComputeForSaveSchema(WorldSnapshot snapshot, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 31)
+        if (schemaVersion is < 1 or > 32)
         {
             throw new ArgumentOutOfRangeException(nameof(schemaVersion));
         }
@@ -62,7 +62,12 @@ public readonly record struct SimulationChecksum(string Value)
         // continuity state. Schema 28 is the exact F9 world shape and differs
         // from schema 29 only in registered character-wound vocabulary.
         // Schema 30 contains political memberships and service, without bloc governance.
-        canonical.Remove("courts");
+        canonical.Remove("imperial");
+        if (schemaVersion < 32)
+        {
+            canonical.Remove("courts");
+        }
+
         if (schemaVersion < 31)
         {
             canonical.Remove("subfactionGovernance");
@@ -372,7 +377,8 @@ public readonly record struct SimulationChecksum(string Value)
             }
 
             string? systemId = version["systemId"]?.GetValue<string>();
-            if (StringComparer.Ordinal.Equals(systemId, CourtSystem.SystemId)
+            if (StringComparer.Ordinal.Equals(systemId, ImperialSystem.SystemId)
+                || (schemaVersion < 32 && StringComparer.Ordinal.Equals(systemId, CourtSystem.SystemId))
                 || (schemaVersion < 31 && StringComparer.Ordinal.Equals(systemId, SubfactionSystem.SystemId))
                 || (schemaVersion < 30 && StringComparer.Ordinal.Equals(systemId, PoliticalSystem.SystemId)))
             {
@@ -485,6 +491,7 @@ public readonly record struct SimulationChecksum(string Value)
         Politics = snapshot.Politics.Canonicalize(),
         SubfactionGovernance = snapshot.SubfactionGovernance.Canonicalize(),
         Courts = snapshot.Courts.Canonicalize(),
+        Imperial = snapshot.Imperial.Canonicalize(),
     };
 
     private static RelationshipWorldSnapshot CanonicalizeRelationships(RelationshipWorldSnapshot snapshot) =>

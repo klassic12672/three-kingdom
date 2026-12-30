@@ -52,9 +52,19 @@ public sealed class CampaignSimulation
         {
             foreach (ResolutionPhase phase in OrderedPhases)
             {
-                CampaignCommand[] generatedCommands = phase == ResolutionPhase.Systems
-                    ? World.PlanCharacterComingOfAgeCommands(date).ToArray()
-                    : [];
+                // A seat can still change hands in BackgroundCommit or EndOfDay.
+                // Keep the final review after all external decisions, including maximum priority.
+                if (phase == ResolutionPhase.ImperialReview && World.Imperial.Institution?.Pending is null)
+                {
+                    continue;
+                }
+                CampaignCommand[] generatedCommands = phase switch
+                {
+                    ResolutionPhase.Systems => World.PlanCharacterComingOfAgeCommands(date)
+                        .Concat(World.Imperial.PlanAudits(date, phase)).ToArray(),
+                    ResolutionPhase.ImperialReview => World.Imperial.PlanAudits(date, phase).ToArray(),
+                    _ => [],
+                };
                 foreach (CampaignCommand generated in generatedCommands)
                 {
                     AddBounded(recentCommands, generated);
@@ -148,6 +158,11 @@ public sealed class CampaignSimulation
             issues.Add(new("unregistered_phase", $"Resolution phase '{command.Phase}' is not registered."));
         }
 
+        if (command.Phase == ResolutionPhase.ImperialReview)
+        {
+            issues.Add(new("reserved_phase", "Imperial review is a system-only phase."));
+        }
+
         if (!IsActorAvailable(command))
         {
             issues.Add(new("unknown_actor", $"Issuing actor '{command.IssuingActor}' does not exist."));
@@ -181,6 +196,23 @@ public sealed class CampaignSimulation
                 break;
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
+                break;
+            case ImperialCommandPayload imperial:
+                if (command.Phase != ResolutionPhase.Commands || imperial.Action == ImperialAction.Audit)
+                {
+                    issues.Add(new("imperial_phase", "Imperial review is reserved for automatic system decisions."));
+                }
+                else if (command.CommandId.IsValid && command.IssuedDate.IsValid)
+                {
+                    try
+                    {
+                        _ = World.Imperial.Plan(command.IssuingActor, imperial, command.CommandId, command.IssuedDate);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        issues.Add(new("invalid_imperial_action", exception.Message));
+                    }
+                }
                 break;
             case CourtDecisionCommandPayload court:
                 if (command.Phase != ResolutionPhase.Commands)
@@ -713,6 +745,19 @@ public sealed class CampaignSimulation
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
                     break;
+                case ImperialCommandPayload imperial:
+                    try
+                    {
+                        var outcome = World.Imperial.Plan(command.IssuingActor, imperial, command.CommandId, date, phase);
+                        payload = outcome;
+                        affected = World.Imperial.AffectedIds(outcome);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
+                    break;
                 case CourtDecisionCommandPayload court:
                     try
                     {
@@ -1117,10 +1162,16 @@ public sealed class CampaignSimulation
             return command.IssuingActor == CharacterComingOfAgeSystem.AuthoritativeActorId;
         }
 
+        if (command.Payload is ImperialCommandPayload { Action: ImperialAction.Audit })
+        {
+            return command.IssuingActor == ImperialSystem.AuditActorId;
+        }
+
         return command.Payload is RelationshipActionCommandPayload
             or PoliticalServiceCommandPayload
             or SubfactionDecisionCommandPayload
             or CourtDecisionCommandPayload
+            or ImperialCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1134,6 +1185,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is ImperialCommandPayload)
+        {
+            return ImperialSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is CourtDecisionCommandPayload)
         {
             return CourtSystem.EventId(command.IssuedDate, command.CommandId);

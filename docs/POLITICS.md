@@ -121,3 +121,39 @@ The following checks use fictional test assignments. The 191 map and register re
 dotnet test ThreeKingdom.slnx -c Release --no-restore --filter 'FullyQualifiedName~Court|FullyQualifiedName~Council'
 dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQualifiedName~CouncilPerformanceTests --logger 'console;verbosity=detailed'
 ```
+
+## SP-05D imperial edicts and legal grants
+
+A scenario can attach one imperial institution to an emperor character, a host faction court, an existing route stop and a seal. The scenario declares its legal instruments in advance. The [simulation contracts](../src/Simulation.Core/ImperialContracts.cs) keep the seal, court, emperor and actual territorial controller separate. The existing 191 development map receives no new historical assignments or controls.
+
+### Authority and resistance
+
+The emperor starts with the unchallenged seal, trust 3 and credibility 3. A free, capable emperor can issue an edict while the host holds the imperial seat. A host ruler can seize the seal only when available, in physical custody of a capable emperor and in control of that seat. Seizure spends one trust point. Each proxy issue spends another and needs positive trust and at least two credibility. The ruler can therefore issue at most two consecutive proxy edicts from the initial state. Compliance does not replenish proxy trust.
+
+The emperor can challenge the seal even in captivity. An available sitting officer can also contest it. A challenge blocks new issuance and disputes any outstanding edict. After release a free emperor at the controlled seat can recover the seal. Releasing the emperor ends proxy authority even if the ruler still possesses the seal. A compliant response to the emperor's own edict restores one trust point. Every acceptance adds one credibility, while refusal and dispute subtract one. Both measures stay between zero and three.
+
+### Document procedure
+
+| Decision | Who may act | Result |
+|---|---|---|
+| Issue | Authorized emperor or controller | Open one identified document for a vacant legal slot. Name a distinct recipient, sitting witness and host-faction courier. |
+| Attest or refuse | The named officer in the recorded tenure | Confirm the document or close it as disputed. Reappointment never revives an earlier witness mandate. |
+| Deliver | The named available courier | Submit the seal impression. A mismatch closes the edict as disputed. A successful delivery remains valid if the courier dies later. |
+| Comply or refuse | The named recipient after delivery | Accept the grant or decline it without changing the legal register. |
+| Review | Simulation only | Close an invalid pending document once with a recorded reason. A cancelled order cannot confer a grant. |
+
+Orders use `imperial_action.v1` and events use `imperial_action_resolved.v1`. The simulation binds decisions to the institution revision, document, seal generation, issuer, witness appointment, messenger and recipient. It checks eligibility again at resolution and event application. The Systems review follows the ordinary decisions. A separate system-only review after EndOfDay covers late changes to the seat. Their identities are distinct even if both reviews occur on the same date.
+
+### Rights and knowledge
+
+The four kinds are noble title (작위), imperial civil office (관직), military honor (군호) and territorial appointment. An accepted territorial instrument creates a typed `TerritorialClaim` with a document ID, appointee, effective date and stop. The grant leaves the SP-03 controller, local appointee, claims, acceptance, occupation, roads and armies untouched. No civil or military distinction automatically seats a faction councillor, commands a unit, changes personal service or transfers assets. A living holder cannot be displaced. Death ends the active right. A replacement needs a new accepted edict.
+
+One pending document, one latest outcome, checked totals and one retained award per scenario slot bound the record. `ImperialQuery.Read()` resolves current control on each read. Chamber access, court testimony, courier handoff and recipient disclosure are separate. Recipient status alone reveals the edict after delivery. Independent access as the host ruler still applies before delivery. Other observers see active awards and public credibility without private custody or trust details.
+
+The [save guide](SIMULATION.md#save-behavior) covers schema 33. The following command checks imperial decisions, persistence and role-specific views after locked restore.
+
+```bash
+dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedName~Imperial
+```
+
+The seal comparison and witness procedure are the bounded document-dispute rules. A document-forgery minigame, succession to the throne, relocation of the court, sovereign diplomacy, automatic obedience and military control are outside this package.

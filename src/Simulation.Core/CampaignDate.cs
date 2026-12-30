@@ -127,4 +127,5 @@ public enum ResolutionPhase
     Systems = 200,
     BackgroundCommit = 300,
     EndOfDay = 400,
+    ImperialReview = 500,
 }

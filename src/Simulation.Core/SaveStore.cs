@@ -127,16 +127,21 @@ public sealed class SaveStore
         {
             using FileStream file = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             using GZipStream gzip = new(file, CompressionMode.Decompress, leaveOpen: false);
-            JsonNode? node = JsonNode.Parse(gzip);
-            if (node is not JsonObject source)
+            using JsonDocument document = JsonDocument.Parse(gzip);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 throw new SaveCompatibilityException("Save root must be a JSON object.");
             }
 
+            JsonObject source = JsonObject.Create(document.RootElement)!;
             JsonObject migrated = schemaRegistry.MigrateToCurrent(source);
             try
             {
-                return migrated.Deserialize<SaveEnvelope>(CanonicalJson.Options)
+                // Always run the registry's shape checks. Only a migration changes the
+                // source, so current saves can reuse the parsed UTF-8 without a DOM rewrite.
+                return (source["schemaVersion"]!.GetValue<int>() == SaveEnvelope.CurrentSchemaVersion
+                    ? document.RootElement.Deserialize<SaveEnvelope>(CanonicalJson.Options)
+                    : migrated.Deserialize<SaveEnvelope>(CanonicalJson.Options))
                     ?? throw new SaveCompatibilityException("Save envelope is empty.");
             }
             catch (Exception exception) when (SaveDataExceptionPolicy.IsRecoverableDataFailure(exception))
@@ -227,6 +232,7 @@ public sealed class SaveStore
             restored.Politics.ValidateDiagnostics(envelope);
             restored.SubfactionGovernance.ValidateDiagnostics(envelope);
             restored.Courts.ValidateDiagnostics(envelope);
+            restored.Imperial.ValidateDiagnostics(envelope);
         }
         catch (SimulationValidationException exception)
         {

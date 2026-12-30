@@ -168,6 +168,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 34. Complete — SP-05B subfaction governance is accepted at `e4a62435333623917b73f6d1feb5a9f6fec221ba`. Both native hosted platforms passed 1,421 tests each, import, export and smoke. Both downloaded packages passed inspection.
 35. Complete — SP-05C faction courts and council decisions are accepted at `af18ea0544d8f61cc3ea79585ab459adfb708bbc`. Both hosted platforms passed 1,453 tests each, import, native export and smoke. Both downloaded builds passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. The next political workstream covers the emperor, imperial directives, seals, appointments and their limits. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. [SP-05D imperial edicts and legal grants](POLITICS.md#sp-05d-imperial-edicts-and-legal-grants) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05C accepted |
+| Status | Active — SP-05D verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -112,6 +112,21 @@ The [council rules](../POLITICS.md#sp-05c-faction-courts-and-council-decisions) 
 [SP-05C verification](../evidence/SP-05C-EXACT-SHA-af18ea0.md) passed at `af18ea0544d8f61cc3ea79585ab459adfb708bbc` on local Apple Silicon and hosted macOS arm64 and Windows x64. The third acceptance criterion is met. Officeholders control proposal and review access, and the ruler’s decision changes which budget requests can be fulfilled.
 
 This package covers faction offices and the ruler's council. Imperial appointments and directives are a later workstream. SP-06 remains blocked pending full SP-05 acceptance.
+
+## SP-05D imperial edicts and legal grants
+
+The [imperial rules](../POLITICS.md#sp-05d-imperial-edicts-and-legal-grants) cover the third workstream. The fourth acceptance criterion requires evidence that a grant changes legal standing while territorial control and local acceptance stay independent.
+
+| Gate | Required evidence |
+|---|---|
+| Authority | An available emperor or an eligible host ruler with custody, seat control and seal access. Test release, challenge, recovery, trust and credibility limits. |
+| Procedure | Distinct current witness, messenger and recipient. Test handoff, refusal, seal mismatch, disputed documents and loss of authority. |
+| Grants | Four legal categories, territorial claim provenance, exclusive living incumbents, death and reissue. Compare geography, armies, service, court and personal resources before and after. |
+| Information | Verify controlled witness, carrier, recipient and observer visibility, including transfer and ended control. |
+| Persistence | Migrate the exact schema-32 fixture. Verify canonical order, pending replay, invalid evidence, retained grants, recovery and tier transitions. |
+| Platform | Local gates and Apple Silicon development launch plus hosted macOS arm64 and Windows x64 tests, import, native export, smoke and inspected artifacts at the same implementation. |
+
+Treaties, espionage and war integration remain later work. SP-06 remains blocked by the full SP-05 gate.
 
 ## Edge cases and failure handling
 

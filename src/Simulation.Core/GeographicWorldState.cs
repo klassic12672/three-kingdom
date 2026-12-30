@@ -98,6 +98,8 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
     public IReadOnlyList<ArmyGeographicState> Armies => armies.Values.Select(Clone).ToArray();
 
+    internal EntityId? ControllerAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.ControllerId;
+
     public bool TryGetArmy(EntityId id, [NotNullWhen(true)] out ArmyGeographicState? army)
     {
         if (armies.TryGetValue(id, out ArmyGeographicState? stored))
