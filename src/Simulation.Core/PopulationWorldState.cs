@@ -61,7 +61,26 @@ public sealed partial class PopulationWorldState : IAuthoritativePopulationQuery
                 "Only one census per locality is permitted.");
         }
         localityIds = Array.AsReadOnly(registers.Keys.Order().ToArray());
-        if (registers.Count > 0) RestoreHistory(snapshot);
+    }
+
+    internal PopulationSeat? OpeningSeat(EntityId locality) => registers.GetValueOrDefault(locality)?.Opening.Seat;
+
+    internal (long People, long Registered, long Skilled, int Health, EntityId? LargestGroup) ProductionInputs(EntityId id)
+    {
+        var register = registers[id];
+        long registered = 0, skilled = 0, largest = 0;
+        EntityId? group = null;
+        foreach (var profile in register.Groups.Values)
+        {
+            registered += profile.RegisteredHouseholds;
+            skilled += profile.RegisteredHouseholds * profile.SkilledPerHousehold;
+            if (profile.RegisteredHouseholds > largest)
+            {
+                group = profile.GroupId;
+                largest = profile.RegisteredHouseholds;
+            }
+        }
+        return (register.People, registered, skilled, register.Opening.Health, group);
     }
 
     private static bool ValidSeat(PopulationSeat s) => s.StopId.IsValid && s.ControllerId is not { IsValid: false }

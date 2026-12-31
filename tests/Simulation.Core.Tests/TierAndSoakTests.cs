@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 38 adds the empty locality census and its system registration to canonical state.
-        Assert.Equal("6bada34a71b50716bc96a72eb14e18dee7d58219e148f827d0524ba86f2cdb49", result.Checksum.Value);
+        // Schema 39 adds the empty economy register and its system registration to canonical state.
+        Assert.Equal("e911f2ee9031f1fa1db2a39126a93704aae01f225bc07f133259b284dc6309b9", result.Checksum.Value);
     }
 
     [Theory]

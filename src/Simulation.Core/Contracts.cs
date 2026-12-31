@@ -47,6 +47,8 @@ public sealed record CommandValidationResult(bool IsValid, IReadOnlyList<Validat
 [JsonDerivedType(typeof(CrisisCommandPayload), CrisisSystem.CommandType)]
 [JsonDerivedType(typeof(WarCommandPayload), WarSystem.CommandType)]
 [JsonDerivedType(typeof(PopulationCommandPayload), PopulationSystem.CommandType)]
+[JsonDerivedType(typeof(EconomicPolicyCommandPayload), EconomySystem.PolicyCommand)]
+[JsonDerivedType(typeof(EconomyCloseCommandPayload), EconomySystem.CloseCommand)]
 public interface ICampaignCommandPayload;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
@@ -79,6 +81,8 @@ public interface ICampaignCommandPayload;
 [JsonDerivedType(typeof(CrisisResolvedEventPayload), CrisisSystem.EventType)]
 [JsonDerivedType(typeof(WarResolvedEventPayload), WarSystem.EventType)]
 [JsonDerivedType(typeof(PopulationMovedEventPayload), PopulationSystem.EventType)]
+[JsonDerivedType(typeof(EconomicPolicySetEventPayload), EconomySystem.PolicyEvent)]
+[JsonDerivedType(typeof(EconomyClosedEventPayload), EconomySystem.CloseEvent)]
 public interface ICampaignEventPayload;
 
 public sealed record AdjustResourcesCommandPayload(EntityId Target, long PeopleDelta, long FoodDelta, long GoldDelta)
@@ -119,6 +123,8 @@ public sealed record CampaignCommand(
         RetreatOrderPayload => "retreat_order.v1",
         SupplyOrderPayload => "supply_order.v1",
         ChangeControlCommandPayload => "change_control.v1",
+        EconomicPolicyCommandPayload => EconomySystem.PolicyCommand,
+        EconomyCloseCommandPayload => EconomySystem.CloseCommand,
         PopulationCommandPayload => PopulationSystem.CommandType,
         WarCommandPayload => WarSystem.CommandType,
         CrisisCommandPayload => CrisisSystem.CommandType,
@@ -181,6 +187,8 @@ public sealed record CampaignEvent(
         SupplyTransferredEventPayload => "supply_transferred.v1",
         SupplyProducedEventPayload => "supply_produced.v1",
         ArmySupplyConsumedEventPayload => "army_supply_consumed.v1",
+        EconomicPolicySetEventPayload => EconomySystem.PolicyEvent,
+        EconomyClosedEventPayload => EconomySystem.CloseEvent,
         PopulationMovedEventPayload => PopulationSystem.EventType,
         WarResolvedEventPayload => WarSystem.EventType,
         CrisisResolvedEventPayload => CrisisSystem.EventType,
@@ -298,4 +306,6 @@ public sealed record WorldSnapshot(
     public WarWorldSnapshot Wars { get; init; } = WarWorldSnapshot.Empty;
 
     public PopulationWorldSnapshot Population { get; init; } = PopulationWorldSnapshot.Empty;
+
+    public EconomyWorldSnapshot Economy { get; init; } = EconomyWorldSnapshot.Empty;
 }

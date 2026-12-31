@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active |
+| Status | Active — SP-06B verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
@@ -81,7 +81,21 @@ The first package establishes [household registers, movement and settlement](../
 
 [SP-06A verification](../evidence/SP-06A-EXACT-SHA-e7f64de.md) passed at `e7f64de4b4144589917a3418aa22df1c1b86742b` on local Apple Silicon and hosted macOS arm64 and Windows x64. Household movement, stock payments, authority and migration meet the first package contract. The performance sample covers population processing only.
 
-Production, consumption, taxation and general shortage effects follow in the second workstream. Full SP-06 acceptance still requires the later integrations and combined performance evidence.
+## SP-06B local economy
+
+The second package connects the [economic rules](../ECONOMY.md) to SP-06A households, SP-03 stores and routes, SP-05 executive authority, espionage and occupation. It targets the first and seventh acceptance criteria for the bounded M2 simulation.
+
+| Gate | Required evidence |
+|---|---|
+| Production | Replace fixed daily output at participating seats only. Bound crops and crafts by labor and capacity, account for actual elapsed days, and retain fractional grain, tax and consumption. |
+| Finance | Check rates, controller changes and available actors. Collect tax only on realized sales and fund relief from prior receipts. Keep other budgets separate. |
+| Transport | Respect paired road access, season, disruption, household traffic, the supplier's needs, warehouse space and an interrupted depot. |
+| Consequences | Compare actual withdrawal with occupation, and high taxation with no tax. Verify displacement, provisions, post-shortage recovery and restored state in those cases. |
+| Knowledge and saves | Check a live private report, immutable earlier reads, expiring authority, exact schema-38 migration, event chronology, replay and backup recovery. |
+| Performance | Exercise 1,160 active localities with population and economic processing together. Check order independence, three-second turns, 100 ms cached reads, five-second save and load operations and 52 weeks of replay. |
+| Platform | Pass local gates and native Apple Silicon checks, plus hosted macOS arm64 and Windows x64 tests, export, launch and inspection of both packages on the same revision. |
+
+The acting executive can authorize taxes. Administrator selection, delegation, corruption, estates and grants belong to the third workstream. Recruitment, institutions and progression remain open.
 
 ## Edge cases and failure handling
 

@@ -188,6 +188,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 40. Complete — SP-05H campaign wars are accepted at `51c5a522ea9666bd576770e918b9d4dd68791730`. Hosted macOS and Windows each passed 1,870 tests, import, native export and smoke. Both downloaded packages passed inspection. SP-05 is complete.
 41. Complete — SP-06A locality population is accepted at `e7f64de4b4144589917a3418aa22df1c1b86742b`. Each hosted job passed 1,957 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. The next workstream covers production, consumption, local stores, taxation and shortages. SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. [SP-06B local economy](ECONOMY.md) is under verification. SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

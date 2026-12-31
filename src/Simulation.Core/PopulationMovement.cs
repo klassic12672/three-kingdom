@@ -38,22 +38,21 @@ public sealed partial class PopulationWorldState
         var origin = registers[r.LocalityId].Opening.Groups.FirstOrDefault(g => g.GroupId == r.GroupId);
         long registered = origin?.RegisteredHouseholds ?? 0, refugees = origin?.RefugeeHouseholds ?? 0;
         long revision = 0, other = 0;
-        foreach (var previous in movements)
+        foreach (var delta in revisions)
         {
             if (revision == r.ExpectedRevision && (r.DestinationId is null || other == r.DestinationRevision)) break;
-            var p = previous.Request;
-            if (p.LocalityId == r.LocalityId || p.DestinationId == r.LocalityId) revision++;
-            if (r.DestinationId is EntityId id && (p.LocalityId == id || p.DestinationId == id)) other++;
-            if (p.GroupId != r.GroupId) continue;
-            if (p.LocalityId == r.LocalityId)
+            if (delta.Origin == r.LocalityId || delta.Destination == r.LocalityId) revision++;
+            if (r.DestinationId is EntityId id && (delta.Origin == id || delta.Destination == id)) other++;
+            if (delta.Group != r.GroupId) continue;
+            if (delta.Origin == r.LocalityId)
             {
-                registered += p.Action == Settle ? p.Households : -p.Households;
-                if (p.Action == Settle) refugees -= p.Households;
+                registered += delta.Registered;
+                refugees += delta.Refugees;
             }
-            if (p.DestinationId == r.LocalityId)
+            if (delta.Destination == r.LocalityId)
             {
-                if (p.Action == Evacuate) refugees += p.Households;
-                else registered += p.Households;
+                if (delta.AsRefugees) refugees -= delta.Registered;
+                else registered -= delta.Registered;
             }
         }
         Require(revision == r.ExpectedRevision && (r.DestinationId is null || other == r.DestinationRevision)
@@ -130,6 +129,19 @@ public sealed partial class PopulationWorldState
         Record(p);
     }
 
+    // Derived during the same chronological replay as the census. A shortage can
+    // change a pending order's source revision without an explicit migration.
+    private readonly record struct RevisionDelta(EntityId Origin, EntityId? Destination, EntityId Group,
+        long Registered, long Refugees, bool AsRefugees);
+    private readonly List<RevisionDelta> revisions = [];
+
+    internal void DisplaceHousehold(EntityId locality, EntityId group)
+    {
+        var register = registers[locality];
+        register.Update(register.Groups[group], -1, 1);
+        revisions.Add(new(locality, null, group, -1, 1, false));
+    }
+
     private void Record(PopulationMovedEventPayload p)
     {
         var r = p.Request;
@@ -147,7 +159,10 @@ public sealed partial class PopulationWorldState
             var road = r.RouteId!.Value;
             var used = traffic.GetValueOrDefault(road);
             traffic[road] = (p.Date, p.People + (used.Date == p.Date ? used.People : 0));
+            world.Economy.RecordTraffic(road, p.Date, p.People);
         }
+        revisions.Add(new(r.LocalityId, r.DestinationId, r.GroupId,
+            r.Action == Settle ? r.Households : -r.Households, r.Action == Settle ? -r.Households : 0, r.Action == Evacuate));
         sources.Add(p.CommandId);
         byEvent.Add(At(p).EventId, p);
         movements.Add(p);

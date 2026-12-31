@@ -21,7 +21,7 @@ public sealed partial class EspionageWorldState : IAuthoritativeEspionageQuery
     private readonly HashSet<EntityId> recruited = [];
     private readonly Dictionary<EntityId, EntityId> duty = [];
     private readonly Dictionary<(EntityId Faction, EntityId Stop), CounterintelligenceWatch> watches = [];
-    private readonly Dictionary<(EntityId Faction, EntityId Stop), (CampaignDate From, CampaignDate Until)> disruptions = [];
+    private readonly Dictionary<(EntityId Faction, EntityId Stop), List<(CampaignDate From, CampaignDate Until)>> disruptions = [];
     private readonly Dictionary<(EntityId Sponsor, EntityId Target), int> incidents = [];
 
     internal EspionageWorldState(EspionageWorldSnapshot snapshot, ulong seed, PoliticalWorldState politics,
@@ -79,9 +79,17 @@ public sealed partial class EspionageWorldState : IAuthoritativeEspionageQuery
     public int GetExposureCount(EntityId sponsorId, EntityId targetId) => incidents.GetValueOrDefault((sponsorId, targetId));
 
     public bool IsSupplyBlocked(EntityId factionId, EntityId stopId, CampaignDate date) =>
-        disruptions.TryGetValue((factionId, stopId), out var window)
-        && date.CompareTo(window.From) >= 0 && date.CompareTo(window.Until) < 0
-        && geography.ControllerAt(stopId) == factionId;
+        geography.ControllerAt(stopId) == factionId && DisruptedAt(factionId, stopId, date);
+
+    // Economic replay supplies the controller at the close, which can differ
+    // from today's controller. A later mission must not erase an earlier block.
+    internal bool DisruptedAt(EntityId controller, EntityId stop, CampaignDate date)
+    {
+        if (!disruptions.TryGetValue((controller, stop), out var windows)) return false;
+        for (int i = windows.Count - 1; i >= 0; i--)
+            if (date.CompareTo(windows[i].From) >= 0) return date.CompareTo(windows[i].Until) < 0;
+        return false;
+    }
 
     // The dispatch declares a faction for route permissions. Only the actual controller
     // determines whether the source stores are subject to a current interruption.
@@ -228,7 +236,11 @@ public sealed partial class EspionageWorldState : IAuthoritativeEspionageQuery
         if (m.Status == SpyStatus.Exposed)
             incidents[(a.SponsorId, a.TargetId)] = GetExposureCount(a.SponsorId, a.TargetId) + 1;
         if (m.Status == SpyStatus.Completed)
-            disruptions[(a.TargetId, a.StopId)] = (m.DisruptedOn!.Value, m.BlockedUntil!.Value);
+        {
+            if (!disruptions.TryGetValue((a.TargetId, a.StopId), out var windows))
+                disruptions.Add((a.TargetId, a.StopId), windows = []);
+            windows.Add((m.DisruptedOn!.Value, m.BlockedUntil!.Value));
+        }
     }
 
     internal static EntityId[] AffectedIds(EspionageResolvedEventPayload outcome)

@@ -114,7 +114,7 @@ public sealed partial class EspionageWorldState
                 Require(m.Colluding && m.Pending is null && m.Allegiance == SpyAllegiance.Sponsor,
                     "Disrupting a depot needs the consent of an insider and no pending dispatch.");
                 Require(!disruptions.TryGetValue((a.TargetId, a.StopId), out var previous)
-                    || previous.Until.CompareTo(d.Date) <= 0, "An existing disruption cannot be extended.");
+                    || previous[^1].Until.CompareTo(d.Date) <= 0, "An existing disruption cannot be extended.");
                 risk = 45;
                 break;
             default:

@@ -134,4 +134,5 @@ public enum ResolutionPhase
     EspionageReview = 700,
     CrisisReview = 800,
     WarReview = 900,
+    Economy = 1000,
 }

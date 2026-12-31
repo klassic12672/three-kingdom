@@ -31,6 +31,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
     private readonly Dictionary<EntityId, long> supplyUsedByRoute = [];
     private CampaignDate? supplyUsageDate;
     private IAuthoritativePopulationQuery? population;
+    private EconomyWorldState? economy;
 
     public GeographicWorldState(GeographicWorldSnapshot snapshot)
     {
@@ -101,6 +102,11 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
     internal void ConnectPopulation(IAuthoritativePopulationQuery query) => population = query;
 
+    internal void ConnectEconomy(EconomyWorldState query) => economy = query;
+
+    private long DailyProductionAt(LocationState location) =>
+        economy?.HasSeat(location.StopId) == true ? 0 : location.DailyProduction;
+
     private long PopulationAt(Locality locality) =>
         population?.GetLocality(locality.Id)?.People ?? locality.Population;
 
@@ -118,6 +124,9 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
         && ValidateSupplyOrder(new(s.FactionId, s.SourceStopId, s.DestinationStopId,
             s.RouteIds, s.TransportMode, s.RequestedAmount)).IsValid
         && s.RouteIds.All(route => s.BottleneckCapacity <= GetEffectiveCapacity(GetRoute(route), supply: true));
+
+    internal void CommitEconomicStores(EntityId stop, long stores) =>
+        locations[stop] = locations[stop] with { Stores = stores };
 
     internal void SpendSettlementStores(EntityId stop, long amount)
     {
@@ -358,7 +367,8 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
                     - supplyUsedByRoute.GetValueOrDefault(routeId)))
             .DefaultIfEmpty(0)
             .Min();
-        long transferred = Math.Min(order.RequestedAmount, Math.Min(locations[order.SourceStopId].Stores, capacity));
+        long room = long.MaxValue - locations[order.DestinationStopId].Stores;
+        long transferred = Math.Min(Math.Min(order.RequestedAmount, room), Math.Min(locations[order.SourceStopId].Stores, capacity));
         return new SupplyTransferredEventPayload(
             order.FactionId,
             order.SourceStopId,
@@ -451,7 +461,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
                 proposal.Payload));
         }
 
-        foreach (LocationState location in locations.Values.Where(item => item.DailyProduction > 0))
+        foreach (LocationState location in locations.Values.Where(item => DailyProductionAt(item) > 0))
         {
             var point = ProductionMoment(date, location.StopId);
             events.Add(new CampaignEvent(ContractVersions.CampaignEvent, point.EventId, null, date,
@@ -618,7 +628,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
                         knownController,
                         diplomaticRelations),
                     current ? location.Stores : null,
-                    current ? location.DailyProduction : null,
+                    current ? DailyProductionAt(location) : null,
                     dailyDemand,
                     dailyShortage,
                     politicalState,
@@ -1007,9 +1017,9 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
         LocationState source = locations[supply.SourceStopId];
         LocationState destination = locations[supply.DestinationStopId];
-        if (source.Stores < supply.TransferredAmount)
+        if (source.Stores < supply.TransferredAmount || destination.Stores > long.MaxValue - supply.TransferredAmount)
         {
-            throw new SimulationValidationException("Supply source no longer has the planned stores.");
+            throw new SimulationValidationException("The stores cannot complete the planned transfer.");
         }
 
         locations[source.StopId] = source with { Stores = source.Stores - supply.TransferredAmount };

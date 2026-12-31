@@ -60,6 +60,8 @@ public sealed class CampaignSimulation
                 && c.Claims.All(x => x is not null && x.ClaimantId.IsValid),
             SupplyOrderPayload s => s.FactionId.IsValid && s.SourceStopId.IsValid && s.DestinationStopId.IsValid
                 && s.RouteIds is not null && s.RouteIds.All(id => id.IsValid),
+            EconomyCloseCommandPayload close => close.Period.Date.IsValid,
+            EconomicPolicyCommandPayload policy => policy.LocalityId.IsValid && policy.FactionId.IsValid,
             PopulationCommandPayload p => p.FactionId.IsValid && p.LocalityId.IsValid && p.GroupId.IsValid
                 && p.DestinationId is not { IsValid: false } && p.RouteId is not { IsValid: false },
             _ => true,
@@ -78,7 +80,8 @@ public sealed class CampaignSimulation
                 "Background events must target the BackgroundCommit phase of the current turn.");
         }
 
-        if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)))
+        if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)
+            || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload))
         {
             throw new SimulationValidationException("An unregistered background result cannot change a census seat.");
         }
@@ -94,6 +97,10 @@ public sealed class CampaignSimulation
                 {
                     continue;
                 }
+                if (phase == ResolutionPhase.Economy && (date != turnDays[^1] || !World.Economy.Enabled))
+                {
+                    continue;
+                }
                 CampaignCommand[] generatedCommands = phase switch
                 {
                     ResolutionPhase.Systems => World.PlanCharacterComingOfAgeCommands(date)
@@ -103,6 +110,7 @@ public sealed class CampaignSimulation
                     ResolutionPhase.EspionageReview => World.Espionage.PlanReviews(date),
                     ResolutionPhase.CrisisReview => World.Crises.PlanReviews(date, World.Courts),
                     ResolutionPhase.WarReview => World.Wars.PlanReviews(date),
+                    ResolutionPhase.Economy => [World.Economy.CloseOrder(date)],
                     _ => [],
                 };
                 foreach (CampaignCommand generated in generatedCommands)
@@ -218,6 +226,12 @@ public sealed class CampaignSimulation
             issues.Add(new("unregistered_phase", $"Resolution phase '{command.Phase}' is not registered."));
         }
 
+        if (command.Phase == ResolutionPhase.Economy
+            || command.CommandId.IsValid && command.CommandId.Value.StartsWith(EconomySystem.Prefix, StringComparison.Ordinal))
+        {
+            issues.Add(new("reserved_economy_close", "Only the system can close an economic period."));
+        }
+
         if (command.Phase == ResolutionPhase.WarReview)
         {
             issues.Add(new("reserved_phase", "War review is a system-only phase."));
@@ -280,6 +294,19 @@ public sealed class CampaignSimulation
                 break;
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
+                break;
+            case EconomyCloseCommandPayload:
+                issues.Add(new("system_generated_command", "Economic periods close automatically."));
+                break;
+            case EconomicPolicyCommandPayload policy:
+                try
+                {
+                    _ = World.Economy.PlanPolicy(command, policy);
+                }
+                catch (SimulationValidationException)
+                {
+                    issues.Add(new("invalid_economic_policy", "This economic policy is unavailable."));
+                }
                 break;
             case PopulationCommandPayload movement:
                 try
@@ -928,6 +955,22 @@ public sealed class CampaignSimulation
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
                     break;
+                case EconomyCloseCommandPayload close:
+                    payload = World.Economy.PlanClose(close);
+                    affected = World.Economy.AffectedLocalities();
+                    break;
+                case EconomicPolicyCommandPayload policy:
+                    try
+                    {
+                        payload = World.Economy.PlanPolicy(command, policy);
+                        affected = EconomyWorldState.AffectedIds((EconomicPolicySetEventPayload)payload);
+                    }
+                    catch (SimulationValidationException)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", "The economic policy is no longer available.");
+                        affected = [];
+                    }
+                    break;
                 case PopulationCommandPayload movement:
                     try
                     {
@@ -1410,6 +1453,11 @@ public sealed class CampaignSimulation
             return command.IssuingActor == CharacterComingOfAgeSystem.AuthoritativeActorId;
         }
 
+        if (command.Payload is EconomyCloseCommandPayload)
+        {
+            return command.IssuingActor == EconomySystem.CloseActor;
+        }
+
         if (command.Payload is WarCommandPayload { Action: WarAction.Review })
         {
             return command.IssuingActor == WarSystem.ReviewActor;
@@ -1445,6 +1493,7 @@ public sealed class CampaignSimulation
             or CrisisCommandPayload
             or WarCommandPayload
             or PopulationCommandPayload
+            or EconomicPolicyCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1458,6 +1507,16 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is EconomicPolicyCommandPayload)
+        {
+            return EconomySystem.PolicyEventId(command.IssuedDate, command.CommandId);
+        }
+
+        if (command.Payload is EconomyCloseCommandPayload)
+        {
+            return EconomySystem.CloseEventId(command.IssuedDate);
+        }
+
         if (command.Payload is PopulationCommandPayload)
         {
             return PopulationSystem.EventId(command.IssuedDate, command.CommandId);

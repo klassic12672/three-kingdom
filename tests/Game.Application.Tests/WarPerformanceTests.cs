@@ -21,7 +21,7 @@ public sealed class WarPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"war_checksum={forward.Value}");
-        Assert.Equal("664253306729026354ee16b3fbb55bfe47b6431bfb7f11bca0e7a5c6172703c9", forward.Value);
+        Assert.Equal("538e5eee2288550eacf72c402731ce1877f3ee643df81140db61ca245af47c95", forward.Value);
     }
 
     private SimulationChecksum Run(WorldSnapshot initial, bool reverse)

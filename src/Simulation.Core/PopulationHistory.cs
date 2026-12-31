@@ -18,7 +18,7 @@ public sealed partial class PopulationWorldState
         if (!NeedsRegisteredSource(item.Payload)) return;
         if (item.Payload is SupplyProducedEventPayload p)
         {
-            Require(GeographicWorldState.ProductionMoment(item.ResolutionDate, p.StopId)
+            Require(!world.Economy.HasSeat(p.StopId) && GeographicWorldState.ProductionMoment(item.ResolutionDate, p.StopId)
                     == new WarMoment(item.ResolutionDate, item.Phase, item.Priority, item.EventId)
                 && item.CausalId is null && p.Amount > 0 && p.Amount == world.Geography.WarSeat(p.StopId).DailyProduction,
                 "Production differs from the scheduled seat output.");
@@ -66,9 +66,12 @@ public sealed partial class PopulationWorldState
         if (seats.Count == 0 || item.Payload is not (ControlChangedEventPayload or CrisisResolvedEventPayload
             or WarResolvedEventPayload or SupplyTransferredEventPayload)) return;
         foreach (var (id, delta) in AffectedSeats(item.Payload))
-            changes.Add(new(item.EventId, item.ResolutionDate, item.Phase, item.Priority,
-                PopulationSeat.From(world.Geography.WarSeat(id)), delta,
+        {
+            var seat = PopulationSeat.From(world.Geography.WarSeat(id));
+            changes.Add(new(item.EventId, item.ResolutionDate, item.Phase, item.Priority, seat, delta,
                 Freeze(item.Payload as SupplyTransferredEventPayload)));
+            world.Economy.TrackSeat(seat, item.ResolutionDate);
+        }
     }
 
     private void ValidateShipment(IReadOnlyList<PopulationSeatChange> ledger, int index)
@@ -96,8 +99,9 @@ public sealed partial class PopulationWorldState
     // Reconstruct only the opening stock, elapsed production, transfers and
     // settlement payments. Never credit production or spend stores on live geography
     // during restore. This also preserves a decision made before a later occupation.
-    private void RestoreHistory(PopulationWorldSnapshot snapshot)
+    internal void RestoreHistory(PopulationWorldSnapshot snapshot, EconomyWorldSnapshot economy)
     {
+        if (registers.Count == 0) return;
         var opening = openedOn!.Value;
         var today = world.Calendar.Date;
         var history = seats.ToDictionary(k => k.Key, k => (Seat: k.Value.Opening.Seat, Days: 0L));
@@ -111,6 +115,8 @@ public sealed partial class PopulationWorldState
             long elapsed = (at?.Date ?? today).DaysSince(opening);
             if (at is { } point && location.DailyProduction > 0
                 && point.CompareTo(GeographicWorldState.ProductionMoment(point.Date, id)) > 0) elapsed++;
+            if (world.Economy.ReplacesDailyProduction(id) is CampaignDate start)
+                elapsed = Math.Min(elapsed, start.DaysSince(opening));
             Int128 stores = seat.Stores + (Int128)(elapsed - days) * location.DailyProduction;
             Require(days <= elapsed && stores >= 0 && stores <= long.MaxValue, "Invalid census stock history.");
             var advanced = seat with { Stores = (long)stores };
@@ -125,6 +131,7 @@ public sealed partial class PopulationWorldState
                 var change = snapshot.SeatChanges[index];
                 Require(change is { Date.IsValid: true, EventId.IsValid: true, Seat: not null }
                     && ValidSeat(change.Seat) && seats.ContainsKey(change.Seat.StopId) && Enum.IsDefined(change.Phase)
+                    && change.Phase != ResolutionPhase.Economy
                     && change.Date.CompareTo(opening) >= 0 && change.Date.CompareTo(today) <= 0,
                     "Invalid change to a census seat.");
                 var point = At(change);
@@ -140,10 +147,31 @@ public sealed partial class PopulationWorldState
                     && (change.SupplyDelta == 0 || previous with { Stores = change.Seat.Stores } == change.Seat),
                     "Census seat history contradicts the local store.");
                 history[id] = (change.Seat, history[id].Days);
+                world.Economy.TrackSeat(change.Seat, change.Date);
                 changes.Add(change with { Shipment = Freeze(change.Shipment) });
                 index++;
                 last = point;
             }
+        }
+
+        // Merge external changes, manual movements and fiscal decisions by the
+        // exact same ordering used at resolution. At a close, read the reconstructed
+        // seat, never the end-of-save stores in the live geographic snapshot.
+        using var fiscal = world.Economy.Timeline(economy).GetEnumerator();
+        bool pending = fiscal.MoveNext();
+        void ApplyBefore(WarMoment? before)
+        {
+            while (pending && (!before.HasValue || fiscal.Current.Point.CompareTo(before.Value) < 0))
+            {
+                var step = fiscal.Current;
+                ApplyChanges(step.Point);
+                Require(!last.HasValue || last.Value.CompareTo(step.Point) < 0, "Overlapping fiscal decisions.");
+                world.Economy.RestoreStep(step, id => Advance(id, step.Point),
+                    (id, stock) => history[id] = (history[id].Seat with { Stores = stock }, history[id].Days));
+                last = step.Point;
+                pending = fiscal.MoveNext();
+            }
+            ApplyChanges(before);
         }
 
         foreach (var p in snapshot.Movements)
@@ -153,7 +181,7 @@ public sealed partial class PopulationWorldState
             var r = p.Request;
             ValidateShape(p.CommandId, p.ActorId, p.Date, ResolutionPhase.Commands, r);
             var at = At(p);
-            ApplyChanges(at);
+            ApplyBefore(at);
             Require((!last.HasValue || last.Value.CompareTo(at) < 0)
                 && world.Crises.WarExecutive(r.FactionId, at) == p.ActorId
                 && (!world.CharacterSuccessions.TryGetResolutionForSubject(p.ActorId, out var death)
@@ -167,7 +195,8 @@ public sealed partial class PopulationWorldState
             Record(p);
             last = at;
         }
-        ApplyChanges(null);
+        ApplyBefore(null);
+        world.Economy.ValidateMergedHistory(last);
         foreach (var id in seats.Keys)
             Require(Advance(id, null) == PopulationSeat.From(world.Geography.WarSeat(id)),
                 "The current geographic seat does not match the population history.");

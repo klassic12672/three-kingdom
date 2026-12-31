@@ -47,6 +47,8 @@ public interface IWorldQuery
 
     IAuthoritativePopulationQuery Population { get; }
 
+    IAuthoritativeEconomyQuery Economy { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -76,6 +78,7 @@ public sealed class WorldState : IWorldQuery
         new(CrisisSystem.SystemId, CrisisSystem.Version),
         new(WarSystem.SystemId, WarSystem.Version),
         new(PopulationSystem.SystemId, PopulationSystem.Version),
+        new(EconomySystem.SystemId, EconomySystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -107,7 +110,8 @@ public sealed class WorldState : IWorldQuery
         EspionageWorldSnapshot espionage,
         CrisisWorldSnapshot crises,
         WarWorldSnapshot wars,
-        PopulationWorldSnapshot population)
+        PopulationWorldSnapshot population,
+        EconomyWorldSnapshot economy)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -163,6 +167,9 @@ public sealed class WorldState : IWorldQuery
         Diplomacy.ConnectWars(Wars);
         Population = new PopulationWorldState(population, this);
         Geography.ConnectPopulation(Population);
+        Economy = new EconomyWorldState(economy, this, population.OpenedOn);
+        Geography.ConnectEconomy(Economy);
+        Population.RestoreHistory(population, economy);
     }
 
     private void ValidateCharacterEducationAttainmentGuardianships()
@@ -292,6 +299,8 @@ public sealed class WorldState : IWorldQuery
 
     public PopulationWorldState Population { get; }
 
+    public EconomyWorldState Economy { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -334,6 +343,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeWarQuery IWorldQuery.Wars => Wars;
 
     IAuthoritativePopulationQuery IWorldQuery.Population => Population;
+
+    IAuthoritativeEconomyQuery IWorldQuery.Economy => Economy;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -526,7 +537,8 @@ public sealed class WorldState : IWorldQuery
         EspionageWorldSnapshot? espionage = null,
         CrisisWorldSnapshot? crises = null,
         WarWorldSnapshot? wars = null,
-        PopulationWorldSnapshot? population = null)
+        PopulationWorldSnapshot? population = null,
+        EconomyWorldSnapshot? economy = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -550,7 +562,8 @@ public sealed class WorldState : IWorldQuery
             espionage ?? EspionageWorldSnapshot.Empty,
             crises ?? CrisisWorldSnapshot.Empty,
             wars ?? WarWorldSnapshot.Empty,
-            population ?? PopulationWorldSnapshot.Empty);
+            population ?? PopulationWorldSnapshot.Empty,
+            economy ?? EconomyWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -589,6 +602,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.Crises is null
             || snapshot.Wars is null
             || snapshot.Population is null
+            || snapshot.Economy is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -675,6 +689,15 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(PopulationSystem.SystemId, PopulationSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == EconomySystem.SystemId)
+            && snapshot.Economy is { ContractVersion: EconomySystem.Version, Started: null,
+                Sites.Count: 0, Policies.Count: 0, Closings.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is EconomicPolicyCommandPayload or EconomyCloseCommandPayload)
+            && snapshot.LastEventPhase != ResolutionPhase.Economy)
+        {
+            versions = [.. versions, new SystemVersion(EconomySystem.SystemId, EconomySystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -710,7 +733,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.Espionage,
             snapshot.Crises,
             snapshot.Wars,
-            snapshot.Population)
+            snapshot.Population,
+            snapshot.Economy)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -783,8 +807,13 @@ public sealed class WorldState : IWorldQuery
             {
                 world.Population.ValidatePending(pending, population);
             }
+            else if (pending.Payload is EconomicPolicyCommandPayload policy)
+            {
+                world.Economy.ValidatePending(pending, policy);
+            }
         }
 
+        world.Economy.ValidateLastEvent(snapshot);
         world.pendingCommands.AddRange(snapshot.PendingCommands.OrderBy(command => command, CommandComparer.Instance)
             .Select(CampaignSimulation.FreezeSeatOrder));
         return world;
@@ -1018,6 +1047,7 @@ public sealed class WorldState : IWorldQuery
         Crises = Crises.CaptureSnapshot(),
         Wars = Wars.CaptureSnapshot(),
         Population = Population.CaptureSnapshot(),
+        Economy = Economy.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -1079,6 +1109,12 @@ public sealed class WorldState : IWorldQuery
                     throw new SimulationValidationException("A disrupted depot cannot dispatch supplies.");
                 }
                 Geography.Apply(supply, campaignEvent.ResolutionDate);
+                break;
+            case EconomicPolicySetEventPayload policy:
+                Economy.ApplyPolicy(campaignEvent, policy);
+                break;
+            case EconomyClosedEventPayload closing:
+                Economy.ApplyClose(campaignEvent, closing);
                 break;
             case PopulationMovedEventPayload movement:
                 Population.Apply(campaignEvent, movement);
@@ -3901,6 +3937,11 @@ public sealed class WorldState : IWorldQuery
             throw new SimulationValidationException($"Event '{campaignEvent.EventId}' has an unregistered resolution phase.");
         }
 
+        if (campaignEvent.Phase == ResolutionPhase.Economy && campaignEvent.Payload is not EconomyClosedEventPayload)
+        {
+            throw new SimulationValidationException("Only the automatic economic close may use this phase.");
+        }
+
         if (campaignEvent.Phase == ResolutionPhase.WarReview
             && campaignEvent.Payload is not WarResolvedEventPayload { Decision.Request.Action: WarAction.Review })
         {
@@ -4468,7 +4509,8 @@ public sealed class WorldState : IWorldQuery
             || !command.IssuingActor.IsValid
             || !command.IssuedDate.IsValid
             || !Enum.IsDefined(command.Phase)
-            || command.Phase is ResolutionPhase.ImperialReview or ResolutionPhase.DiplomaticReview or ResolutionPhase.EspionageReview or ResolutionPhase.CrisisReview or ResolutionPhase.WarReview
+            || command.Phase is ResolutionPhase.ImperialReview or ResolutionPhase.DiplomaticReview or ResolutionPhase.EspionageReview or ResolutionPhase.CrisisReview or ResolutionPhase.WarReview or ResolutionPhase.Economy
+            || command.Payload is EconomyCloseCommandPayload
             || command.Payload is null))
         {
             throw new SimulationValidationException("Snapshot contains an invalid pending command.");

@@ -52,9 +52,9 @@ The existing map's stop read model reveals live total population from Observed i
 
 ## Persistence and scope
 
-Schema 38 stores the frozen opening census and chronological movement and external seat records. Restoration replays decisions against historical executives, verifies revisions and paired shipments, and reconciles seat control, acceptance, occupation and stocks against SP-03. It accounts for daily production on the actual elapsed days, including the order of same-day events. It never pays settlement costs twice. The journal grows with decisions and external seat changes. Unchanged days require no extra entries. See [save compatibility](SIMULATION.md#save-behavior).
+Schema 38 introduced the register. The population snapshot stores the frozen opening census and chronological movement and external seat records. Restoration replays decisions against historical executives, verifies revisions and paired shipments, and reconciles seat control, acceptance, occupation and stocks against SP-03. It accounts for daily production on the actual elapsed days, including the order of same-day events. It never pays settlement costs twice. The journal grows with decisions and external seat changes. Unchanged days require no extra entries. See [save compatibility](SIMULATION.md#save-behavior).
 
-The food indicator measures current cover. General consumption, production policy, shortages and taxes belong to the next economic workstream. Administration, grants, construction, research, military recruitment, casualties, famine, automatic displacement and a playable historical census remain open. This package alone does not close a full SP-06 acceptance criterion.
+The food indicator measures current cover. [SP-06B](ECONOMY.md) adds harvests, consumption, tax policy, relief and shortage-driven displacement for participating localities. A shortage can change a register revision and invalidate a queued household order. Initial registers, chronological movements and the economic receipts reconstruct this change together. Administration, grants, construction, research, military recruitment, casualties and a playable historical census remain open.
 
 ## Verification
 

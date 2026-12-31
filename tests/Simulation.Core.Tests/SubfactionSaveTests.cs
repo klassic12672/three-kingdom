@@ -77,6 +77,12 @@ public sealed class SubfactionSaveTests
         Assert.True(JsonNode.DeepEquals(expected, schema37));
         PoliticalSaveAssertions.AddPopulation(expected["snapshot"]!.AsObject());
         expected["schemaVersion"] = 38;
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 38).Value;
+        var schema38 = new SaveMigrationV37ToV38().Migrate((JsonObject)schema37.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema38));
+        PoliticalSaveAssertions.AddEconomy(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 39;
         expected["checksum"] = SimulationChecksum.Compute(
             expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, migrated));
@@ -149,7 +155,7 @@ public sealed class SubfactionSaveTests
                 Assert.Throws<SaveCompatibilityException>(() => store.Load(path));
                 var recovered = store.LoadWithRecovery(path);
                 Assert.Equal(path + ".1", recovered.SourcePath);
-                Assert.Equal(38, recovered.Envelope.SchemaVersion);
+                Assert.Equal(39, recovered.Envelope.SchemaVersion);
                 Assert.Equal(before, File.ReadAllBytes(path));
                 Assert.Equal(backup, File.ReadAllBytes(path + ".1"));
             }
@@ -262,7 +268,7 @@ public sealed class SubfactionSaveTests
             var store = new SaveStore();
             store.SaveAtomic(path, SaveEnvelope.Create("test", [], original));
             var saved = store.Load(path);
-            Assert.Equal(38, saved.SchemaVersion);
+            Assert.Equal(39, saved.SchemaVersion);
             Assert.Equal(SubfactionSystem.CommandType, Assert.Single(saved.Snapshot.PendingCommands).CommandType);
             var replay = new CampaignSimulation(WorldState.Restore(saved.Snapshot));
             Assert.Equal(JsonSerializer.Serialize(original.ResolveTurn(), CanonicalJson.Options),
