@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-06F verification |
+| Status | Complete |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first five packages have passed verification.
+The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The [SP-06 completion matrix](../evidence/SP-06-COMPLETION.md) records all seven verified criteria.
 
 ## Goal
 
@@ -157,7 +157,7 @@ The sixth workstream connects [levies and field provisions](../LEVIES.md) to cen
 | Performance | Compare six turns of levy and regional decisions in both orders over 1,160 localities, 20 garrisons and 1,000 characters. Check three-second turns, 100 ms cached reads and five-second saves and loads. |
 | Platform | Pass repository gates, local Apple Silicon export and launch, and hosted Mac and Windows tests, import, export, smoke and package inspection on the implementation revision. |
 
-Levy verification is pending. Criterion 2 remains open.
+[SP-06F verification](../evidence/SP-06F-EXACT-SHA-3480f60.md) passed at `3480f60cc9833e6e3d072f9f3f475781d10dea19` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 2 is met. Raising a levy debits civilian manpower and seat stores. Provisions, battlefield losses, captivity, occupation and settlement affect subsequent economic and military capacity. SP-06 is complete. M2 remains active and SP-07 is ready.
 
 ## Edge cases and failure handling
 
@@ -186,7 +186,7 @@ Levy verification is pending. Criterion 2 remains open.
 ## Acceptance criteria
 
 - [x] Localities contain persistent population and stores that warfare and policy can change.
-- [ ] Recruitment and supply draw from real local/regional capacity.
+- [x] Recruitment and supply draw from real local/regional capacity.
 - [x] Administration, acceptance, institutions, and connections determine usable territorial value.
 - [x] Land grants empower officers/subfactions and create meaningful revocation/inheritance consequences.
 - [x] Family legacy and faction/subfaction technology are distinct and data-driven.

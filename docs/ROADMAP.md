@@ -141,6 +141,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-06E](evidence/SP-06E-EXACT-SHA-0deb2c1.md) separates family legacy from faction and subfaction studies. Research opens typed capabilities. Building permits affect new irrigation and market projects. Loss of a required institution suspends use while preserving learned knowledge. Schema 42 preserves earlier construction and fiscal history.
 
+[SP-06F](evidence/SP-06F-EXACT-SHA-3480f60.md) connects local households and provisions to campaign forces, losses, prisoners and recovery. Schema 43 preserves earlier research, pending orders and fiscal history. The [completion matrix](evidence/SP-06-COMPLETION.md) covers all seven SP-06 acceptance criteria.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -199,7 +201,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 43. Complete — SP-06C civil administration is accepted at `d9404ecaf61580c982808bcf30469056300df61a`. Each hosted job passed 2,158 tests, import, native export and launch. Both downloaded packages passed inspection.
 44. Complete — SP-06D construction and institutions are accepted at `441de5339400941d351a5746bccd16e0412d071d`. Each hosted job passed 2,250 tests, import, native export and launch. Both downloaded packages passed inspection.
 45. Complete — SP-06E family legacy and institutional research are accepted at `0deb2c1dd44e9ebde516ec2149739c858cb0d025`. Each hosted job passed 2,378 tests, import, native export and launch. Both downloaded packages passed inspection.
+46. Complete — SP-06F local levies and field provisions are accepted at `3480f60cc9833e6e3d072f9f3f475781d10dea19`. Both hosted jobs passed 2,501 tests, import, native export and launch. Both downloaded packages passed inspection. SP-06 is complete.
 
-M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Six of seven criteria are met. [SP-06F local levies and field provisions](LEVIES.md) is under verification. SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is ready to start. SP-08 remains blocked by SP-07.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

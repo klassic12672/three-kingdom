@@ -4,11 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Planned/blocked |
+| Status | Ready |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md), [SP-06](SP-06-population-economy-administration-technology.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
+
+The [SP-06 completion matrix](../evidence/SP-06-COMPLETION.md) closes the last dependency. The [existing levy register](../LEVIES.md) provides aggregate manpower and field provisions. SP-07 implementation has not started.
 
 ## Goal
 

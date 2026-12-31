@@ -68,6 +68,8 @@ The supplied victory kills two attackers and three defenders. Two defenders are 
 
 ## Verification
 
+[SP-06F verification](evidence/SP-06F-EXACT-SHA-3480f60.md) passed at `3480f60` on local Apple Silicon and hosted macOS arm64 and Windows x64. The [completion matrix](evidence/SP-06-COMPLETION.md) links evidence for all seven SP-06 criteria.
+
 After locked restore, run the [decision](../tests/Simulation.Core.Tests/LevyDecisionTests.cs), [integration](../tests/Simulation.Core.Tests/LevyIntegrationTests.cs), [save](../tests/Simulation.Core.Tests/LevySaveTests.cs), [private report](../tests/Game.Application.Tests/LevyQueryTests.cs) and [performance](../tests/Game.Application.Tests/LevyPerformanceTests.cs) tests.
 
 ```bash
