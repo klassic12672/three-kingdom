@@ -133,6 +133,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-06A](evidence/SP-06A-EXACT-SHA-e7f64de.md) adds a household register for each participating locality. Migration and evacuation move whole households. Settlement costs come from the existing seat stores. A change of controller affects who can read the register and issue orders. Schema 38 preserves earlier campaigns without estimating populations.
 
+[SP-06B](evidence/SP-06B-EXACT-SHA-0485e2a.md) connects household labor, harvests, local consumption, market access, taxes and relief. Both war and policy can deplete a store and displace registered households. Schema 39 preserves older settlements without creating economic sites. Combined population and economy workloads cover 1,160 fictional localities and include a 52-week replay.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -187,7 +189,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 39. Complete — SP-05G coups, defections and independence are accepted at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea`. Hosted macOS and Windows each passed 1,755 tests, import, native export and smoke. Both downloaded packages passed inspection.
 40. Complete — SP-05H campaign wars are accepted at `51c5a522ea9666bd576770e918b9d4dd68791730`. Hosted macOS and Windows each passed 1,870 tests, import, native export and smoke. Both downloaded packages passed inspection. SP-05 is complete.
 41. Complete — SP-06A locality population is accepted at `e7f64de4b4144589917a3418aa22df1c1b86742b`. Each hosted job passed 1,957 tests, import, native export and launch. Both downloaded packages passed inspection.
+42. Complete — SP-06B local economy is accepted at `0485e2a01671af604fc28b52d30a8bc47a96a629`. Each hosted job passed 2,065 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. [SP-06B local economy](ECONOMY.md) is under verification. SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Two of seven criteria are met. The next workstream covers administrators, delegation, estates and land grants. SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

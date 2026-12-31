@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-06B verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first package has passed verification.
+The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first two packages have passed verification.
 
 ## Goal
 
@@ -95,6 +95,8 @@ The second package connects the [economic rules](../ECONOMY.md) to SP-06A househ
 | Performance | Exercise 1,160 active localities with population and economic processing together. Check order independence, three-second turns, 100 ms cached reads, five-second save and load operations and 52 weeks of replay. |
 | Platform | Pass local gates and native Apple Silicon checks, plus hosted macOS arm64 and Windows x64 tests, export, launch and inspection of both packages on the same revision. |
 
+[SP-06B verification](../evidence/SP-06B-EXACT-SHA-0485e2a.md) passed at `0485e2a01671af604fc28b52d30a8bc47a96a629` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 1 is met through persistent effects of a real occupation and a separate tax decision on households and supplies. Criterion 7 is met for the bounded M2 population and economic workloads, including 52 weeks across 1,160 localities. The report treats the separate large relationship save and reference hardware as outstanding performance checks.
+
 The acting executive can authorize taxes. Administrator selection, delegation, corruption, estates and grants belong to the third workstream. Recruitment, institutions and progression remain open.
 
 ## Edge cases and failure handling
@@ -123,13 +125,13 @@ The acting executive can authorize taxes. Administrator selection, delegation, c
 
 ## Acceptance criteria
 
-- [ ] Localities contain persistent population and stores that warfare and policy can change.
+- [x] Localities contain persistent population and stores that warfare and policy can change.
 - [ ] Recruitment and supply draw from real local/regional capacity.
 - [ ] Administration, acceptance, institutions, and connections determine usable territorial value.
 - [ ] Land grants empower officers/subfactions and create meaningful revocation/inheritance consequences.
 - [ ] Family legacy and faction/subfaction technology are distinct and data-driven.
 - [ ] Research unlocks typed capabilities rather than relying primarily on flat modifiers.
-- [ ] Economy and population processing meet campaign performance targets.
+- [x] Economy and population processing meet campaign performance targets.
 
 ## Risks
 

@@ -62,6 +62,8 @@ In a separate relief test a valley without farms or opening grain collects 60 co
 
 ## Verification
 
+[SP-06B verification](evidence/SP-06B-EXACT-SHA-0485e2a.md) passed at `0485e2a` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report covers occupation and tax outcomes, both combined workloads and both downloaded development packages.
+
 Run after locked restore.
 
 ```bash
