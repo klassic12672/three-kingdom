@@ -53,6 +53,8 @@ The register grows with the roster, orders and changes of availability. It recor
 
 ## Verification
 
+[SP-07A verification](evidence/SP-07A-EXACT-SHA-eaa51f7.md) passed at `eaa51f7` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report includes capacity, replay and performance results and both downloaded development packages.
+
 After locked restore, run the [decision](../tests/Simulation.Core.Tests/ArmyOrganizationDecisionTests.cs), [integration](../tests/Simulation.Core.Tests/ArmyOrganizationIntegrationTests.cs), [save](../tests/Simulation.Core.Tests/ArmyOrganizationSaveTests.cs), [private report](../tests/Game.Application.Tests/ArmyOrganizationQueryTests.cs) and [performance](../tests/Game.Application.Tests/ArmyOrganizationPerformanceTests.cs) cases.
 
 ```bash

@@ -143,6 +143,10 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-06F](evidence/SP-06F-EXACT-SHA-3480f60.md) connects local households and provisions to campaign forces, losses, prisoners and recovery. Schema 43 preserves earlier research, pending orders and fiscal history. The [completion matrix](evidence/SP-06-COMPLETION.md) covers all seven SP-06 acceptance criteria.
 
+## M2 armies and logistics
+
+[SP-07A](evidence/SP-07A-EXACT-SHA-eaa51f7.md) records standing armies, general-led contingents and persistent units. An army has up to three generals and eighteen units. Transfers and exchanges preserve the unit’s identity and equipment. Schema 44 preserves earlier garrisons and levies.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -202,7 +206,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 44. Complete — SP-06D construction and institutions are accepted at `441de5339400941d351a5746bccd16e0412d071d`. Each hosted job passed 2,250 tests, import, native export and launch. Both downloaded packages passed inspection.
 45. Complete — SP-06E family legacy and institutional research are accepted at `0deb2c1dd44e9ebde516ec2149739c858cb0d025`. Each hosted job passed 2,378 tests, import, native export and launch. Both downloaded packages passed inspection.
 46. Complete — SP-06F local levies and field provisions are accepted at `3480f60cc9833e6e3d072f9f3f475781d10dea19`. Both hosted jobs passed 2,501 tests, import, native export and launch. Both downloaded packages passed inspection. SP-06 is complete.
+47. Complete — SP-07A standing army organization is accepted at `eaa51f7609133eb26cf263e035b58e17533ff91d`. Both hosted jobs passed 2,611 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is active. [SP-07A standing army organization](ARMIES.md) is under verification. SP-08 remains blocked by SP-07.
+M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is active. One of seven criteria is met. The next workstream covers general-specific command capacity, recruitment permissions and unlocks. SP-08 remains blocked by SP-07.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

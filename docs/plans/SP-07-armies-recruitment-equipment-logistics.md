@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-07A verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md), [SP-06](SP-06-population-economy-administration-technology.md) |
@@ -81,7 +81,9 @@ This first package implements [army, contingent and unit state](../ARMIES.md) an
 | Performance | Run 20 full armies and 360 units in both input orders. Measure fresh and cached reports below 50 ms, campaign turns below three seconds and save and load below five seconds. |
 | Platform | Pass repository gates and native Apple Silicon export and launch. Verify hosted Mac and Windows tests, import, export, smoke and both downloads at the same implementation revision. |
 
-Verification is pending. All seven acceptance criteria remain open.
+[SP-07A verification](../evidence/SP-07A-EXACT-SHA-eaa51f7.md) passed at `eaa51f7609133eb26cf263e035b58e17533ff91d` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 1 is met. A standing army has at most three general-led contingents with at most six units each. The campaign engagement cases preserve standing rosters. Unit-level battle contributions and losses still require the later battle interface.
+
+The next workstream covers command capacity and general-specific recruitment access, including restrictions and unlocks. Criteria 2 through 7 remain open.
 
 ## Edge cases and failure handling
 
@@ -109,7 +111,7 @@ Verification is pending. All seven acceptance criteria remain open.
 
 ## Acceptance criteria
 
-- [ ] Armies enforce three generals, six units per general, and eighteen total units.
+- [x] Armies enforce three generals, six units per general, and eighteen total units.
 - [ ] Units persist across campaigns and battles with manpower, experience, equipment, and identity intact.
 - [ ] General-specific recruitment permissions and unlocks produce clear valid/invalid outcomes.
 - [ ] Recruitment/replacement consumes real population, resources, equipment, location capacity, and time.
