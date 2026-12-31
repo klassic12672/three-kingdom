@@ -17,7 +17,7 @@ SP-05 is complete. The [completion matrix](../evidence/SP-05-COMPLETION.md) reco
 
 [SP-05E treaties and coalitions](../evidence/SP-05E-EXACT-SHA-b0454f9.md) are accepted at `b0454f975fc470926fbfa67e067d3823eb323242`. [SP-05F espionage and counterintelligence](../evidence/SP-05F-EXACT-SHA-26c581e.md) are accepted at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec`. [SP-05G coups, defections and independence](../evidence/SP-05G-EXACT-SHA-34dd12b.md) are accepted at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea`. [SP-05H campaign wars](../evidence/SP-05H-EXACT-SHA-51c5a52.md) are accepted at `51c5a522ea9666bd576770e918b9d4dd68791730`.
 
-[SP-06A locality population](../evidence/SP-06A-EXACT-SHA-e7f64de.md) is accepted at `e7f64de4b4144589917a3418aa22df1c1b86742b`. [SP-06B local economy](../evidence/SP-06B-EXACT-SHA-0485e2a.md) is accepted at `0485e2a01671af604fc28b52d30a8bc47a96a629`. [SP-06C civil administration](../evidence/SP-06C-EXACT-SHA-d9404ec.md) is accepted at `d9404ecaf61580c982808bcf30469056300df61a`. [SP-06D construction and institutions](../evidence/SP-06D-EXACT-SHA-441de53.md) are accepted at `441de5339400941d351a5746bccd16e0412d071d`. SP-06 remains active. Criteria 1, 3, 4 and 7 are met. Criteria 2, 5 and 6 are open.
+[SP-06A locality population](../evidence/SP-06A-EXACT-SHA-e7f64de.md) is accepted at `e7f64de4b4144589917a3418aa22df1c1b86742b`. [SP-06B local economy](../evidence/SP-06B-EXACT-SHA-0485e2a.md) is accepted at `0485e2a01671af604fc28b52d30a8bc47a96a629`. [SP-06C civil administration](../evidence/SP-06C-EXACT-SHA-d9404ec.md) is accepted at `d9404ecaf61580c982808bcf30469056300df61a`. [SP-06D construction and institutions](../evidence/SP-06D-EXACT-SHA-441de53.md) are accepted at `441de5339400941d351a5746bccd16e0412d071d`. [SP-06E family legacy and institutional research](../evidence/SP-06E-EXACT-SHA-0deb2c1.md) are accepted at `0deb2c1dd44e9ebde516ec2149739c858cb0d025`. SP-06 remains active. Criteria 1, 3, 4, 5, 6 and 7 are met. Criterion 2 is open.
 
 Physical Windows and production signing remain M4/SP-15 gates under ADR-0001.
 
@@ -29,7 +29,7 @@ Physical Windows and production signing remain M4/SP-15 gates under ADR-0001.
 | SP-03 | [Campaign map, regions, routes, and supply](SP-03-campaign-map-regions-routes-supply.md) | M2 | **Complete** | SP-01, SP-02 |
 | SP-04 | [Characters, family, marriage, and succession](SP-04-characters-family-marriage-succession.md) | M2 | **Complete** | SP-01, SP-02 |
 | SP-05 | [Factions, court, emperor, diplomacy, and espionage](SP-05-factions-court-emperor-diplomacy-espionage.md) | M2 | **Complete** | SP-03, SP-04 |
-| SP-06 | [Population, economy, administration, and technology](SP-06-population-economy-administration-technology.md) | M2 | **Active — SP-06E verification** | SP-03, SP-04, SP-05 |
+| SP-06 | [Population, economy, administration, and technology](SP-06-population-economy-administration-technology.md) | M2 | **Active** | SP-03, SP-04, SP-05 |
 | SP-07 | [Armies, recruitment, equipment, and logistics](SP-07-armies-recruitment-equipment-logistics.md) | M2 | Planned/blocked | SP-03, SP-04, SP-05, SP-06 |
 | SP-08 | [Tactical runtime, command, morale, and formations](SP-08-tactical-runtime-command-morale-formations.md) | M3 | Planned/blocked | SP-01, SP-07 |
 | SP-09 | [Siege, naval, shoreline, and combined battles](SP-09-siege-naval-shoreline-combined-battles.md) | M5 | Planned/blocked | SP-08 |

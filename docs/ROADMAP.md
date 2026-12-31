@@ -139,6 +139,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-06D](evidence/SP-06D-EXACT-SHA-441de53.md) adds public works, repair and upkeep. Civil authority and acceptance govern operation. Irrigation opens the full cultivated area and market access depends on an available road and functioning institutions. A hostile takeover damages the office and preserves outstanding work. Schema 41 keeps previous fiscal and civil settlements.
 
+[SP-06E](evidence/SP-06E-EXACT-SHA-0deb2c1.md) separates family legacy from faction and subfaction studies. Research opens typed capabilities. Building permits affect new irrigation and market projects. Loss of a required institution suspends use while preserving learned knowledge. Schema 42 preserves earlier construction and fiscal history.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -196,7 +198,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 42. Complete — SP-06B local economy is accepted at `0485e2a01671af604fc28b52d30a8bc47a96a629`. Each hosted job passed 2,065 tests, import, native export and launch. Both downloaded packages passed inspection.
 43. Complete — SP-06C civil administration is accepted at `d9404ecaf61580c982808bcf30469056300df61a`. Each hosted job passed 2,158 tests, import, native export and launch. Both downloaded packages passed inspection.
 44. Complete — SP-06D construction and institutions are accepted at `441de5339400941d351a5746bccd16e0412d071d`. Each hosted job passed 2,250 tests, import, native export and launch. Both downloaded packages passed inspection.
+45. Complete — SP-06E family legacy and institutional research are accepted at `0deb2c1dd44e9ebde516ec2149739c858cb0d025`. Each hosted job passed 2,378 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Four of seven criteria are met. [SP-06E family legacy and institutional research](PROGRESSION.md) is under verification. SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Six of seven criteria are met. The next workstream connects recruitment and supply to real population and stores, including the consequences of war and occupation. SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

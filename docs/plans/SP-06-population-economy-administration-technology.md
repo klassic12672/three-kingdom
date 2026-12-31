@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-06E verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first four packages have passed verification.
+The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first five packages have passed verification.
 
 ## Goal
 
@@ -142,7 +142,9 @@ The fifth workstream adds [family and institutional branches](../PROGRESSION.md)
 | Performance | Compare five turns of study by 200 families, 20 factions and 20 blocs across 1,160 localities in both orders. Measure three-second turns, 100 ms cached reads and five-second save and load budgets. |
 | Platform | Pass repository gates and local Apple Silicon export and launch. Inspect hosted macOS arm64 and Windows x64 tests, import, export, smoke and both packages on the implementation revision. |
 
-Research verification is pending. Recruitment and supply remain open.
+[SP-06E verification](../evidence/SP-06E-EXACT-SHA-0deb2c1.md) passed at `0deb2c1dd44e9ebde516ec2149739c858cb0d025` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criteria 5 and 6 are met for the bounded M2 simulation. Families, factions and blocs have separate, configurable research histories. Study grants typed capabilities and opens further study. New irrigation and market projects can require active knowledge. A missing institution suspends dependent use without erasing progress.
+
+The next workstream addresses criterion 2 through recruitment and supply drawn from real population and stores, including wartime losses, displacement, occupation and subfaction power.
 
 ## Edge cases and failure handling
 
@@ -174,8 +176,8 @@ Research verification is pending. Recruitment and supply remain open.
 - [ ] Recruitment and supply draw from real local/regional capacity.
 - [x] Administration, acceptance, institutions, and connections determine usable territorial value.
 - [x] Land grants empower officers/subfactions and create meaningful revocation/inheritance consequences.
-- [ ] Family legacy and faction/subfaction technology are distinct and data-driven.
-- [ ] Research unlocks typed capabilities rather than relying primarily on flat modifiers.
+- [x] Family legacy and faction/subfaction technology are distinct and data-driven.
+- [x] Research unlocks typed capabilities rather than relying primarily on flat modifiers.
 - [x] Economy and population processing meet campaign performance targets.
 
 ## Risks

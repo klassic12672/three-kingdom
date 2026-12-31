@@ -45,6 +45,8 @@ Loss of the required institution suspends the grant and any completed descendant
 
 ## Verification
 
+[SP-06E verification](evidence/SP-06E-EXACT-SHA-0deb2c1.md) passed at `0deb2c1` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report covers replay, both package downloads and separate war and relationship timing overruns.
+
 After locked restore, run the [decision](../tests/Simulation.Core.Tests/ProgressionDecisionTests.cs), [integration](../tests/Simulation.Core.Tests/ProgressionIntegrationTests.cs), [persistence](../tests/Simulation.Core.Tests/ProgressionSaveTests.cs), [content](../tests/Game.Content.Tests/ProgressionContentTests.cs), [query](../tests/Game.Application.Tests/ProgressionQueryTests.cs) and [performance](../tests/Game.Application.Tests/ProgressionPerformanceTests.cs) cases.
 
 ```bash
