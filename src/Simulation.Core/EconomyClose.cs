@@ -20,7 +20,7 @@ public sealed partial class EconomyWorldState
     private sealed record Batch(
         LocalityEconomy[] Accounts, Dictionary<EntityId, long> Balances,
         IReadOnlyList<AdministrationStatement> Assessments, IReadOnlyList<LocalConstruction> Works,
-        EconomyClosedEventPayload Receipt);
+        LevyWorldState.Settlement? Levies, EconomyClosedEventPayload Receipt);
 
     private readonly Dictionary<EntityId, long> civilianTraffic = [];
 
@@ -105,6 +105,7 @@ public sealed partial class EconomyWorldState
     {
         Require(period == next && period is { Date.IsValid: true, TurnIndex: >= 0 },
             "The economic period is missing or has already closed.");
+        var levies = world.Levies.Calculate(period, read);
         var output = new Output[accounts.Length];
         var balances = new Dictionary<EntityId, long>(treasury);
         int days = period.DaysInCurrentTurn;
@@ -112,7 +113,8 @@ public sealed partial class EconomyWorldState
         {
             var seat = read(seatIds[i]);
             Require(holders[i] == (seat.ControllerId, seat.Occupied), "Unexpected economic control change.");
-            output[i] = Produce(i, period, seat);
+            int raid = levies?.Results.GetValueOrDefault(accounts[i].Site.LocalityId)?.LastStatement?.StoresRaided ?? 0;
+            output[i] = Produce(i, period, raid == 0 ? seat : seat with { Stores = seat.Stores - raid });
         }
         // Both endpoints use the same pre-commit closing state. A market
         // outage prevents sales but leaves the road open for emergency aid.
@@ -153,13 +155,16 @@ public sealed partial class EconomyWorldState
             // Require one remaining unit to cover a resident fraction, without
             // consuming it until a full unit has accrued.
             int hunger = available >= row.Cover ? 0 : account.ShortageDays + days;
-            EntityId? affected = null;
+            // One household may be displaced at a close, even when a raid and
+            // a week of food shortage would both select the same household.
+            var levy = levies?.Results.GetValueOrDefault(account.Site.LocalityId)?.LastStatement;
+            EntityId? affected = levy?.DisplacedGroupId;
             if (hunger >= 7)
             {
                 hunger -= 7;
-                affected = row.Vulnerable;
-                if (affected.HasValue) displaced++;
+                affected ??= row.Vulnerable;
             }
+            if (affected.HasValue) displaced++;
             var assessment = world.Administration.Assess(account.Site.LocalityId, row.Seat, row.Taxes, period);
             if (assessment is not null) assessments.Add(assessment);
             long remitted = assessment?.Remitted ?? row.Taxes;
@@ -168,7 +173,7 @@ public sealed partial class EconomyWorldState
                 var owner = row.Seat.ControllerId!.Value;
                 balances[owner] = checked(balances.GetValueOrDefault(owner) + remitted);
             }
-            var statement = new LocalityStatement(period, row.Seat.ControllerId, row.Seat.Occupied, row.Seat.Stores,
+            var statement = new LocalityStatement(period, row.Seat.ControllerId, row.Seat.Occupied, row.Seat.Stores + (levy?.StoresRaided ?? 0),
                 row.Harvest, row.Crafts, row.Sales, remitted, row.Demand, eaten, shortfall, row.Received, row.Sent,
                 available - eaten, affected, account.TaxPermille, account.FundRelief);
             result[i] = account with
@@ -194,9 +199,11 @@ public sealed partial class EconomyWorldState
                 : canonical;
         if (world.Progression.Receipt(period) is { } study)
             ledger = new { Accounts = ledger, Progression = study };
+        if (levies is not null)
+            ledger = new { Accounts = ledger, Levies = levies.Receipt };
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(ledger, CanonicalJson.Options);
         string digest = Convert.ToHexStringLower(SHA256.HashData(bytes));
-        return new(result, balances, assessments, works, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
+        return new(result, balances, assessments, works, levies, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
             displaced, digest));
     }
 
@@ -229,6 +236,7 @@ public sealed partial class EconomyWorldState
         if (batch.Assessments.Count > 0) world.Administration.SealPeriod();
         if (batch.Works.Count > 0) world.Construction.Commit(batch.Works);
         world.Progression.SealPeriod(receipt.Period);
+        if (batch.Levies is not null) world.Levies.Commit(batch.Levies, receipt.Period);
         civilianTraffic.Clear();
         treasury.Clear();
         foreach (var (id, balance) in batch.Balances) treasury.Add(id, balance);

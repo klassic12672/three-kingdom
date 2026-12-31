@@ -55,6 +55,8 @@ public interface IWorldQuery
 
     IAuthoritativeProgressionQuery Progression { get; }
 
+    IAuthoritativeLevyQuery Levies { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -88,6 +90,7 @@ public sealed class WorldState : IWorldQuery
         new(AdministrationSystem.SystemId, AdministrationSystem.Version),
         new(ConstructionSystem.SystemId, ConstructionSystem.Version),
         new(ProgressionSystem.SystemId, ProgressionSystem.Version),
+        new(LevySystem.SystemId, LevySystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -123,7 +126,8 @@ public sealed class WorldState : IWorldQuery
         EconomyWorldSnapshot economy,
         AdministrationWorldSnapshot administration,
         ConstructionWorldSnapshot construction,
-        ProgressionWorldSnapshot progression)
+        ProgressionWorldSnapshot progression,
+        LevyWorldSnapshot levies)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -184,7 +188,9 @@ public sealed class WorldState : IWorldQuery
         Administration = new AdministrationWorldState(administration, this, economy.Started);
         Construction = new ConstructionWorldState(construction, this, administration.Started);
         Progression = new ProgressionWorldState(progression, this, construction.Started);
-        Population.RestoreHistory(population, economy, administration, construction, progression);
+        Levies = new LevyWorldState(levies, this, economy.Started);
+        Population.RestoreHistory(population, economy, administration, construction, progression, levies);
+        Levies.ValidateCoverage();
         Administration.ValidateRestoredState();
         Construction.ValidateRestoredState();
     }
@@ -324,6 +330,8 @@ public sealed class WorldState : IWorldQuery
 
     public ProgressionWorldState Progression { get; }
 
+    public LevyWorldState Levies { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -374,6 +382,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeConstructionQuery IWorldQuery.Construction => Construction;
 
     IAuthoritativeProgressionQuery IWorldQuery.Progression => Progression;
+
+    IAuthoritativeLevyQuery IWorldQuery.Levies => Levies;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -570,7 +580,8 @@ public sealed class WorldState : IWorldQuery
         EconomyWorldSnapshot? economy = null,
         AdministrationWorldSnapshot? administration = null,
         ConstructionWorldSnapshot? construction = null,
-        ProgressionWorldSnapshot? progression = null)
+        ProgressionWorldSnapshot? progression = null,
+        LevyWorldSnapshot? levies = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -598,7 +609,8 @@ public sealed class WorldState : IWorldQuery
             economy ?? EconomyWorldSnapshot.Empty,
             administration ?? AdministrationWorldSnapshot.Empty,
             construction ?? ConstructionWorldSnapshot.Empty,
-            progression ?? ProgressionWorldSnapshot.Empty);
+            progression ?? ProgressionWorldSnapshot.Empty,
+            levies ?? LevyWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -641,6 +653,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.Administration is null
             || snapshot.Construction is null
             || snapshot.Progression is null
+            || snapshot.Levies is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -761,6 +774,14 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(ProgressionSystem.SystemId, ProgressionSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == LevySystem.SystemId)
+            && snapshot.Levies is { ContractVersion: LevySystem.Version, Started: null,
+                Sites.Count: 0, Decisions.Count: 0, AvailabilityChanges.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is LevyCommandPayload))
+        {
+            versions = [.. versions, new SystemVersion(LevySystem.SystemId, LevySystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -800,7 +821,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.Economy,
             snapshot.Administration,
             snapshot.Construction,
-            snapshot.Progression)
+            snapshot.Progression,
+            snapshot.Levies)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -888,6 +910,10 @@ public sealed class WorldState : IWorldQuery
             else if (pending.Payload is StudyCommandPayload study)
             {
                 world.Progression.ValidatePending(pending, study);
+            }
+            else if (pending.Payload is LevyCommandPayload levy)
+            {
+                world.Levies.ValidatePending(pending, levy);
             }
         }
 
@@ -1130,6 +1156,7 @@ public sealed class WorldState : IWorldQuery
         Administration = Administration.CaptureSnapshot(),
         Construction = Construction.CaptureSnapshot(),
         Progression = Progression.CaptureSnapshot(),
+        Levies = Levies.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -1191,6 +1218,9 @@ public sealed class WorldState : IWorldQuery
                     throw new SimulationValidationException("A disrupted depot cannot dispatch supplies.");
                 }
                 Geography.Apply(supply, campaignEvent.ResolutionDate);
+                break;
+            case LevyDecidedEventPayload levy:
+                Levies.Apply(campaignEvent, levy);
                 break;
             case ResearchAdvancedEventPayload research:
                 Progression.Apply(campaignEvent, research);
@@ -1278,6 +1308,7 @@ public sealed class WorldState : IWorldQuery
         Administration.RecordExternal(campaignEvent);
         Construction.RecordAvailability(campaignEvent);
         Progression.RecordAvailability(campaignEvent);
+        Levies.RecordAvailability(campaignEvent);
         lastEventDate = campaignEvent.ResolutionDate;
         lastEventPhase = campaignEvent.Phase;
         lastEventPriority = campaignEvent.Priority;

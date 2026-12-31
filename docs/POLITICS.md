@@ -366,7 +366,7 @@ The campaign calculation adds each eligible force once. A defending force at the
 
 `PoliticalBattleResult` records each commander’s original and fighting side, disposition, committed strength, prestige and memory identity. A winning fighter gains two prestige, a losing fighter or withdrawal costs one, and defection costs two. The winning principal receives one legitimacy point. A defeated principal commander who fought can be taken captive. The SP-04 custody transition also creates the corresponding relationship memory. A coalition can specify the leading force, the strongest participating captor or immediate exchange. An exchange leaves no prisoner in this bounded result.
 
-This calculation closes the political campaign loop. SP-07 will supply persistent unit records and casualty accounting. SP-08 will supply the 20 Hz tactical simulation. The [existing character adapter](../src/Game.Application/CharacterBattleBoundaryAdapter.cs) continues to contribute character facts without owning the campaign or changing its public types.
+[SP-06F](LEVIES.md#campaign-consequences) adds paid local levies to an eligible garrison’s contribution. The war brief shows the standing army. Muster and battle resolution use the additional local strength when available. Only the original resolution charges levy losses and a successful seizure can raid local stores. SP-07 will supply persistent unit records and unit-level casualty accounting. SP-08 will supply the 20 Hz tactical simulation. The [existing character adapter](../src/Game.Application/CharacterBattleBoundaryAdapter.cs) continues to contribute character facts without owning the campaign or changing its public types.
 
 ### Occupation and peace
 

@@ -41,8 +41,8 @@ public sealed partial class PopulationWorldState
         foreach (var delta in revisions)
         {
             if (revision == r.ExpectedRevision && (r.DestinationId is null || other == r.DestinationRevision)) break;
-            if (delta.Origin == r.LocalityId || delta.Destination == r.LocalityId) revision++;
-            if (r.DestinationId is EntityId id && (delta.Origin == id || delta.Destination == id)) other++;
+            if (!delta.More && (delta.Origin == r.LocalityId || delta.Destination == r.LocalityId)) revision++;
+            if (!delta.More && r.DestinationId is EntityId id && (delta.Origin == id || delta.Destination == id)) other++;
             if (delta.Group != r.GroupId) continue;
             if (delta.Origin == r.LocalityId)
             {
@@ -132,7 +132,7 @@ public sealed partial class PopulationWorldState
     // Derived during the same chronological replay as the census. A shortage can
     // change a pending order's source revision without an explicit migration.
     private readonly record struct RevisionDelta(EntityId Origin, EntityId? Destination, EntityId Group,
-        long Registered, long Refugees, bool AsRefugees);
+        long Registered, long Refugees, bool AsRefugees, bool More = false);
     private readonly List<RevisionDelta> revisions = [];
 
     internal void DisplaceHousehold(EntityId locality, EntityId group)

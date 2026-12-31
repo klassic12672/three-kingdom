@@ -102,7 +102,8 @@ public sealed partial class PopulationWorldState
     // settlement payments. Never credit production or spend stores on live geography
     // during restore. This also preserves a decision made before a later occupation.
     internal void RestoreHistory(PopulationWorldSnapshot snapshot, EconomyWorldSnapshot economy,
-        AdministrationWorldSnapshot administration, ConstructionWorldSnapshot construction, ProgressionWorldSnapshot progression)
+        AdministrationWorldSnapshot administration, ConstructionWorldSnapshot construction,
+        ProgressionWorldSnapshot progression, LevyWorldSnapshot levies)
     {
         if (registers.Count == 0)
         {
@@ -172,37 +173,47 @@ public sealed partial class PopulationWorldState
         using var civil = world.Administration.Timeline(administration).GetEnumerator();
         using var works = world.Construction.Timeline(construction).GetEnumerator();
         using var studies = world.Progression.Timeline(progression).GetEnumerator();
+        using var muster = world.Levies.Timeline(levies).GetEnumerator();
         bool pending = fiscal.MoveNext(), hasCivil = civil.MoveNext(), hasWorks = works.MoveNext();
-        bool hasStudy = studies.MoveNext();
+        bool hasStudy = studies.MoveNext(), hasLevy = muster.MoveNext();
         void ApplyBefore(WarMoment? before)
         {
-            while (pending || hasCivil || hasWorks || hasStudy)
+            while (pending || hasCivil || hasWorks || hasStudy || hasLevy)
             {
-                bool isCivil = hasCivil && (!pending || civil.Current.Point.CompareTo(fiscal.Current.Point) < 0);
-                bool isWorks = hasWorks && (!pending || works.Current.Point.CompareTo(fiscal.Current.Point) < 0)
-                    && (!hasCivil || works.Current.Point.CompareTo(civil.Current.Point) < 0);
-                bool isStudy = hasStudy && (!pending || studies.Current.Point.CompareTo(fiscal.Current.Point) < 0)
-                    && (!hasCivil || studies.Current.Point.CompareTo(civil.Current.Point) < 0)
-                    && (!hasWorks || studies.Current.Point.CompareTo(works.Current.Point) < 0);
-                var point = isStudy ? studies.Current.Point : isWorks ? works.Current.Point
-                    : isCivil ? civil.Current.Point : fiscal.Current.Point;
+                WarMoment? earliest = null;
+                void Consider(WarMoment candidate)
+                {
+                    if (!earliest.HasValue || candidate.CompareTo(earliest.Value) < 0) earliest = candidate;
+                }
+                if (pending) Consider(fiscal.Current.Point);
+                if (hasCivil) Consider(civil.Current.Point);
+                if (hasWorks) Consider(works.Current.Point);
+                if (hasStudy) Consider(studies.Current.Point);
+                if (hasLevy) Consider(muster.Current.Point);
+                var point = earliest!.Value;
                 if (before.HasValue && point.CompareTo(before.Value) >= 0) break;
                 // A battle can capture an officer and transfer a seat in the same
                 // event. As in WorldState.Apply, update control before personnel.
-                bool external = !isStudy && !isWorks && isCivil && civil.Current.Change is not null;
+                bool external = hasCivil && civil.Current.Point == point && civil.Current.Change is not null;
                 Require(!last.HasValue || last.Value.CompareTo(point) < 0, "Overlapping fiscal decisions.");
                 ApplyChanges(point, external);
-                if (isStudy)
+                if (hasLevy && muster.Current.Point == point)
+                {
+                    world.Levies.RestoreDecision(muster.Current.Decision, id => Advance(id, point),
+                        (id, stock) => history[id] = (history[id].Seat with { Stores = stock }, history[id].Days));
+                    hasLevy = muster.MoveNext();
+                }
+                else if (hasStudy && studies.Current.Point == point)
                 {
                     world.Progression.RestoreDecision(studies.Current.Decision);
                     hasStudy = studies.MoveNext();
                 }
-                else if (isWorks)
+                else if (hasWorks && works.Current.Point == point)
                 {
                     world.Construction.RestoreDecision(works.Current.Decision);
                     hasWorks = works.MoveNext();
                 }
-                else if (isCivil)
+                else if (hasCivil && civil.Current.Point == point)
                 {
                     world.Administration.RestoreStep(civil.Current);
                     hasCivil = civil.MoveNext();

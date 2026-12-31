@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active |
+| Status | Active — SP-06F verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
@@ -144,7 +144,20 @@ The fifth workstream adds [family and institutional branches](../PROGRESSION.md)
 
 [SP-06E verification](../evidence/SP-06E-EXACT-SHA-0deb2c1.md) passed at `0deb2c1dd44e9ebde516ec2149739c858cb0d025` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criteria 5 and 6 are met for the bounded M2 simulation. Families, factions and blocs have separate, configurable research histories. Study grants typed capabilities and opens further study. New irrigation and market projects can require active knowledge. A missing institution suspends dependent use without erasing progress.
 
-The next workstream addresses criterion 2 through recruitment and supply drawn from real population and stores, including wartime losses, displacement, occupation and subfaction power.
+## SP-06F local levies and field provisions
+
+The sixth workstream connects [levies and field provisions](../LEVIES.md) to census groups, economic seats, tributary authority, regional shipments and the campaign war. It targets criterion 2. The seventh workstream uses the locality, civil, construction, progression and levy reports delivered with their systems. A dedicated campaign interface and historical placements remain outside these simulation gates.
+
+| Gate | Required evidence |
+|---|---|
+| Recruitment | Debit eligible people and labor, preserve dependants and overlapping traits, honor mandate, institution, population and supply limits, and cancel superseded orders. |
+| Provisions | Reserve civilian needs, pay from real stock, count field fractions, cover alternating turns, test interrupted deliveries, shortfalls, demobilization and recovery. |
+| Campaign | Compare supply and withdrawal decisions, levy losses, capture, occupation, displacement, grant authority, defection and peace. Conserve people through 104 turns and restore the next close. |
+| Knowledge and saves | Verify private live reports, prior readings, the exact schema-42 input, preexisting and pending orders, replay, corruption rejection and backup recovery. |
+| Performance | Compare six turns of levy and regional decisions in both orders over 1,160 localities, 20 garrisons and 1,000 characters. Check three-second turns, 100 ms cached reads and five-second saves and loads. |
+| Platform | Pass repository gates, local Apple Silicon export and launch, and hosted Mac and Windows tests, import, export, smoke and package inspection on the implementation revision. |
+
+Levy verification is pending. Criterion 2 remains open.
 
 ## Edge cases and failure handling
 

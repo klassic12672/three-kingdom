@@ -21,7 +21,7 @@ public sealed partial class EspionageWorldState : IAuthoritativeEspionageQuery
     private readonly HashSet<EntityId> recruited = [];
     private readonly Dictionary<EntityId, EntityId> duty = [];
     private readonly Dictionary<(EntityId Faction, EntityId Stop), CounterintelligenceWatch> watches = [];
-    private readonly Dictionary<(EntityId Faction, EntityId Stop), List<(CampaignDate From, CampaignDate Until)>> disruptions = [];
+    private readonly Dictionary<(EntityId Faction, EntityId Stop), List<(CampaignDate From, CampaignDate Until, WarMoment At)>> disruptions = [];
     private readonly Dictionary<(EntityId Sponsor, EntityId Target), int> incidents = [];
 
     internal EspionageWorldState(EspionageWorldSnapshot snapshot, ulong seed, PoliticalWorldState politics,
@@ -83,6 +83,10 @@ public sealed partial class EspionageWorldState : IAuthoritativeEspionageQuery
 
     // Economic replay supplies the controller at the close, which can differ
     // from today's controller. A later mission must not erase an earlier block.
+    internal bool DepotBlockedBefore(EntityId controller, EntityId stop, WarMoment at) =>
+        disruptions.TryGetValue((controller, stop), out var windows)
+        && windows.Any(w => w.At.CompareTo(at) < 0 && at.Date.CompareTo(w.Until) < 0);
+
     internal bool DisruptedAt(EntityId controller, EntityId stop, CampaignDate date)
     {
         if (!disruptions.TryGetValue((controller, stop), out var windows)) return false;
@@ -239,7 +243,8 @@ public sealed partial class EspionageWorldState : IAuthoritativeEspionageQuery
         {
             if (!disruptions.TryGetValue((a.TargetId, a.StopId), out var windows))
                 disruptions.Add((a.TargetId, a.StopId), windows = []);
-            windows.Add((m.DisruptedOn!.Value, m.BlockedUntil!.Value));
+            windows.Add((m.DisruptedOn!.Value, m.BlockedUntil!.Value,
+                new(d.Date, Phase(d), d.Priority, EspionageSystem.EventId(d.Date, d.CommandId))));
         }
     }
 

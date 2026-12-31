@@ -70,7 +70,7 @@ public sealed partial class PopulationWorldState : IAuthoritativePopulationQuery
         int crews = 0;
         foreach (var g in registers[id].Groups.Values)
         {
-            if (g.SkilledPerHousehold == 0) continue;
+            if (g.SkilledPerHousehold == 0 || dependantGroups.Contains(g.GroupId)) continue;
             crews += (int)Math.Min(ConstructionSystem.MaximumCrews - crews, g.RegisteredHouseholds);
             if (crews == ConstructionSystem.MaximumCrews) break;
         }
@@ -84,7 +84,7 @@ public sealed partial class PopulationWorldState : IAuthoritativePopulationQuery
         EntityId? group = null;
         foreach (var profile in register.Groups.Values)
         {
-            registered += profile.RegisteredHouseholds;
+            if (!dependantGroups.Contains(profile.GroupId)) registered += profile.RegisteredHouseholds;
             skilled += profile.RegisteredHouseholds * profile.SkilledPerHousehold;
             if (profile.RegisteredHouseholds > largest)
             {
@@ -124,7 +124,7 @@ public sealed partial class PopulationWorldState : IAuthoritativePopulationQuery
         private static long PeopleIn(PopulationGroup g) =>
             (g.RegisteredHouseholds + g.RefugeeHouseholds) * g.MembersPerHousehold;
 
-        internal void Update(PopulationGroup group, long registered, long refugees)
+        internal void Update(PopulationGroup group, long registered, long refugees, bool advance = true)
         {
             var existing = Groups.GetValueOrDefault(group.GroupId);
             var updated = group with
@@ -137,7 +137,7 @@ public sealed partial class PopulationWorldState : IAuthoritativePopulationQuery
             else
                 Groups[group.GroupId] = updated;
             People += (registered + refugees) * group.MembersPerHousehold;
-            Revision++;
+            if (advance) Revision++;
             cached = null;
         }
 

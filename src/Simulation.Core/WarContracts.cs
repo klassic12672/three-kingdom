@@ -108,7 +108,14 @@ public sealed record WarSeatTransfer(EntityId StopId, EntityId PreviousControlle
 public sealed record WarPresence(EntityId ArmyId, EntityId FactionId, EntityId StopId, int Strength,
     [property: JsonRequired] long Supply, [property: JsonRequired] bool Available,
     [property: JsonRequired] int? ApproachCost, IReadOnlyList<EntityId> Routes,
-    CharacterConditionState CommanderCondition, [property: JsonRequired] bool Marching, [property: JsonRequired] TransportMode Mode);
+    CharacterConditionState CommanderCondition, [property: JsonRequired] bool Marching, [property: JsonRequired] TransportMode Mode)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LevySupport? Levy { get; init; }
+
+    [JsonIgnore]
+    internal int CombinedStrength => checked(Strength + (Levy?.Strength ?? 0));
+}
 
 public sealed record WarEvidence(
     [property: JsonRequired] EntityId? ControllerId, [property: JsonRequired] int Acceptance,

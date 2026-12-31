@@ -23,8 +23,9 @@ public sealed partial class WarWorldState
         bool marching = army.ActiveRouteId is not null || army.PlannedRouteIds.Count != 0;
         bool ready = !marching && Free(post.CommanderId) && army.Supply > 0 && army.Supply / 3 >= army.DailySupplyDemand
             && path is { TotalCost: <= WarSystem.MaximumApproachCost };
-        return new(armyId, army.FactionId, army.CurrentStopId, army.Strength, army.Supply, ready,
+        var force = new WarPresence(armyId, army.FactionId, army.CurrentStopId, army.Strength, army.Supply, ready,
             path?.TotalCost, ReadOnly(path?.RouteIds ?? []), commander.Condition, marching, army.TransportMode);
+        return force with { Levy = world.Levies.Support(force) };
     }
 
     private int Grievances(EntityId attacker, EntityId defender, WarMoment when) =>

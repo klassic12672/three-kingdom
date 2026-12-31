@@ -61,6 +61,7 @@ public sealed class CampaignSimulation
             SupplyOrderPayload s => s.FactionId.IsValid && s.SourceStopId.IsValid && s.DestinationStopId.IsValid
                 && s.RouteIds is not null && s.RouteIds.All(id => id.IsValid),
             EconomyCloseCommandPayload close => close.Period.Date.IsValid,
+            LevyCommandPayload levy => levy.FactionId.IsValid && levy.LocalityId.IsValid,
             StudyCommandPayload study => study.OwnerId.IsValid && study.NodeId.IsValid,
             ConstructionCommandPayload c => c.FactionId.IsValid && c.LocalityId.IsValid
                 && c.ProjectId is not { IsValid: false },
@@ -87,7 +88,8 @@ public sealed class CampaignSimulation
 
         if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)
             || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload
-                or AdministrationDecidedEventPayload or ConstructionDecidedEventPayload or ResearchAdvancedEventPayload))
+                or AdministrationDecidedEventPayload or ConstructionDecidedEventPayload or ResearchAdvancedEventPayload
+                or LevyDecidedEventPayload))
         {
             throw new SimulationValidationException("A background result cannot replace a registered campaign decision.");
         }
@@ -303,6 +305,16 @@ public sealed class CampaignSimulation
                 break;
             case EconomyCloseCommandPayload:
                 issues.Add(new("system_generated_command", "Economic periods close automatically."));
+                break;
+            case LevyCommandPayload levy:
+                try
+                {
+                    _ = World.Levies.Plan(command, levy);
+                }
+                catch (SimulationValidationException)
+                {
+                    issues.Add(new("invalid_levy", "This levy order is unavailable."));
+                }
                 break;
             case StudyCommandPayload study:
                 try
@@ -995,6 +1007,19 @@ public sealed class CampaignSimulation
                     payload = World.Economy.PlanClose(close);
                     affected = World.Economy.AffectedLocalities();
                     break;
+                case LevyCommandPayload levy:
+                    try
+                    {
+                        var decision = World.Levies.Plan(command, levy);
+                        payload = decision;
+                        affected = LevyWorldState.AffectedIds(decision);
+                    }
+                    catch (SimulationValidationException)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", "The levy order is no longer valid.");
+                        affected = [];
+                    }
+                    break;
                 case StudyCommandPayload study:
                     try
                     {
@@ -1572,6 +1597,7 @@ public sealed class CampaignSimulation
             or AdministrationCommandPayload
             or ConstructionCommandPayload
             or StudyCommandPayload
+            or LevyCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1585,6 +1611,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is LevyCommandPayload)
+        {
+            return LevySystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is StudyCommandPayload)
         {
             return ProgressionSystem.EventId(command.IssuedDate, command.CommandId);

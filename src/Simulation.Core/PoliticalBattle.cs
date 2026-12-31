@@ -23,7 +23,7 @@ public sealed partial class WarWorldState
                 && !EnemyConflict(war, party, d.Date, when), "A commitment has lost its mandate, access or allied backing.");
             var charter = party.TreatyId is EntityId id ? world.Diplomacy.TreatyAt(id, when)?.Terms.Coalition : null;
             forces.Add(new(party.FactionId, force.ArmyId, party.CommanderId!.Value, party.Side, party.Aim,
-                party.TreatyId, charter?.CoalitionId, force.StopId, force.Strength, force.Supply,
+                party.TreatyId, charter?.CoalitionId, force.StopId, force.CombinedStrength, force.Supply,
                 force.ApproachCost!.Value, force.Routes));
         }
         Require(forces.Any(f => f.Side == Attack) && forces.Any(f => f.Side == Defense),
@@ -65,7 +65,7 @@ public sealed partial class WarWorldState
             var force = d.Evidence.Forces.Single(f => f.ArmyId == unit.ArmyId);
             var (disposition, side) = Participation(w, p, force, when);
             rows.Add(new(unit.FactionId, unit.CommanderId, unit.ArmyId, unit.Side, side, disposition,
-                side.HasValue ? force.Strength : 0, 0, StableId.Hash("memory", "campaign_service.v1",
+                side.HasValue ? force.CombinedStrength : 0, 0, StableId.Hash("memory", "campaign_service.v1",
                     resultId.Value, unit.CommanderId.Value)));
         }
         long attack = rows.Where(r => r.FightingSide == Attack).Sum(r => (long)r.StrengthCommitted);
