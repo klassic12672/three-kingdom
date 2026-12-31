@@ -58,6 +58,8 @@ The food indicator measures current cover. General consumption, production polic
 
 ## Verification
 
+[SP-06A verification](evidence/SP-06A-EXACT-SHA-e7f64de.md) passed at `e7f64de` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report includes both downloaded packages and the measured synthetic workload.
+
 Run the dedicated [decisions](../tests/Simulation.Core.Tests/PopulationDecisionTests.cs), [integration](../tests/Simulation.Core.Tests/PopulationIntegrationTests.cs), [persistence](../tests/Simulation.Core.Tests/PopulationSaveTests.cs), [permissions](../tests/Game.Application.Tests/PopulationQueryTests.cs) and [performance](../tests/Game.Application.Tests/PopulationPerformanceTests.cs) tests after locked restore.
 
 ```bash

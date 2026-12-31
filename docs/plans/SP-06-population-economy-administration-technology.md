@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-06A verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first package is under verification.
+The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first package has passed verification.
 
 ## Goal
 
@@ -78,6 +78,8 @@ The first package establishes [household registers, movement and settlement](../
 | Persistence | Migrate exact schema-37 inputs, preserve pending actions, reproduce earlier checksums, reject altered registers and recover from backups. |
 | Performance | Run 1,160 synthetic registers with 20 factions and 1,000 characters in both submission orders. Verify identical state, turns below three seconds, cached reads below 100 ms and save and load below five seconds on the local Mac. |
 | Platform | Pass repository gates and local Apple Silicon export and smoke. Verify hosted Mac and Windows tests, import, native export, launch and downloaded packages at the same implementation. |
+
+[SP-06A verification](../evidence/SP-06A-EXACT-SHA-e7f64de.md) passed at `e7f64de4b4144589917a3418aa22df1c1b86742b` on local Apple Silicon and hosted macOS arm64 and Windows x64. Household movement, stock payments, authority and migration meet the first package contract. The performance sample covers population processing only.
 
 Production, consumption, taxation and general shortage effects follow in the second workstream. Full SP-06 acceptance still requires the later integrations and combined performance evidence.
 
