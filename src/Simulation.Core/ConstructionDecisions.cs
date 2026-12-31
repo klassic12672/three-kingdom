@@ -72,7 +72,8 @@ public sealed partial class ConstructionWorldState
             {
                 var at = new WarMoment(clock.Date, ResolutionPhase.StartOfDay, int.MinValue, default);
                 if (world.Crises.WarExecutive(r.FactionId, at) == order.IssuingActor
-                    && AvailableAt(person, at)) return;
+                    && authority.AvailableAt(person, at)
+                    && (r.Action != Build || world.Progression.CouldOrderBuild(r.FactionId, r.Kind!.Value, clock))) return;
             }
             if (clock == world.Calendar) break;
         }
@@ -91,9 +92,11 @@ public sealed partial class ConstructionWorldState
         var point = new WarMoment(date, command.Phase, command.Priority, ConstructionSystem.EventId(date, command.CommandId));
         Require(!sources.Contains(command.CommandId) && world.Crises.WarExecutive(r.FactionId, historical ? point : null) == actor
             && world.Characters.TryGetCharacterProfile(actor, out var person) && person.BirthDate.CompareTo(date) <= 0
-            && (historical ? AvailableAt(person, point) : Available(person.Condition)),
+            && (historical ? authority.AvailableAt(person, point) : AuthorityHistory.Available(person.Condition)),
             "No current authority for this order.");
         CheckStage(r, site.Economy, site.Seat, site.State);
+        Require(r.Action != Build || world.Progression.PermitsBuild(r.FactionId, r.Kind!.Value, point),
+            "The faction lacks an active building permit.");
         EntityId? projectId = r.Action is Build or Repair
             ? ConstructionSystem.ProjectId(r.LocalityId, command.CommandId) : r.ProjectId;
         return new(ConstructionSystem.Version, command.CommandId, actor, date, command.Priority, r,

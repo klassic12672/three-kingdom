@@ -53,6 +53,8 @@ public interface IWorldQuery
 
     IAuthoritativeConstructionQuery Construction { get; }
 
+    IAuthoritativeProgressionQuery Progression { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -85,6 +87,7 @@ public sealed class WorldState : IWorldQuery
         new(EconomySystem.SystemId, EconomySystem.Version),
         new(AdministrationSystem.SystemId, AdministrationSystem.Version),
         new(ConstructionSystem.SystemId, ConstructionSystem.Version),
+        new(ProgressionSystem.SystemId, ProgressionSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -119,7 +122,8 @@ public sealed class WorldState : IWorldQuery
         PopulationWorldSnapshot population,
         EconomyWorldSnapshot economy,
         AdministrationWorldSnapshot administration,
-        ConstructionWorldSnapshot construction)
+        ConstructionWorldSnapshot construction,
+        ProgressionWorldSnapshot progression)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -179,7 +183,8 @@ public sealed class WorldState : IWorldQuery
         Geography.ConnectEconomy(Economy);
         Administration = new AdministrationWorldState(administration, this, economy.Started);
         Construction = new ConstructionWorldState(construction, this, administration.Started);
-        Population.RestoreHistory(population, economy, administration, construction);
+        Progression = new ProgressionWorldState(progression, this, construction.Started);
+        Population.RestoreHistory(population, economy, administration, construction, progression);
         Administration.ValidateRestoredState();
         Construction.ValidateRestoredState();
     }
@@ -317,6 +322,8 @@ public sealed class WorldState : IWorldQuery
 
     public ConstructionWorldState Construction { get; }
 
+    public ProgressionWorldState Progression { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -365,6 +372,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeAdministrationQuery IWorldQuery.Administration => Administration;
 
     IAuthoritativeConstructionQuery IWorldQuery.Construction => Construction;
+
+    IAuthoritativeProgressionQuery IWorldQuery.Progression => Progression;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -560,7 +569,8 @@ public sealed class WorldState : IWorldQuery
         PopulationWorldSnapshot? population = null,
         EconomyWorldSnapshot? economy = null,
         AdministrationWorldSnapshot? administration = null,
-        ConstructionWorldSnapshot? construction = null)
+        ConstructionWorldSnapshot? construction = null,
+        ProgressionWorldSnapshot? progression = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -587,7 +597,8 @@ public sealed class WorldState : IWorldQuery
             population ?? PopulationWorldSnapshot.Empty,
             economy ?? EconomyWorldSnapshot.Empty,
             administration ?? AdministrationWorldSnapshot.Empty,
-            construction ?? ConstructionWorldSnapshot.Empty);
+            construction ?? ConstructionWorldSnapshot.Empty,
+            progression ?? ProgressionWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -629,6 +640,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.Economy is null
             || snapshot.Administration is null
             || snapshot.Construction is null
+            || snapshot.Progression is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -741,6 +753,14 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(ConstructionSystem.SystemId, ConstructionSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == ProgressionSystem.SystemId)
+            && snapshot.Progression is { ContractVersion: ProgressionSystem.Version, Started: null,
+                Catalog.Nodes.Count: 0, Owners.Count: 0, Decisions.Count: 0, AvailabilityChanges.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is StudyCommandPayload))
+        {
+            versions = [.. versions, new SystemVersion(ProgressionSystem.SystemId, ProgressionSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -779,7 +799,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.Population,
             snapshot.Economy,
             snapshot.Administration,
-            snapshot.Construction)
+            snapshot.Construction,
+            snapshot.Progression)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -864,9 +885,14 @@ public sealed class WorldState : IWorldQuery
             {
                 world.Construction.ValidatePending(pending, construction);
             }
+            else if (pending.Payload is StudyCommandPayload study)
+            {
+                world.Progression.ValidatePending(pending, study);
+            }
         }
 
         world.Economy.ValidateLastEvent(snapshot);
+        world.Progression.ValidateCursor(snapshot);
         world.pendingCommands.AddRange(snapshot.PendingCommands.OrderBy(command => command, CommandComparer.Instance)
             .Select(CampaignSimulation.FreezeSeatOrder));
         return world;
@@ -1103,6 +1129,7 @@ public sealed class WorldState : IWorldQuery
         Economy = Economy.CaptureSnapshot(),
         Administration = Administration.CaptureSnapshot(),
         Construction = Construction.CaptureSnapshot(),
+        Progression = Progression.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -1164,6 +1191,9 @@ public sealed class WorldState : IWorldQuery
                     throw new SimulationValidationException("A disrupted depot cannot dispatch supplies.");
                 }
                 Geography.Apply(supply, campaignEvent.ResolutionDate);
+                break;
+            case ResearchAdvancedEventPayload research:
+                Progression.Apply(campaignEvent, research);
                 break;
             case ConstructionDecidedEventPayload construction:
                 Construction.Apply(campaignEvent, construction);
@@ -1247,6 +1277,7 @@ public sealed class WorldState : IWorldQuery
         Population.RecordExternalChanges(campaignEvent);
         Administration.RecordExternal(campaignEvent);
         Construction.RecordAvailability(campaignEvent);
+        Progression.RecordAvailability(campaignEvent);
         lastEventDate = campaignEvent.ResolutionDate;
         lastEventPhase = campaignEvent.Phase;
         lastEventPriority = campaignEvent.Priority;

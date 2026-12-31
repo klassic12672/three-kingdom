@@ -40,7 +40,7 @@ public sealed partial class ConstructionWorldState
     {
         Dictionary<EntityId, CampaignCommand> retained = [];
         var recorded = decisions.ToDictionary(d => At(d).EventId);
-        var transitions = changes.ToLookup(At);
+        var transitions = authority.Changes.ToLookup(AuthorityHistory.At);
         foreach (var order in envelope.DiagnosticCommands)
         {
             if (order.Payload is not ConstructionCommandPayload r || order.Validation is { IsValid: false, Issues.Count: > 0 })
@@ -65,7 +65,7 @@ public sealed partial class ConstructionWorldState
         {
             var point = new WarMoment(item.ResolutionDate, item.Phase, item.Priority, item.EventId);
             if (opening.Started.HasValue)
-                Require(Effects(item).SequenceEqual(transitions[point]), "Construction authority evidence disagrees with the event.");
+                Require(authority.Effects(item).SequenceEqual(transitions[point]), "Construction authority evidence disagrees with the event.");
             if (retained.Remove(item.EventId, out var source))
                 Require(item.CausalId == source.CommandId && item.ResolutionDate == source.IssuedDate
                     && item.Priority == source.Priority && item.Phase == source.Phase

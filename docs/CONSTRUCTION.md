@@ -16,6 +16,8 @@ Only a free, capable current executive of the controlling faction may change the
 | Repair | Schedule a damaged facility at an authorized site. Its stable building ID survives. |
 | Cancel | Remove the named project, including during suspension. Previously used materials stay spent. |
 
+[SP-06E research](PROGRESSION.md#capabilities-and-institutions) can require a faction to learn an irrigation or market building permit. This applies only when that permit appears in the faction’s selected branch. Queue admission checks active knowledge, including on replay. Previously admitted work and repairs retain the rules below.
+
 A facility has one building ID per locality and kind. Every new attempt gets a distinct project ID derived from the order. The queue can contain at most one job for each kind. A county office can be scheduled before its dependents. Removing it from the queue leaves waiting projects in place. County office construction or repair has first priority. Other repairs precede ordinary building work. Submission order after deterministic campaign resolution breaks ties inside each class.
 
 ## Facilities

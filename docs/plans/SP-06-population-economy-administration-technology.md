@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active |
+| Status | Active — SP-06E verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
@@ -129,7 +129,20 @@ The fourth workstream connects [public works and maintained institutions](../CON
 
 [SP-06D verification](../evidence/SP-06D-EXACT-SHA-441de53.md) passed at `441de5339400941d351a5746bccd16e0412d071d` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 3 is met for the bounded M2 simulation. Administrative vacancy, local cooperation, working irrigation and market connections affect real harvests, tax receipts, stocks and ongoing work.
 
-The following workstream covers family legacy, faction and subfaction research graphs and typed unlocks. Recruitment and progression remain open.
+## SP-06E family legacy and institutional research
+
+The fifth workstream adds [family and institutional branches](../PROGRESSION.md) and targets criteria 5 and 6. It leaves the historical 191 owner assignments, dedicated screen, recruitment and tactical use of military grants to later work.
+
+| Gate | Required evidence |
+|---|---|
+| Authored data | Validate the v1 catalog, Korean and English names, prerequisites, typed grants, equivalent family choices, valid overrides, failed overrides and required manifests. |
+| Ownership | Verify eligibility, partial progress, succession, simultaneous studies, competing orders, coups, defection, separation, recognition, suppression and occupation. |
+| Consequences | Exercise all ten grant types, nested prerequisites, dates, real irrigation and market admission, suspended capabilities and recovery without relearning. |
+| Knowledge and persistence | Test controlled-character access, cache invalidation, immutable earlier reports, exact schema-41 migration, replay, pending orders, diagnostic eviction, tamper rejection and backup recovery. |
+| Performance | Compare five turns of study by 200 families, 20 factions and 20 blocs across 1,160 localities in both orders. Measure three-second turns, 100 ms cached reads and five-second save and load budgets. |
+| Platform | Pass repository gates and local Apple Silicon export and launch. Inspect hosted macOS arm64 and Windows x64 tests, import, export, smoke and both packages on the implementation revision. |
+
+Research verification is pending. Recruitment and supply remain open.
 
 ## Edge cases and failure handling
 

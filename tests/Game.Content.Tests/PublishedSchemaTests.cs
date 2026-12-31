@@ -113,6 +113,7 @@ public sealed class PublishedSchemaTests
                 ("character_world", "#/$defs/characterWorldData"),
                 ("family_definition", "#/$defs/namedCharacterDefinitionData"),
                 ("household_definition", "#/$defs/namedCharacterDefinitionData"),
+                ("progression_catalog", "#/$defs/progressionCatalogV1"),
             ],
             discriminators);
 

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "schemaVersion": 1,
+      "id": "progression_catalog:fictional/river",
+      "recordType": "progression_catalog",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:river/archives",
+        "loc:river/canals",
+        "loc:river/drill",
+        "loc:river/ferry",
+        "loc:river/levies",
+        "loc:river/stewards"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 1,
+        "nodes": [
+          {
+            "nodeId": "research:river/ferry",
+            "nameKey": "loc:river/ferry",
+            "archetypeId": "archetype:river/boatmen",
+            "track": "legacy",
+            "sessionsRequired": 1,
+            "earliestYear": 191,
+            "requiredFacility": null,
+            "prerequisites": [],
+            "unlocks": [
+              { "kind": "tradition", "id": "tradition:river/ferry_service" }
+            ]
+          },
+          {
+            "nodeId": "research:river/archives",
+            "nameKey": "loc:river/archives",
+            "archetypeId": "archetype:river/boatmen",
+            "track": "legacy",
+            "sessionsRequired": 2,
+            "earliestYear": 191,
+            "requiredFacility": null,
+            "prerequisites": ["research:river/ferry"],
+            "unlocks": [
+              { "kind": "perk", "id": "perk:river/chart_reading" }
+            ]
+          },
+          {
+            "nodeId": "research:river/stewards",
+            "nameKey": "loc:river/stewards",
+            "archetypeId": "archetype:river/boatmen",
+            "track": "legacy",
+            "sessionsRequired": 2,
+            "earliestYear": 191,
+            "requiredFacility": null,
+            "prerequisites": ["research:river/ferry"],
+            "unlocks": [
+              { "kind": "perk", "id": "perk:river/toll_collector" }
+            ]
+          },
+          {
+            "nodeId": "research:river/canals",
+            "nameKey": "loc:river/canals",
+            "archetypeId": "archetype:river/district",
+            "track": "institutional",
+            "sessionsRequired": 2,
+            "earliestYear": 191,
+            "requiredFacility": "countyOffice",
+            "prerequisites": [],
+            "unlocks": [
+              { "kind": "building", "id": "building:works/irrigation" },
+              { "kind": "institution", "id": "institution:river/water_office" },
+              { "kind": "technology", "id": "technology:river/sluice" }
+            ]
+          },
+          {
+            "nodeId": "research:river/levies",
+            "nameKey": "loc:river/levies",
+            "archetypeId": "archetype:river/district",
+            "track": "institutional",
+            "sessionsRequired": 1,
+            "earliestYear": 191,
+            "requiredFacility": "countyOffice",
+            "prerequisites": ["research:river/canals"],
+            "unlocks": [
+              { "kind": "policy", "id": "policy:river/patrol" },
+              { "kind": "unit", "id": "unit:river/guard" }
+            ]
+          },
+          {
+            "nodeId": "research:river/drill",
+            "nameKey": "loc:river/drill",
+            "archetypeId": "archetype:river/district",
+            "track": "institutional",
+            "sessionsRequired": 3,
+            "earliestYear": 192,
+            "requiredFacility": "irrigation",
+            "prerequisites": ["research:river/canals"],
+            "unlocks": [
+              { "kind": "doctrine", "id": "doctrine:river/ford_defense" },
+              { "kind": "equipment", "id": "equipment:river/long_spear" },
+              { "kind": "formation", "id": "formation:river/bank_line" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -20,7 +20,7 @@ public sealed class CrisisPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"crisis_checksum={forward.Value}");
-        Assert.Equal("2baa98fcc5fadfadd345d67340d2e9cbf29706c61ade4117e0675b1b46c2a5c8", forward.Value);
+        Assert.Equal("ad21ee021d6b02d49e92e122c3b72c51c160d3dc5516a5810fbb0d8b82f8c738", forward.Value);
     }
 
     private SimulationChecksum Run(WorldSnapshot initial, bool reverse)

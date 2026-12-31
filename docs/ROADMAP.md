@@ -197,6 +197,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 43. Complete — SP-06C civil administration is accepted at `d9404ecaf61580c982808bcf30469056300df61a`. Each hosted job passed 2,158 tests, import, native export and launch. Both downloaded packages passed inspection.
 44. Complete — SP-06D construction and institutions are accepted at `441de5339400941d351a5746bccd16e0412d071d`. Each hosted job passed 2,250 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Four of seven criteria are met. The next workstream covers family legacy, faction and subfaction research graphs and typed unlocks. SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Four of seven criteria are met. [SP-06E family legacy and institutional research](PROGRESSION.md) is under verification. SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

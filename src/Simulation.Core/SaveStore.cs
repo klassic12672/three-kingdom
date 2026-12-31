@@ -241,6 +241,7 @@ public sealed class SaveStore
             restored.Economy.ValidateDiagnostics(envelope);
             restored.Administration.ValidateDiagnostics(envelope);
             restored.Construction.ValidateDiagnostics(envelope);
+            restored.Progression.ValidateDiagnostics(envelope);
         }
         catch (SimulationValidationException exception)
         {

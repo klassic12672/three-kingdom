@@ -55,6 +55,7 @@ public sealed partial class ConstructionWorldState : IAuthoritativeConstructionQ
         this.world = world;
         Require(snapshot is { ContractVersion: ConstructionSystem.Version, Sites: not null, Decisions: not null, AvailabilityChanges: not null },
             "Missing or unsupported construction register.");
+        authority = new(world, snapshot.Started);
         if (snapshot.Sites.Count == 0)
         {
             Require(snapshot.Started is null && snapshot.Decisions.Count == 0 && snapshot.AvailabilityChanges.Count == 0, "An empty register cannot have projects.");
@@ -71,7 +72,7 @@ public sealed partial class ConstructionWorldState : IAuthoritativeConstructionQ
             == turns / 2 * 7 + turns % 2 * start.Value.DaysInCurrentTurn, "Invalid construction start date.");
         Require(snapshot.Sites.All(s => s is { Existing: not null }), "Missing construction site.");
         opening = (snapshot with { Decisions = [], AvailabilityChanges = [] }).Canonicalize();
-        RestoreAvailability(snapshot.AvailabilityChanges);
+        authority.RestoreAvailability(snapshot.AvailabilityChanges);
         foreach (var definition in opening.Sites)
         {
             var id = definition.LocalityId;
@@ -90,7 +91,7 @@ public sealed partial class ConstructionWorldState : IAuthoritativeConstructionQ
     public LocalConstruction? GetLocality(EntityId localityId) => sites.GetValueOrDefault(localityId)?.State;
 
     public ConstructionWorldSnapshot CaptureSnapshot() =>
-        opening.Canonicalize() with { Decisions = decisions.ToArray(), AvailabilityChanges = changes.ToArray() };
+        opening.Canonicalize() with { Decisions = decisions.ToArray(), AvailabilityChanges = authority.Changes.ToArray() };
 
     internal bool EnabledAt(CampaignCalendar period) => opening.Started is { } start && period.TurnIndex >= start.TurnIndex;
 

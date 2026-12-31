@@ -115,7 +115,7 @@ public sealed partial class ConstructionWorldState
     {
         Opening = opening.Started == period ? opening : null,
         Orders = decisions.Skip(sealedCount).ToArray(),
-        Authority = changes.Skip(sealedChanges).TakeWhile(c => c.Date.DaysSince(period.Date) < period.DaysInCurrentTurn).ToArray(),
+        Authority = authority.Changes.Skip(sealedChanges).TakeWhile(c => c.Date.DaysSince(period.Date) < period.DaysInCurrentTurn).ToArray(),
         Sites = results,
     };
 
@@ -125,6 +125,6 @@ public sealed partial class ConstructionWorldState
         var date = period.Date.AddDays(period.DaysInCurrentTurn - 1);
         foreach (var result in results) sites[result.LocalityId].Replace(result, date);
         sealedCount = decisions.Count;
-        while (sealedChanges < changes.Count && changes[sealedChanges].Date.CompareTo(date) <= 0) sealedChanges++;
+        while (sealedChanges < authority.Changes.Count && authority.Changes[sealedChanges].Date.CompareTo(date) <= 0) sealedChanges++;
     }
 }

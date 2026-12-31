@@ -77,6 +77,7 @@ public sealed class SaveSchemaRegistry
             new SaveMigrationV38ToV39(),
             new SaveMigrationV39ToV40(),
             new SaveMigrationV40ToV41(),
+            new SaveMigrationV41ToV42(),
         ]).ToArray();
         if (registered.Any(item => item.ToSchemaVersion != item.FromSchemaVersion + 1))
         {
@@ -146,7 +147,7 @@ public sealed class SaveSchemaRegistry
 
     internal static void ValidateHistoricalSourceChecksum(JsonObject source, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 40)
+        if (schemaVersion is < 1 or > 41)
         {
             throw new SaveCompatibilityException($"Save schema {schemaVersion} has no historical checksum contract.");
         }
@@ -209,9 +210,14 @@ public sealed class SaveSchemaRegistry
             throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 40 administration data.");
         }
 
-        if (ContainsConstructionData(source))
+        if (schemaVersion < 41 && ContainsConstructionData(source))
         {
             throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 41 construction data.");
+        }
+
+        if (ContainsProgressionData(source))
+        {
+            throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 42 progression data.");
         }
 
         ValidateHistoricalSourceShape(source, schemaVersion);
@@ -361,6 +367,19 @@ public sealed class SaveSchemaRegistry
         };
         successions["campaignContinuity"] = null;
     }
+
+    private static bool ContainsProgressionData(JsonNode? node) => node switch
+    {
+        JsonObject obj => obj.ContainsKey("progression") || obj.ContainsKey("archetypeId")
+            || obj.ContainsKey("sessionsRequired") || obj.ContainsKey("unlocked")
+            || IsSystemId(obj, ProgressionSystem.SystemId)
+            || obj["$type"]?.GetValue<string>() is ProgressionSystem.CommandType or ProgressionSystem.EventType
+            || obj["commandType"]?.GetValue<string>() == ProgressionSystem.CommandType
+            || obj["eventType"]?.GetValue<string>() == ProgressionSystem.EventType
+            || obj.Any(entry => ContainsProgressionData(entry.Value)),
+        JsonArray array => array.Any(ContainsProgressionData),
+        _ => false,
+    };
 
     private static bool ContainsConstructionData(JsonNode? node) => node switch
     {
@@ -625,9 +644,13 @@ public sealed class SaveSchemaRegistry
         {
             ValidateEconomyShape(snapshot, systemVersions);
         }
-        if (schemaVersion == 40)
+        if (schemaVersion >= 40)
         {
             ValidateAdministrationShape(snapshot, systemVersions);
+        }
+        if (schemaVersion == 41)
+        {
+            ValidateConstructionShape(snapshot, systemVersions);
         }
 
         if (schemaVersion < 25
@@ -749,7 +772,7 @@ public sealed class SaveSchemaRegistry
                     $"Save schema 27 requires exactly one '{CharacterSuccessionSystem.SystemId}@3' system-version registration.");
             }
         }
-        else if (schemaVersion is >= 28 and <= 40)
+        else if (schemaVersion is >= 28 and <= 41)
         {
             JsonObject characterSuccessions = RequireHistoricalObject(
                 snapshot,
@@ -855,7 +878,7 @@ public sealed class SaveSchemaRegistry
                 $"Schema {schemaVersion} unexpectedly contains schema 10 character-marriage data.");
         }
 
-        if (schemaVersion is >= 10 and <= 40)
+        if (schemaVersion is >= 10 and <= 41)
         {
             ValidateCharacterMarriageSnapshotShape(
                 RequireHistoricalObject(
@@ -1502,6 +1525,22 @@ public sealed class SaveSchemaRegistry
         }
     }
 
+    private static void ValidateConstructionShape(JsonObject snapshot, IEnumerable<JsonObject> systemVersions)
+    {
+        if (snapshot["construction"] is not JsonObject works
+            || !HasInt(works, "contractVersion") || works["contractVersion"]!.GetValue<int>() != ConstructionSystem.Version
+            || !works.ContainsKey("started") || !IsObjectArray(works["sites"]) || !IsObjectArray(works["decisions"])
+            || !IsObjectArray(works["availabilityChanges"])
+            || (works["started"] is not null && !HasEconomicCalendar(works["started"]))
+            || works["sites"]!.AsArray().Any(s => s!["existing"] is not JsonArray)
+            || works["decisions"]!.AsArray().Any(d => d!["request"] is not JsonObject)
+            || systemVersions.Count(v => IsSystemId(v, ConstructionSystem.SystemId)) != 1
+            || !systemVersions.Any(v => IsSystemVersion(v, ConstructionSystem.SystemId, ConstructionSystem.Version)))
+        {
+            throw new SaveCompatibilityException("Save requires a complete construction register and one supported system.");
+        }
+    }
+
     private static void ValidateCurrentSaveShape(JsonObject source)
     {
         string[] requiredEnvelopeArrays =
@@ -1603,17 +1642,21 @@ public sealed class SaveSchemaRegistry
         ValidatePopulationShape(snapshot, systemVersions.OfType<JsonObject>());
         ValidateEconomyShape(snapshot, systemVersions.OfType<JsonObject>());
         ValidateAdministrationShape(snapshot, systemVersions.OfType<JsonObject>());
-        if (snapshot["construction"] is not JsonObject works
-            || !HasInt(works, "contractVersion") || works["contractVersion"]!.GetValue<int>() != ConstructionSystem.Version
-            || !works.ContainsKey("started") || !IsObjectArray(works["sites"]) || !IsObjectArray(works["decisions"])
-            || !IsObjectArray(works["availabilityChanges"])
-            || (works["started"] is not null && !HasEconomicCalendar(works["started"]))
-            || works["sites"]!.AsArray().Any(s => s!["existing"] is not JsonArray)
-            || works["decisions"]!.AsArray().Any(d => d!["request"] is not JsonObject)
-            || systemVersions.OfType<JsonObject>().Count(v => IsSystemId(v, ConstructionSystem.SystemId)) != 1
-            || !systemVersions.OfType<JsonObject>().Any(v => IsSystemVersion(v, ConstructionSystem.SystemId, ConstructionSystem.Version)))
+        ValidateConstructionShape(snapshot, systemVersions.OfType<JsonObject>());
+        if (snapshot["progression"] is not JsonObject study
+            || !HasInt(study, "contractVersion") || study["contractVersion"]!.GetValue<int>() != ProgressionSystem.Version
+            || !study.ContainsKey("started") || (study["started"] is not null && !HasEconomicCalendar(study["started"]))
+            || study["catalog"] is not JsonObject catalog || !HasInt(catalog, "contractVersion")
+            || catalog["contractVersion"]!.GetValue<int>() != ProgressionSystem.Version
+            || !IsObjectArray(catalog["nodes"]) || catalog["nodes"]!.AsArray().Any(n =>
+                n!["prerequisites"] is not JsonArray || !IsObjectArray(n["unlocks"]))
+            || !IsObjectArray(study["owners"]) || !IsObjectArray(study["availabilityChanges"])
+            || !IsObjectArray(study["decisions"]) || study["decisions"]!.AsArray().Any(d =>
+                d!["request"] is not JsonObject || !IsObjectArray(d["unlocked"]))
+            || systemVersions.OfType<JsonObject>().Count(v => IsSystemId(v, ProgressionSystem.SystemId)) != 1
+            || !systemVersions.OfType<JsonObject>().Any(v => IsSystemVersion(v, ProgressionSystem.SystemId, ProgressionSystem.Version)))
         {
-            throw new SaveCompatibilityException("Current save requires a complete construction register and one supported system.");
+            throw new SaveCompatibilityException("Current save requires a complete progression register and one supported system.");
         }
 
         if (!systemVersions.Any(IsCurrentRelationshipSystemVersion))
@@ -7901,6 +7944,27 @@ public sealed class SaveMigrationV40ToV41 : ISaveMigration
             new SystemVersion(ConstructionSystem.SystemId, ConstructionSystem.Version), CanonicalJson.Options));
         var migrated = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)
             ?? throw new SaveCompatibilityException("Migrated schema 41 snapshot is empty.");
+        source["checksum"] = SimulationChecksum.ComputeForSaveSchema(migrated, ToSchemaVersion).Value;
+        source["schemaVersion"] = ToSchemaVersion;
+        return source;
+    }
+}
+
+public sealed class SaveMigrationV41ToV42 : ISaveMigration
+{
+    public int FromSchemaVersion => 41;
+
+    public int ToSchemaVersion => 42;
+
+    public JsonObject Migrate(JsonObject source)
+    {
+        SaveSchemaRegistry.ValidateHistoricalSourceChecksum(source, FromSchemaVersion);
+        var snapshot = source["snapshot"]!.AsObject();
+        snapshot["progression"] = JsonSerializer.SerializeToNode(ProgressionWorldSnapshot.Empty, CanonicalJson.Options);
+        snapshot["systemVersions"]!.AsArray().Add(JsonSerializer.SerializeToNode(
+            new SystemVersion(ProgressionSystem.SystemId, ProgressionSystem.Version), CanonicalJson.Options));
+        var migrated = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)
+            ?? throw new SaveCompatibilityException("Migrated schema 42 snapshot is empty.");
         source["checksum"] = SimulationChecksum.Compute(migrated).Value;
         source["schemaVersion"] = ToSchemaVersion;
         return source;

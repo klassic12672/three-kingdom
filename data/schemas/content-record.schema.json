@@ -44,6 +44,10 @@
           {
             "if": { "properties": { "recordType": { "const": "character_identity_definition" } }, "required": ["recordType"] },
             "then": { "properties": { "data": { "$ref": "#/$defs/characterIdentityDefinitionData" } } }
+          },
+          {
+            "if": { "properties": { "recordType": { "const": "progression_catalog" } }, "required": ["recordType"] },
+            "then": { "properties": { "id": { "pattern": "^progression_catalog:" }, "data": { "$ref": "#/$defs/progressionCatalogV1" } } }
           }
         ]
       }
@@ -65,6 +69,50 @@
       "type": "array",
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/entityId" }
+    },
+    "progressionCatalogV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "nodes"],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "nodes": { "type": "array", "minItems": 1, "maxItems": 1024, "items": { "$ref": "#/$defs/researchNodeV1" } }
+      }
+    },
+    "researchNodeV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodeId", "nameKey", "archetypeId", "track", "sessionsRequired", "earliestYear", "requiredFacility", "prerequisites", "unlocks"],
+      "properties": {
+        "nodeId": { "$ref": "#/$defs/entityId", "pattern": "^research:" },
+        "nameKey": { "$ref": "#/$defs/entityId", "pattern": "^loc:" },
+        "archetypeId": { "$ref": "#/$defs/entityId", "pattern": "^archetype:" },
+        "track": { "enum": ["legacy", "institutional"] },
+        "sessionsRequired": { "type": "integer", "minimum": 1, "maximum": 104 },
+        "earliestYear": { "type": "integer", "minimum": 1, "maximum": 9999 },
+        "requiredFacility": { "enum": [null, "countyOffice", "irrigation", "marketHall"] },
+        "prerequisites": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/entityId", "pattern": "^research:" }
+        },
+        "unlocks": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": { "enum": ["technology", "institution", "building", "policy", "doctrine", "perk", "tradition", "formation", "unit", "equipment"] },
+              "id": { "$ref": "#/$defs/entityId" }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "track": { "const": "legacy" } } },
+      "then": { "properties": { "requiredFacility": { "type": "null" } } }
     },
     "campaignDate": {
       "type": "object",

@@ -2122,6 +2122,11 @@ public sealed class CharacterWorldState : IAuthoritativeCharacterWorldQuery
             state.MemberIds.ToArray());
     }
 
+    internal bool HasFamily(EntityId id) => familyStates.ContainsKey(id);
+
+    internal static bool IsAdultAt(CampaignDate birthDate, CampaignDate date) =>
+        CalculateAge(birthDate, date) >= AdultAge;
+
     private static int CalculateAge(CampaignDate birthDate, CampaignDate currentDate)
     {
         int age = currentDate.Year - birthDate.Year;

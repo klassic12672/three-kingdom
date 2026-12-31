@@ -51,6 +51,7 @@ public sealed record CommandValidationResult(bool IsValid, IReadOnlyList<Validat
 [JsonDerivedType(typeof(EconomyCloseCommandPayload), EconomySystem.CloseCommand)]
 [JsonDerivedType(typeof(AdministrationCommandPayload), AdministrationSystem.CommandType)]
 [JsonDerivedType(typeof(ConstructionCommandPayload), ConstructionSystem.CommandType)]
+[JsonDerivedType(typeof(StudyCommandPayload), ProgressionSystem.CommandType)]
 public interface ICampaignCommandPayload;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
@@ -87,6 +88,7 @@ public interface ICampaignCommandPayload;
 [JsonDerivedType(typeof(EconomyClosedEventPayload), EconomySystem.CloseEvent)]
 [JsonDerivedType(typeof(AdministrationDecidedEventPayload), AdministrationSystem.EventType)]
 [JsonDerivedType(typeof(ConstructionDecidedEventPayload), ConstructionSystem.EventType)]
+[JsonDerivedType(typeof(ResearchAdvancedEventPayload), ProgressionSystem.EventType)]
 public interface ICampaignEventPayload;
 
 public sealed record AdjustResourcesCommandPayload(EntityId Target, long PeopleDelta, long FoodDelta, long GoldDelta)
@@ -127,6 +129,7 @@ public sealed record CampaignCommand(
         RetreatOrderPayload => "retreat_order.v1",
         SupplyOrderPayload => "supply_order.v1",
         ChangeControlCommandPayload => "change_control.v1",
+        StudyCommandPayload => ProgressionSystem.CommandType,
         ConstructionCommandPayload => ConstructionSystem.CommandType,
         AdministrationCommandPayload => AdministrationSystem.CommandType,
         EconomicPolicyCommandPayload => EconomySystem.PolicyCommand,
@@ -193,6 +196,7 @@ public sealed record CampaignEvent(
         SupplyTransferredEventPayload => "supply_transferred.v1",
         SupplyProducedEventPayload => "supply_produced.v1",
         ArmySupplyConsumedEventPayload => "army_supply_consumed.v1",
+        ResearchAdvancedEventPayload => ProgressionSystem.EventType,
         ConstructionDecidedEventPayload => ConstructionSystem.EventType,
         AdministrationDecidedEventPayload => AdministrationSystem.EventType,
         EconomicPolicySetEventPayload => EconomySystem.PolicyEvent,
@@ -320,4 +324,6 @@ public sealed record WorldSnapshot(
     public AdministrationWorldSnapshot Administration { get; init; } = AdministrationWorldSnapshot.Empty;
 
     public ConstructionWorldSnapshot Construction { get; init; } = ConstructionWorldSnapshot.Empty;
+
+    public ProgressionWorldSnapshot Progression { get; init; } = ProgressionWorldSnapshot.Empty;
 }

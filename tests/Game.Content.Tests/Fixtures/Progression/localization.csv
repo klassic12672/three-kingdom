@@ -1,0 +1,13 @@
+key,locale,text,context,variables,review_state,source_content_ids,release_marked
+loc:river/archives,ko-KR,수로도 전승,Research,,draft,progression_catalog:fictional/river,false
+loc:river/archives,en-US,Passing Down River Charts,Research,,draft,progression_catalog:fictional/river,false
+loc:river/canals,ko-KR,관개 수로,Research,,draft,progression_catalog:fictional/river,false
+loc:river/canals,en-US,Irrigation Canals,Research,,draft,progression_catalog:fictional/river,false
+loc:river/drill,ko-KR,여울 방어 훈련,Research,,draft,progression_catalog:fictional/river,false
+loc:river/drill,en-US,Ford Defense Drills,Research,,draft,progression_catalog:fictional/river,false
+loc:river/ferry,ko-KR,나루터 가업,Research,,draft,progression_catalog:fictional/river,false
+loc:river/ferry,en-US,Family Ferry,Research,,draft,progression_catalog:fictional/river,false
+loc:river/levies,ko-KR,수로 순찰,Research,,draft,progression_catalog:fictional/river,false
+loc:river/levies,en-US,Canal Patrols,Research,,draft,progression_catalog:fictional/river,false
+loc:river/stewards,ko-KR,나룻삯 관리,Research,,draft,progression_catalog:fictional/river,false
+loc:river/stewards,en-US,Ferry Toll Collection,Research,,draft,progression_catalog:fictional/river,false

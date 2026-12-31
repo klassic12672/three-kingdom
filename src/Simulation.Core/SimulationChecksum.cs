@@ -18,7 +18,7 @@ public readonly record struct SimulationChecksum(string Value)
 
     internal static SimulationChecksum ComputeForSaveSchema(WorldSnapshot snapshot, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 40)
+        if (schemaVersion is < 1 or > 41)
         {
             throw new ArgumentOutOfRangeException(nameof(schemaVersion));
         }
@@ -70,7 +70,12 @@ public readonly record struct SimulationChecksum(string Value)
         // Schema 38 predates fiscal policies and the aggregate economic close.
         // Schema 39 predates delegated administration and land revenue grants.
         // Schema 40 predates construction orders and maintained institutions.
-        canonical.Remove("construction");
+        // Schema 41 predates family legacy and institutional research.
+        canonical.Remove("progression");
+        if (schemaVersion < 41)
+        {
+            canonical.Remove("construction");
+        }
         if (schemaVersion < 40)
         {
             canonical.Remove("administration");
@@ -417,7 +422,8 @@ public readonly record struct SimulationChecksum(string Value)
             }
 
             string? systemId = version["systemId"]?.GetValue<string>();
-            if (StringComparer.Ordinal.Equals(systemId, ConstructionSystem.SystemId)
+            if (StringComparer.Ordinal.Equals(systemId, ProgressionSystem.SystemId)
+                || (schemaVersion < 41 && StringComparer.Ordinal.Equals(systemId, ConstructionSystem.SystemId))
                 || (schemaVersion < 40 && StringComparer.Ordinal.Equals(systemId, AdministrationSystem.SystemId))
                 || (schemaVersion < 39 && StringComparer.Ordinal.Equals(systemId, EconomySystem.SystemId))
                 || (schemaVersion < 38 && StringComparer.Ordinal.Equals(systemId, PopulationSystem.SystemId))
@@ -548,6 +554,7 @@ public readonly record struct SimulationChecksum(string Value)
         Economy = snapshot.Economy.Canonicalize(),
         Administration = snapshot.Administration.Canonicalize(),
         Construction = snapshot.Construction.Canonicalize(),
+        Progression = snapshot.Progression.Canonicalize(),
     };
 
     private static RelationshipWorldSnapshot CanonicalizeRelationships(RelationshipWorldSnapshot snapshot) =>

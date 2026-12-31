@@ -192,6 +192,8 @@ public sealed partial class EconomyWorldState
             : assessments.Count > 0
                 ? new { Economy = canonical, Administration = world.Administration.Receipt(assessments, period) }
                 : canonical;
+        if (world.Progression.Receipt(period) is { } study)
+            ledger = new { Accounts = ledger, Progression = study };
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(ledger, CanonicalJson.Options);
         string digest = Convert.ToHexStringLower(SHA256.HashData(bytes));
         return new(result, balances, assessments, works, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
@@ -226,6 +228,7 @@ public sealed partial class EconomyWorldState
         foreach (var entry in batch.Assessments) world.Administration.CommitRevenue(entry);
         if (batch.Assessments.Count > 0) world.Administration.SealPeriod();
         if (batch.Works.Count > 0) world.Construction.Commit(batch.Works);
+        world.Progression.SealPeriod(receipt.Period);
         civilianTraffic.Clear();
         treasury.Clear();
         foreach (var (id, balance) in batch.Balances) treasury.Add(id, balance);

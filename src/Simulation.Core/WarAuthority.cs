@@ -34,6 +34,21 @@ public sealed partial class CrisisWorldState
         cases.Values.Any(c => c.Status == CrisisStatus.Independent && c.Plan.SubfactionId == bloc
             && c.NewControllerId == faction);
 
+    // A revolt cuts access to the parent's institutions. Recognition may
+    // establish a new institutional sponsor without copying either graph.
+    internal EntityId? ResearchSponsor(SubfactionState bloc, WarMoment? when)
+    {
+        foreach (var step in decisions.AsEnumerable().Reverse())
+        {
+            var c = step.Result;
+            if (c.Plan.SubfactionId != bloc.SubfactionId || !Earlier(step, when)) continue;
+            if (c.Status == CrisisStatus.Independent) return c.NewControllerId;
+            if (c.Status == CrisisStatus.Suppressed) return bloc.ParentFactionId;
+            if (c.Status == CrisisStatus.Revolt) return null;
+        }
+        return bloc.ParentFactionId;
+    }
+
     internal bool WasExecutive(EntityId faction, EntityId actor) =>
         politics.GetFaction(faction)?.LeaderCharacterId == actor || WarExecutive(faction, null) == actor
         || executives.TryGetValue(faction, out var history) && history.Any(entry => entry.Executive == actor);
