@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 40 adds the empty administration register and its system registration to canonical state.
-        Assert.Equal("096a5430b91ffd35fd351dc6948a99e1f4eaa5d6d43f6755d8f800da3cf1497b", result.Checksum.Value);
+        // Schema 41 adds the empty construction register and its system registration to canonical state.
+        Assert.Equal("55ba277158b756bb0031e331aa81a50b547755785531fafa65e54d0768bd2146", result.Checksum.Value);
     }
 
     [Theory]

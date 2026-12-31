@@ -61,6 +61,8 @@ public sealed class CampaignSimulation
             SupplyOrderPayload s => s.FactionId.IsValid && s.SourceStopId.IsValid && s.DestinationStopId.IsValid
                 && s.RouteIds is not null && s.RouteIds.All(id => id.IsValid),
             EconomyCloseCommandPayload close => close.Period.Date.IsValid,
+            ConstructionCommandPayload c => c.FactionId.IsValid && c.LocalityId.IsValid
+                && c.ProjectId is not { IsValid: false },
             AdministrationCommandPayload a => a.FactionId.IsValid && a.LocalityId.IsValid
                 && a.NomineeId is not { IsValid: false },
             EconomicPolicyCommandPayload policy => policy.LocalityId.IsValid && policy.FactionId.IsValid,
@@ -83,7 +85,8 @@ public sealed class CampaignSimulation
         }
 
         if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)
-            || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload or AdministrationDecidedEventPayload))
+            || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload
+                or AdministrationDecidedEventPayload or ConstructionDecidedEventPayload))
         {
             throw new SimulationValidationException("An unregistered background result cannot change a census seat.");
         }
@@ -299,6 +302,16 @@ public sealed class CampaignSimulation
                 break;
             case EconomyCloseCommandPayload:
                 issues.Add(new("system_generated_command", "Economic periods close automatically."));
+                break;
+            case ConstructionCommandPayload construction:
+                try
+                {
+                    _ = World.Construction.Plan(command, construction);
+                }
+                catch (SimulationValidationException)
+                {
+                    issues.Add(new("invalid_construction", "This public works order is unavailable."));
+                }
                 break;
             case AdministrationCommandPayload administration:
                 try
@@ -971,6 +984,19 @@ public sealed class CampaignSimulation
                     payload = World.Economy.PlanClose(close);
                     affected = World.Economy.AffectedLocalities();
                     break;
+                case ConstructionCommandPayload construction:
+                    try
+                    {
+                        var decision = World.Construction.Plan(command, construction);
+                        payload = decision;
+                        affected = ConstructionWorldState.AffectedIds(decision);
+                    }
+                    catch (SimulationValidationException)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", "The construction order is no longer valid.");
+                        affected = [];
+                    }
+                    break;
                 case AdministrationCommandPayload administration:
                     try
                     {
@@ -1520,6 +1546,7 @@ public sealed class CampaignSimulation
             or PopulationCommandPayload
             or EconomicPolicyCommandPayload
             or AdministrationCommandPayload
+            or ConstructionCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1533,6 +1560,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is ConstructionCommandPayload)
+        {
+            return ConstructionSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is AdministrationCommandPayload)
         {
             return AdministrationSystem.EventId(command.IssuedDate, command.CommandId);

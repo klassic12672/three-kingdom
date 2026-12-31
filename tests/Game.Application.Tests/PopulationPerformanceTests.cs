@@ -22,7 +22,7 @@ public sealed class PopulationPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"population_checksum={forward.Value}");
-        Assert.Equal("5bc1dda7ba306e2b4566846ef52954c0dff37b214e04eeba98966566af55a05f", forward.Value);
+        Assert.Equal("6046e0cb5dbfce4988671a9e90b8c1fef3e06742959f494f66de2d019f979659", forward.Value);
     }
 
     private SimulationChecksum Run(WorldSnapshot initial, bool reverse)

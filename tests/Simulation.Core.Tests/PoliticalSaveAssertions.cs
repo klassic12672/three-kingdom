@@ -18,6 +18,17 @@ internal static class PoliticalSaveAssertions
         AddPopulation(expectedSnapshot);
         AddEconomy(expectedSnapshot);
         AddAdministration(expectedSnapshot);
+        AddConstruction(expectedSnapshot);
+    }
+
+    internal static void AddConstruction(JsonObject snapshot)
+    {
+        snapshot["construction"] = JsonSerializer.SerializeToNode(ConstructionWorldSnapshot.Empty, SimulationJson.CreateOptions());
+        snapshot["systemVersions"]!.AsArray().Add(new JsonObject
+        {
+            ["systemId"] = ConstructionSystem.SystemId,
+            ["version"] = ConstructionSystem.Version,
+        });
     }
 
     internal static void AddAdministration(JsonObject snapshot)
@@ -134,6 +145,17 @@ internal static class PoliticalSaveAssertions
 
     internal static void ProjectBeforePolitics(JsonObject snapshot)
     {
+        Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(ConstructionWorldSnapshot.Empty,
+            SimulationJson.CreateOptions()), snapshot["construction"]));
+        snapshot.Remove("construction");
+        var versionsBeforeConstruction = snapshot["systemVersions"]!.AsArray();
+        var construction = versionsBeforeConstruction.SingleOrDefault(v => v?["systemId"]?.GetValue<string>() == ConstructionSystem.SystemId);
+        if (construction is not null)
+        {
+            Assert.Equal(ConstructionSystem.Version, construction["version"]!.GetValue<int>());
+            versionsBeforeConstruction.Remove(construction);
+        }
+
         Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(AdministrationWorldSnapshot.Empty,
             SimulationJson.CreateOptions()), snapshot["administration"]));
         snapshot.Remove("administration");

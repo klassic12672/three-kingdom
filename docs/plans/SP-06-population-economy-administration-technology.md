@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active |
+| Status | Active — SP-06D verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
@@ -113,7 +113,21 @@ The third workstream adds [civil appointments, delegated taxation and land reven
 
 [SP-06C verification](../evidence/SP-06C-EXACT-SHA-d9404ec.md) passed at `d9404ecaf61580c982808bcf30469056300df61a` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 4 is met. An officer or bloc can retain and invest real tax revenue. Revocation changes cooperation and future receipts. Inheriting an estate requires separate confirmation of a hereditary grant.
 
-The next workstream covers construction, prerequisites, maintenance, damage and capture of institutions. Recruitment and progression remain open.
+## SP-06D construction and institutions
+
+The fourth workstream connects [public works and maintained institutions](../CONSTRUCTION.md) to civil authority, local production, road access and military control. It targets criterion 3 at participating M2 sites.
+
+| Gate | Required evidence |
+|---|---|
+| Decisions | Check explicit location suitability, executive permission, prerequisites, queue priority, cancellation, partial work and commissioning. |
+| Resource costs | Reserve food, charge each worker-day once and reconcile maintenance, stores, farm labor, skilled labor, output and taxes over three- and four-day turns. |
+| Usable value | Compare a serving officer with a vacancy, low acceptance with local investment, cultivated land with and without irrigation and a working market with a missing or disconnected partner. |
+| Damage and control | Check missed maintenance, an actual wartime transfer, both peace outcomes, recovery of the same building, reauthorization and preserved projects. |
+| Information and saves | Verify role restrictions, prior fiscal receipts, the exact schema-40 input, pending authority before and after a coup or capture, rejection of altered work and backup recovery. |
+| Performance | Exercise 1,160 sites, 200 administrators and 600 projects with reversed inputs. Measure three-second turns, cached reports below 100 ms and save and load below five seconds on the local Mac. |
+| Platform | Run repository gates, native Apple Silicon export and smoke, hosted Mac and Windows tests, import, export, launch and inspection of both downloads at the implementation revision. |
+
+The following workstream covers family legacy, faction and subfaction research graphs and typed unlocks. Recruitment and progression remain open.
 
 ## Edge cases and failure handling
 

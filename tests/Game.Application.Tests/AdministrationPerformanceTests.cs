@@ -31,7 +31,7 @@ public sealed class AdministrationPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"administration_checksum={forward.Value}");
-        Assert.Equal("380088346d18c2e8b3a04e0fb83dc7eddb3be79ed2c5b2796d18e90c9b7a6b51", forward.Value);
+        Assert.Equal("a81c5a2f9effa06d7352dd1da2fd9a185ce5bad2c0544dc9b88b1cd0bbdc0597", forward.Value);
     }
 
     private SimulationChecksum Run(WorldSnapshot initial, bool reverse)

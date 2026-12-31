@@ -60,6 +60,8 @@ internal sealed class TestWorldQuery : IWorldQuery
 
     public IAuthoritativeAdministrationQuery Administration => throw new NotSupportedException();
 
+    public IAuthoritativeConstructionQuery Construction => throw new NotSupportedException();
+
     public bool TryGetEntity(
         EntityId id,
         [NotNullWhen(true)] out SyntheticEntitySnapshot? entity)

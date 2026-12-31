@@ -24,6 +24,7 @@ public sealed partial class AdministrationWorldState : IAuthoritativeAdministrat
         internal EntityId? Owner { get; set; } = owner;
         internal CivilMandate Mandate { get; set; } = new(site.LocalityId, 0, null, null, null, 0, VacancyReason.Direct);
         internal AdministrationStatement? Last { get; set; }
+        internal CampaignDate? AcceptedOn { get; set; }
         internal int LeakageCarry { get; set; }
         internal int ShareCarry { get; set; }
         internal List<(CivilMandate Mandate, PopulationSeat Seat, EntityId? Owner)> Prior { get; } = [];
@@ -134,6 +135,9 @@ public sealed partial class AdministrationWorldState : IAuthoritativeAdministrat
             return (appointment.CharacterId, EconomySystem.MaximumTaxPermille);
         return appointment.Delegated ? (appointment.CharacterId, AdministrationSystem.DelegatedTaxLimit) : (null, 0);
     }
+
+    internal CampaignDate? AppointmentStart(EntityId id) =>
+        offices.TryGetValue(id, out var office) && office.Mandate.Appointment is not null ? office.AcceptedOn : null;
 
     internal bool EnabledAt(CampaignCalendar period) => opening.Started is { } start && period.TurnIndex >= start.TurnIndex;
 

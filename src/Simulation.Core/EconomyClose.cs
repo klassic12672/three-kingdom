@@ -14,11 +14,13 @@ public sealed partial class EconomyWorldState
         public bool NeedsFractionalCover;
         public readonly long Cover => Demand + (NeedsFractionalCover ? 1 : 0);
         public EntityId? Vulnerable;
+        public LocalConstruction? Construction;
     }
 
     private sealed record Batch(
         LocalityEconomy[] Accounts, Dictionary<EntityId, long> Balances,
-        IReadOnlyList<AdministrationStatement> Assessments, EconomyClosedEventPayload Receipt);
+        IReadOnlyList<AdministrationStatement> Assessments, IReadOnlyList<LocalConstruction> Works,
+        EconomyClosedEventPayload Receipt);
 
     private readonly Dictionary<EntityId, long> civilianTraffic = [];
 
@@ -34,15 +36,8 @@ public sealed partial class EconomyWorldState
         var account = accounts[index];
         var site = account.Site;
         var inputs = world.Population.ProductionInputs(site.LocalityId);
-        long fields = Math.Min(site.FarmPlots, inputs.Registered);
-        long workshops = Math.Min(site.Workshops, inputs.Skilled);
         var (capacityFactor, acceptance) = world.Administration.Productivity(site.LocalityId, seat.LocalAcceptance, period);
-        int efficiency = Math.Max(0, Math.Min(inputs.Health, acceptance) - (seat.Occupied ? 250 : 0))
-            * capacityFactor / 1000;
-        long crop = fields * days * efficiency * (2_000 - account.TaxPermille) + account.HarvestRemainder;
-        long harvest = Math.Min(long.MaxValue - seat.Stores, crop / 2_000_000);
         Int128 needs = (Int128)inputs.People * days + account.DemandRemainder;
-
         long capacity = 0;
         int other = partners[index];
         if (other >= 0 && seat.ControllerId is EntityId owner && !seat.Occupied
@@ -50,20 +45,36 @@ public sealed partial class EconomyWorldState
         {
             capacity = world.Geography.CivilianCapacity(site.TradeRouteId!.Value, seat.StopId, seatIds[other], owner);
         }
+        long cover = inputs.People > 0 ? (long)((needs + 9) / 10) : 0;
+        var works = world.Construction.Calculate(site, period, seat, acceptance, cover, capacity > 0);
+        var spending = works?.LastStatement;
+        int labor = spending?.WorkerDays ?? 0;
+        long openingStock = seat.Stores - (spending?.Upkeep ?? 0) - (spending?.Materials ?? 0);
+        int plots = ConstructionWorldState.Operates(works, FacilityKind.Irrigation)
+            ? site.FarmPlots : (site.FarmPlots + 1) / 2;
+        // A crew takes one registered household and one of its skilled workers
+        // for exactly the days worked. Spare labor can still operate a workshop.
+        Int128 fieldLabor = (Int128)inputs.Registered * days - labor;
+        Int128 artisanLabor = (Int128)inputs.Skilled * days - labor;
+        long fieldDays = (long)Int128.Min(plots * days, fieldLabor);
+        long crafts = (long)Int128.Min(site.Workshops * days, artisanLabor);
+        int efficiency = Math.Max(0, Math.Min(inputs.Health, acceptance) - (seat.Occupied ? 250 : 0))
+            * capacityFactor / 1000;
+        long crop = fieldDays * efficiency * (2_000 - account.TaxPermille) + account.HarvestRemainder;
+        long harvest = Math.Min(long.MaxValue - openingStock, crop / 2_000_000);
+
         // Household movement gets first use. Each market can use at most half
         // of the remaining capacity. The rest can carry purchased relief grain.
         long traffic = site.TradeRouteId is EntityId road ? civilianTraffic.GetValueOrDefault(road) : 0;
         long remaining = Math.Max(0, capacity * days - traffic);
-        long offers = Math.Min(inputs.Registered, site.MarketStalls) + workshops;
-        long sales = Math.Min(remaining / 2, Math.Min(Math.Min(offers, site.MarketStalls), capacity / 2) * days);
-        long tax = sales * account.TaxPermille + account.TaxRemainder;
+        long offers = (long)Int128.Min(fieldLabor + crafts, site.MarketStalls * days);
+        long sales = Math.Min(remaining / 2, Math.Min(offers, capacity / 2 * days));
         return new()
         {
-            Seat = seat, Harvest = harvest, Available = seat.Stores + harvest,
+            Seat = seat, Harvest = harvest, Available = openingStock + harvest, Construction = works,
             HarvestCarry = (int)(crop % 2_000_000), Demand = (long)(needs / 10), DemandCarry = (int)(needs % 10),
             NeedsFractionalCover = needs % 10 != 0 && inputs.People > 0,
-            Crafts = workshops * days, Sales = sales, Capacity = remaining,
-            Taxes = tax / 1000, TaxCarry = (int)(tax % 1000), Vulnerable = inputs.LargestGroup,
+            Crafts = crafts, Sales = sales, Capacity = remaining, Vulnerable = inputs.LargestGroup,
         };
     }
 
@@ -103,15 +114,37 @@ public sealed partial class EconomyWorldState
             Require(holders[i] == (seat.ControllerId, seat.Occupied), "Unexpected economic control change.");
             output[i] = Produce(i, period, seat);
         }
+        // Both endpoints use the same pre-commit closing state. A market
+        // outage prevents sales but leaves the road open for emergency aid.
+        for (int i = 0; i < output.Length; i++)
+        {
+            ref var row = ref output[i];
+            bool partnerReady = partners[i] >= 0
+                && ConstructionWorldState.Operates(output[partners[i]].Construction, FacilityKind.MarketHall);
+            if (row.Construction is { } site)
+            {
+                var hall = site.Facilities.FirstOrDefault(f => f.Kind == FacilityKind.MarketHall);
+                var reason = hall?.Reason ?? FacilityReason.NotBuilt;
+                if (reason == FacilityReason.None && !partnerReady) reason = FacilityReason.PartnerUnavailable;
+                row.Construction = site with { LastStatement = site.LastStatement! with { TradeBlockedBy = reason } };
+            }
+            if (!partnerReady || !ConstructionWorldState.Operates(row.Construction, FacilityKind.MarketHall))
+                row.Sales = 0;
+            long tax = row.Sales * accounts[i].TaxPermille + accounts[i].TaxRemainder;
+            row.Taxes = tax / 1000;
+            row.TaxCarry = (int)(tax % 1000);
+        }
         BuyRelief(output, balances, At(period).Date);
 
         var result = new LocalityEconomy[accounts.Length];
         List<AdministrationStatement> assessments = [];
+        List<LocalConstruction> works = [];
         long harvest = 0, consumed = 0, deficit = 0, taxes = 0, bought = 0;
         int displaced = 0;
         for (int i = 0; i < result.Length; i++)
         {
             ref readonly var row = ref output[i];
+            if (row.Construction is { } site) works.Add(site);
             var account = accounts[i];
             long available = row.Available + row.Received - row.Sent;
             long eaten = Math.Min(row.Demand, available);
@@ -151,12 +184,17 @@ public sealed partial class EconomyWorldState
         }
 
         var canonical = new { Sites = result, Funds = balances.OrderBy(p => p.Key).ToArray() };
-        byte[] bytes = assessments.Count == 0
-            ? JsonSerializer.SerializeToUtf8Bytes(canonical, CanonicalJson.Options)
-            : JsonSerializer.SerializeToUtf8Bytes(new { Economy = canonical,
-                Administration = world.Administration.Receipt(assessments, period) }, CanonicalJson.Options);
+        // Preserve the exact SP-06B and SP-06C receipt shapes for all prior
+        // periods, including when a scenario enables public works later.
+        object ledger = works.Count > 0
+            ? new { Economy = canonical, Administration = world.Administration.Receipt(assessments, period),
+                Construction = world.Construction.Receipt(works, period) }
+            : assessments.Count > 0
+                ? new { Economy = canonical, Administration = world.Administration.Receipt(assessments, period) }
+                : canonical;
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(ledger, CanonicalJson.Options);
         string digest = Convert.ToHexStringLower(SHA256.HashData(bytes));
-        return new(result, balances, assessments, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
+        return new(result, balances, assessments, works, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
             displaced, digest));
     }
 
@@ -187,6 +225,7 @@ public sealed partial class EconomyWorldState
         }
         foreach (var entry in batch.Assessments) world.Administration.CommitRevenue(entry);
         if (batch.Assessments.Count > 0) world.Administration.SealPeriod();
+        if (batch.Works.Count > 0) world.Construction.Commit(batch.Works);
         civilianTraffic.Clear();
         treasury.Clear();
         foreach (var (id, balance) in batch.Balances) treasury.Add(id, balance);

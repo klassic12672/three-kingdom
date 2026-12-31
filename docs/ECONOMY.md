@@ -8,6 +8,10 @@ A scenario opens an [EconomyWorldSnapshot](../src/Simulation.Core/EconomyContrac
 
 At activation, the seat retains its actual provisions and stops receiving SP-03 fixed daily production. The map reports zero fixed daily production there when that field is visible. Other depots retain the previous rule. The register's designated seat is the only store for the locality's food. Shipments, population settlement costs, crops, civilian demand and relief all change this store. Earlier saves receive an empty economy, preserving their original production and pending orders.
 
+## Institutional sites
+
+[SP-06D construction](CONSTRUCTION.md) uses this same local inventory. At participating sites the close reserves civilian food cover first. It then pays upkeep and charges actual worker-days against remaining provisions. The [construction statement](CONSTRUCTION.md#a-turn-at-the-works) provides the upkeep and material costs needed to reconcile the economic statement. Active irrigation opens the full field capacity. Formal traffic requires an operating market at each participating endpoint. A market outage alone does not prevent emergency relief.
+
 ## Fiscal policy
 
 [SP-06C civil administration](ADMINISTRATION.md) extends the rules below at configured localities. A delegated officer can set a bounded rate, but cannot change the faction's relief authorization. The civil factor modifies harvest efficiency. The fiscal treasury receives the net tax after leakage and any grant share. Localities without a civil register keep the original rules.
@@ -75,4 +79,4 @@ dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQ
 
 The [combined benchmark](../tests/Game.Application.Tests/EconomyPerformanceTests.cs) covers 1,160 synthetic localities, 116,000 residents, 1,000 characters and 20 factions. It reverses 2,320 player orders over three turns. A separate 52-week test saves and restores 104 closes and compares the following turn. The [save tests](../tests/Simulation.Core.Tests/EconomySaveTests.cs) include an exact SP-06A input, pending work, diagnostic eviction and backup recovery.
 
-The original SP-06B workload remains a regression case. Institutions, research, army recruitment, direct battle losses, longer trade networks, historical population assignments and a dedicated economy screen remain open.
+The original SP-06B workload remains a regression case. Research, army recruitment, direct battle losses, longer trade networks, historical population assignments and a dedicated economy screen remain open.

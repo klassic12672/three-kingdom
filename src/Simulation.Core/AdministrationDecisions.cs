@@ -200,6 +200,7 @@ public sealed partial class AdministrationWorldState
             var grant = m.Grant!;
             balances[grant.SubfactionId ?? grant.OwnerId] -= AdministrationSystem.InvestmentCost;
         }
+        if (payload.Request.Action == Accept) offices[m.LocalityId].AcceptedOn = payload.Date;
         Replace(offices[m.LocalityId], m);
         decisions.Add(payload);
         sources.Add(payload.CommandId);

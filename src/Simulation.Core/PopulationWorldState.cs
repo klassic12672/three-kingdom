@@ -65,6 +65,18 @@ public sealed partial class PopulationWorldState : IAuthoritativePopulationQuery
 
     internal PopulationSeat? OpeningSeat(EntityId locality) => registers.GetValueOrDefault(locality)?.Opening.Seat;
 
+    internal int ConstructionCrews(EntityId id)
+    {
+        int crews = 0;
+        foreach (var g in registers[id].Groups.Values)
+        {
+            if (g.SkilledPerHousehold == 0) continue;
+            crews += (int)Math.Min(ConstructionSystem.MaximumCrews - crews, g.RegisteredHouseholds);
+            if (crews == ConstructionSystem.MaximumCrews) break;
+        }
+        return crews;
+    }
+
     internal (long People, long Registered, long Skilled, int Health, EntityId? LargestGroup) ProductionInputs(EntityId id)
     {
         var register = registers[id];
