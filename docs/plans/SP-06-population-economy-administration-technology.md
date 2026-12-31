@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Ready |
+| Status | Active — SP-06A verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. Implementation has not started.
+The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first package is under verification.
 
 ## Goal
 
@@ -64,6 +64,22 @@ Population + land/resources + administrator + institutions + routes + policies
 5. Implement family legacy and faction/subfaction research graphs with typed unlocks.
 6. Connect population/economy to recruitment, supply, war damage, refugees, occupation, and subfaction power.
 7. Build locality, administration, construction, and progression reports for the 191 slice.
+
+## SP-06A locality population
+
+The first package establishes [household registers, movement and settlement](../POPULATION.md). A scenario can open a register at a designated seat without changing the geographic source data. Earlier saves keep their wars, orders and stores. All numerical examples are fictional.
+
+| Gate | Required evidence |
+|---|---|
+| Census | One register per locality, separate cultures, whole households, overlapping demographic counts, bounded totals and immutable reads. |
+| Decisions | Live executive control, direct foot access and capacity, voluntary moves, evacuation, local settlement and atomic payment. |
+| Interaction | Preserve people and elites through occupation and peace. Check contested authority, concurrent transfers and daily production over alternating turns. |
+| Knowledge | Check the controlled character after a coup, succession, custody or loss of a seat. Limit public stop totals by intelligence. |
+| Persistence | Migrate exact schema-37 inputs, preserve pending actions, reproduce earlier checksums, reject altered registers and recover from backups. |
+| Performance | Run 1,160 synthetic registers with 20 factions and 1,000 characters in both submission orders. Verify identical state, turns below three seconds, cached reads below 100 ms and save and load below five seconds on the local Mac. |
+| Platform | Pass repository gates and local Apple Silicon export and smoke. Verify hosted Mac and Windows tests, import, native export, launch and downloaded packages at the same implementation. |
+
+Production, consumption, taxation and general shortage effects follow in the second workstream. Full SP-06 acceptance still requires the later integrations and combined performance evidence.
 
 ## Edge cases and failure handling
 

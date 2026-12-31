@@ -45,7 +45,9 @@ Opposing movement ranges that cross on the same edge emit one stable `Intercepti
 
 ## Supply and political state
 
-Stops store supplies and daily production. Supply orders traverse an explicit chain and transfer no more than the smallest remaining daily throughput after route capacity, season/weather modifiers, disruption, control, and transport permissions. Competing same-day transfers share that capacity. Armies track carried supply and daily demand; daily events record consumption and shortage.
+[SP-06A household movement](POPULATION.md) uses the locality ID and one designated seat per register. Observed stops in the same locality share the live total. A direct foot route carries civilian movements up to its effective daily capacity. Settling refugees spends provisions at the census seat.
+
+Stops store supplies and daily production. Supply orders traverse an explicit chain and transfer no more than the smallest remaining daily throughput after route capacity, season/weather modifiers, disruption, control, and transport permissions. Competing same-day transfers share that capacity. The two stores must be distinct. An older pending loop cancels without changing either balance. Armies track carried supply and daily demand; daily events record consumption and shortage.
 
 Each stop independently stores actual controller, legal appointee, local acceptance, claims, occupation, and per-observer intelligence. Passage permission belongs to route state and does not transfer administrative control.
 

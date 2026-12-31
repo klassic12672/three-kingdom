@@ -91,6 +91,8 @@ public readonly record struct CampaignDate : IComparable<CampaignDate>
         throw new InvalidOperationException("Date conversion failed.");
     }
 
+    internal long DaysSince(CampaignDate earlier) => ToDayNumber() - earlier.ToDayNumber();
+
     public int CompareTo(CampaignDate other) => ToDayNumber().CompareTo(other.ToDayNumber());
 
     public override string ToString() => $"{Year:D4}-{Month:D2}-{Day:D2}";

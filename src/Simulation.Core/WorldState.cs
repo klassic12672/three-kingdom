@@ -45,6 +45,8 @@ public interface IWorldQuery
 
     IAuthoritativeWarQuery Wars { get; }
 
+    IAuthoritativePopulationQuery Population { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -73,6 +75,7 @@ public sealed class WorldState : IWorldQuery
         new(EspionageSystem.SystemId, EspionageSystem.Version),
         new(CrisisSystem.SystemId, CrisisSystem.Version),
         new(WarSystem.SystemId, WarSystem.Version),
+        new(PopulationSystem.SystemId, PopulationSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -103,7 +106,8 @@ public sealed class WorldState : IWorldQuery
         DiplomaticWorldSnapshot diplomacy,
         EspionageWorldSnapshot espionage,
         CrisisWorldSnapshot crises,
-        WarWorldSnapshot wars)
+        WarWorldSnapshot wars,
+        PopulationWorldSnapshot population)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -157,6 +161,8 @@ public sealed class WorldState : IWorldQuery
             Geography.Graph, Espionage, Crises, calendar.Date);
         Wars = new WarWorldState(wars, this, calendar.Date);
         Diplomacy.ConnectWars(Wars);
+        Population = new PopulationWorldState(population, this);
+        Geography.ConnectPopulation(Population);
     }
 
     private void ValidateCharacterEducationAttainmentGuardianships()
@@ -284,6 +290,8 @@ public sealed class WorldState : IWorldQuery
 
     public WarWorldState Wars { get; }
 
+    public PopulationWorldState Population { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -324,6 +332,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeCrisisQuery IWorldQuery.Crises => Crises;
 
     IAuthoritativeWarQuery IWorldQuery.Wars => Wars;
+
+    IAuthoritativePopulationQuery IWorldQuery.Population => Population;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -515,7 +525,8 @@ public sealed class WorldState : IWorldQuery
         DiplomaticWorldSnapshot? diplomacy = null,
         EspionageWorldSnapshot? espionage = null,
         CrisisWorldSnapshot? crises = null,
-        WarWorldSnapshot? wars = null)
+        WarWorldSnapshot? wars = null,
+        PopulationWorldSnapshot? population = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -538,7 +549,8 @@ public sealed class WorldState : IWorldQuery
             diplomacy ?? DiplomaticWorldSnapshot.Empty,
             espionage ?? EspionageWorldSnapshot.Empty,
             crises ?? CrisisWorldSnapshot.Empty,
-            wars ?? WarWorldSnapshot.Empty);
+            wars ?? WarWorldSnapshot.Empty,
+            population ?? PopulationWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -576,6 +588,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.Espionage is null
             || snapshot.Crises is null
             || snapshot.Wars is null
+            || snapshot.Population is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -654,6 +667,14 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(WarSystem.SystemId, WarSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == PopulationSystem.SystemId)
+            && snapshot.Population is { ContractVersion: PopulationSystem.Version, OpenedOn: null,
+                Registers.Count: 0, Movements.Count: 0, SeatChanges.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is PopulationCommandPayload))
+        {
+            versions = [.. versions, new SystemVersion(PopulationSystem.SystemId, PopulationSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -688,7 +709,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.Diplomacy,
             snapshot.Espionage,
             snapshot.Crises,
-            snapshot.Wars)
+            snapshot.Wars,
+            snapshot.Population)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -757,9 +779,14 @@ public sealed class WorldState : IWorldQuery
             {
                 world.Wars.ValidatePending(pending, war, snapshot.Calendar.Date);
             }
+            else if (pending.Payload is PopulationCommandPayload population)
+            {
+                world.Population.ValidatePending(pending, population);
+            }
         }
 
-        world.pendingCommands.AddRange(snapshot.PendingCommands.OrderBy(command => command, CommandComparer.Instance));
+        world.pendingCommands.AddRange(snapshot.PendingCommands.OrderBy(command => command, CommandComparer.Instance)
+            .Select(CampaignSimulation.FreezeSeatOrder));
         return world;
     }
 
@@ -990,6 +1017,7 @@ public sealed class WorldState : IWorldQuery
         Espionage = Espionage.CaptureSnapshot(),
         Crises = Crises.CaptureSnapshot(),
         Wars = Wars.CaptureSnapshot(),
+        Population = Population.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -1022,6 +1050,7 @@ public sealed class WorldState : IWorldQuery
     internal void Apply(CampaignEvent campaignEvent)
     {
         ValidateEventOrder(campaignEvent);
+        Population.ValidateSeatEvent(campaignEvent);
         switch (campaignEvent.Payload)
         {
             case ResourcesAdjustedEventPayload adjustment:
@@ -1050,6 +1079,9 @@ public sealed class WorldState : IWorldQuery
                     throw new SimulationValidationException("A disrupted depot cannot dispatch supplies.");
                 }
                 Geography.Apply(supply, campaignEvent.ResolutionDate);
+                break;
+            case PopulationMovedEventPayload movement:
+                Population.Apply(campaignEvent, movement);
                 break;
             case WarResolvedEventPayload war:
                 Wars.Apply(campaignEvent, war);
@@ -1115,6 +1147,7 @@ public sealed class WorldState : IWorldQuery
                 throw new SimulationValidationException($"Unregistered event payload '{campaignEvent.Payload.GetType().Name}'.");
         }
 
+        Population.RecordExternalChanges(campaignEvent);
         lastEventDate = campaignEvent.ResolutionDate;
         lastEventPhase = campaignEvent.Phase;
         lastEventPriority = campaignEvent.Priority;

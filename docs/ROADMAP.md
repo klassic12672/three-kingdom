@@ -183,6 +183,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 39. Complete — SP-05G coups, defections and independence are accepted at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea`. Hosted macOS and Windows each passed 1,755 tests, import, native export and smoke. Both downloaded packages passed inspection.
 40. Complete — SP-05H campaign wars are accepted at `51c5a522ea9666bd576770e918b9d4dd68791730`. Hosted macOS and Windows each passed 1,870 tests, import, native export and smoke. Both downloaded packages passed inspection. SP-05 is complete.
 
-M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is ready to start. SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. [SP-06A locality population](POPULATION.md) is under verification. SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

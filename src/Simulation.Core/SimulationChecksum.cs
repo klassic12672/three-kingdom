@@ -18,7 +18,7 @@ public readonly record struct SimulationChecksum(string Value)
 
     internal static SimulationChecksum ComputeForSaveSchema(WorldSnapshot snapshot, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 36)
+        if (schemaVersion is < 1 or > 37)
         {
             throw new ArgumentOutOfRangeException(nameof(schemaVersion));
         }
@@ -66,7 +66,12 @@ public readonly record struct SimulationChecksum(string Value)
         // Schema 34 predates the espionage journal.
         // Schema 35 predates the political crisis journal.
         // Schema 36 predates the campaign war journal.
-        canonical.Remove("wars");
+        // Schema 37 predates the locality census and population movement journal.
+        canonical.Remove("population");
+        if (schemaVersion < 37)
+        {
+            canonical.Remove("wars");
+        }
         if (schemaVersion < 36)
         {
             canonical.Remove("crises");
@@ -397,7 +402,8 @@ public readonly record struct SimulationChecksum(string Value)
             }
 
             string? systemId = version["systemId"]?.GetValue<string>();
-            if (StringComparer.Ordinal.Equals(systemId, WarSystem.SystemId)
+            if (StringComparer.Ordinal.Equals(systemId, PopulationSystem.SystemId)
+                || (schemaVersion < 37 && StringComparer.Ordinal.Equals(systemId, WarSystem.SystemId))
                 || (schemaVersion < 36 && StringComparer.Ordinal.Equals(systemId, CrisisSystem.SystemId))
                 || (schemaVersion < 35 && StringComparer.Ordinal.Equals(systemId, EspionageSystem.SystemId))
                 || (schemaVersion < 34 && StringComparer.Ordinal.Equals(systemId, DiplomaticSystem.SystemId))
@@ -520,6 +526,7 @@ public readonly record struct SimulationChecksum(string Value)
         Espionage = snapshot.Espionage.Canonicalize(),
         Crises = snapshot.Crises.Canonicalize(),
         Wars = snapshot.Wars.Canonicalize(),
+        Population = snapshot.Population.Canonicalize(),
     };
 
     private static RelationshipWorldSnapshot CanonicalizeRelationships(RelationshipWorldSnapshot snapshot) =>

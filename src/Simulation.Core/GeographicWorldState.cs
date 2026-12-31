@@ -30,6 +30,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
     private readonly SortedDictionary<EntityId, ArmyGeographicState> armies = [];
     private readonly Dictionary<EntityId, long> supplyUsedByRoute = [];
     private CampaignDate? supplyUsageDate;
+    private IAuthoritativePopulationQuery? population;
 
     public GeographicWorldState(GeographicWorldSnapshot snapshot)
     {
@@ -97,6 +98,34 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
     public IReadOnlyList<RouteState> RouteStates => routes.Values.Select(Clone).ToArray();
 
     public IReadOnlyList<ArmyGeographicState> Armies => armies.Values.Select(Clone).ToArray();
+
+    internal void ConnectPopulation(IAuthoritativePopulationQuery query) => population = query;
+
+    private long PopulationAt(Locality locality) =>
+        population?.GetLocality(locality.Id)?.People ?? locality.Population;
+
+    internal int CivilianCapacity(EntityId routeId, EntityId from, EntityId to, EntityId faction)
+    {
+        Route route = GetRoute(routeId);
+        if (Graph.GetOtherStop(route, from) != to || !route.PermittedModes.Contains(TransportMode.Foot)
+            || !IsRouteAvailable(routes[routeId], faction) || IsClosed(route)) return 0;
+        return GetEffectiveCapacity(route, supply: false);
+    }
+
+    internal bool IsPlausibleShipment(SupplyTransferredEventPayload s) =>
+        s.FactionId.IsValid && s.RouteIds is { Count: > 0 } && s.TransferredAmount > 0
+        && s.TransferredAmount <= s.RequestedAmount && s.TransferredAmount <= s.BottleneckCapacity
+        && ValidateSupplyOrder(new(s.FactionId, s.SourceStopId, s.DestinationStopId,
+            s.RouteIds, s.TransportMode, s.RequestedAmount)).IsValid
+        && s.RouteIds.All(route => s.BottleneckCapacity <= GetEffectiveCapacity(GetRoute(route), supply: true));
+
+    internal void SpendSettlementStores(EntityId stop, long amount)
+    {
+        var seat = locations[stop];
+        if (amount <= 0 || amount > seat.Stores)
+            throw new SimulationValidationException("The settlement allocation is no longer available.");
+        locations[stop] = seat with { Stores = seat.Stores - amount };
+    }
 
     internal EntityId? ControllerAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.ControllerId;
 
@@ -221,7 +250,15 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
             issues.Add(new("supply_amount", "Supply request must be positive."));
         }
 
-        if (!locations.ContainsKey(order.SourceStopId) || !locations.ContainsKey(order.DestinationStopId))
+        if (!order.FactionId.IsValid || order.RouteIds is null)
+        {
+            issues.Add(new("supply_contract", "A supply order requires a faction and route chain."));
+        }
+        else if (order.SourceStopId == order.DestinationStopId)
+        {
+            issues.Add(new("supply_loop", "Supply transfers require two distinct stores."));
+        }
+        else if (!locations.ContainsKey(order.SourceStopId) || !locations.ContainsKey(order.DestinationStopId))
         {
             issues.Add(new("supply_stop", "Supply source or destination is unknown."));
         }
@@ -252,7 +289,9 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
         }
 
         if (change.LocalAcceptance is < 0 or > 1_000
-            || change.Claims.Any(claim => !claim.ClaimantId.IsValid || string.IsNullOrWhiteSpace(claim.Basis))
+            || change.ControllerId is { IsValid: false } || change.LegalAppointeeId is { IsValid: false }
+            || change.Claims is null || change.Claims.Any(claim => claim is null || !claim.ClaimantId.IsValid
+                || !Enum.IsDefined(claim.Strength) || string.IsNullOrWhiteSpace(claim.Basis))
             || change.Claims.Select(claim => claim.ClaimantId).Distinct().Count() != change.Claims.Count)
         {
             return CommandValidationResult.Invalid(new ValidationIssue("control_contract", "Acceptance or claims are invalid."));
@@ -414,11 +453,9 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
         foreach (LocationState location in locations.Values.Where(item => item.DailyProduction > 0))
         {
-            events.Add(CreateDailyEvent(
-                date,
-                200,
-                $"production/{location.StopId.Value.Replace(':', '/')}",
-                [location.StopId],
+            var point = ProductionMoment(date, location.StopId);
+            events.Add(new CampaignEvent(ContractVersions.CampaignEvent, point.EventId, null, date,
+                point.Phase, point.Priority, [location.StopId],
                 new SupplyProducedEventPayload(location.StopId, location.DailyProduction)));
         }
 
@@ -537,7 +574,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
             Weather,
             known,
             locality.CultureId,
-            locality.Population,
+            known.Intelligence >= IntelligenceLevel.Observed ? PopulationAt(locality) : locality.Population,
             Graph.GetBattleLocation(stopId, Weather));
     }
 
@@ -585,7 +622,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
                     dailyDemand,
                     dailyShortage,
                     politicalState,
-                    intelligence >= IntelligenceLevel.Observed ? locality.Population : null,
+                    intelligence >= IntelligenceLevel.Observed ? PopulationAt(locality) : null,
                     intelligence >= IntelligenceLevel.Observed ? locality.CultureId : null);
             })
             .OrderBy(location => location.StopId)
@@ -882,6 +919,9 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
         && Math.Min(second.CurrentNormalized, second.ProposedNormalized)
             <= Math.Max(first.CurrentNormalized, first.ProposedNormalized);
 
+    internal static WarMoment ProductionMoment(CampaignDate date, EntityId stopId) =>
+        new(date, ResolutionPhase.Systems, 200, new EntityId($"event:geography/{date}/production/{stopId.Value.Replace(':', '/')}"));
+
     private static CampaignEvent CreateDailyEvent(
         CampaignDate date,
         int priority,
@@ -959,7 +999,8 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
     private void ApplySupply(SupplyTransferredEventPayload supply, CampaignDate date)
     {
-        if (supply.TransferredAmount < 0 || supply.TransferredAmount > supply.BottleneckCapacity)
+        if (supply.SourceStopId == supply.DestinationStopId || supply.TransferredAmount < 0
+            || supply.TransferredAmount > supply.BottleneckCapacity)
         {
             throw new SimulationValidationException("Supply transfer exceeds its route-chain bottleneck.");
         }
@@ -1019,6 +1060,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
     {
         if (!Graph.TryGetStop(location.StopId, out _)
             || location.LocalAcceptance is < 0 or > 1_000
+            || location.ControllerId is { IsValid: false } || location.LegalAppointeeId is { IsValid: false }
             || location.Stores < 0
             || location.DailyProduction < 0
             || location.Claims.Any(claim => !claim.ClaimantId.IsValid || !Enum.IsDefined(claim.Strength) || string.IsNullOrWhiteSpace(claim.Basis))

@@ -48,7 +48,7 @@ public sealed class CrisisSaveTests : IDisposable
         Assert.Throws<SaveCompatibilityException>(() => store.Load(FileName));
         var recovered = store.LoadWithRecovery(FileName);
         Assert.Equal(FileName + ".1", recovered.SourcePath);
-        Assert.Equal(37, recovered.Envelope.SchemaVersion);
+        Assert.Equal(38, recovered.Envelope.SchemaVersion);
         Assert.Equal(original, File.ReadAllBytes(FileName));
         Assert.Equal(backup, File.ReadAllBytes(FileName + ".1"));
     }
@@ -76,6 +76,12 @@ public sealed class CrisisSaveTests : IDisposable
         Assert.True(JsonNode.DeepEquals(expected, schema36));
         PoliticalSaveAssertions.AddWar(expected["snapshot"]!.AsObject());
         expected["schemaVersion"] = 37;
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 37).Value;
+        var schema37 = new SaveMigrationV36ToV37().Migrate((JsonObject)schema36.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema37));
+        PoliticalSaveAssertions.AddPopulation(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 38;
         expected["checksum"] = SimulationChecksum.Compute(expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, current));
         Assert.Empty(WorldState.Restore(before.Snapshot).Crises.CaptureSnapshot().Garrisons);

@@ -23,9 +23,10 @@ public sealed class CampaignSimulation
 
     public CommandValidationResult Submit(CampaignCommand command)
     {
+        command = FreezeSeatOrder(command);
         CommandValidationResult validation = ValidateForSubmission(command);
         CampaignCommand validated = command with { Validation = validation };
-        AddBounded(recentCommands, validated);
+        if (validation.IsValid || CanRetainRejection(command)) AddBounded(recentCommands, validated);
         if (validation.IsValid)
         {
             World.Enqueue(validated);
@@ -33,6 +34,36 @@ public sealed class CampaignSimulation
 
         return validation;
     }
+
+    // Queued routes and claims may outlive the caller's editable selection.
+    internal static CampaignCommand FreezeSeatOrder(CampaignCommand command) => command.Payload switch
+    {
+        SupplyOrderPayload { RouteIds: not null } s => command with
+        {
+            Payload = s with { RouteIds = Array.AsReadOnly(s.RouteIds.ToArray()) },
+        },
+        ChangeControlCommandPayload { Claims: not null } c => command with
+        {
+            Payload = c with { Claims = Array.AsReadOnly(c.Claims.ToArray()) },
+        },
+        _ => command,
+    };
+
+    // A default value-type ID has no JSON representation accepted by EntityId.
+    // Return the validation error but keep that malformed input out of the save.
+    private static bool CanRetainRejection(CampaignCommand command) =>
+        command.CommandId.IsValid && command.IssuingActor.IsValid && command.IssuedDate.IsValid
+        && command.Payload switch
+        {
+            ChangeControlCommandPayload c => c.StopId.IsValid && c.ControllerId is not { IsValid: false }
+                && c.LegalAppointeeId is not { IsValid: false } && c.Claims is not null
+                && c.Claims.All(x => x is not null && x.ClaimantId.IsValid),
+            SupplyOrderPayload s => s.FactionId.IsValid && s.SourceStopId.IsValid && s.DestinationStopId.IsValid
+                && s.RouteIds is not null && s.RouteIds.All(id => id.IsValid),
+            PopulationCommandPayload p => p.FactionId.IsValid && p.LocalityId.IsValid && p.GroupId.IsValid
+                && p.DestinationId is not { IsValid: false } && p.RouteId is not { IsValid: false },
+            _ => true,
+        };
 
     public IReadOnlyList<CampaignEvent> ResolveTurn() => ResolveTurn([]);
 
@@ -45,6 +76,11 @@ public sealed class CampaignSimulation
         {
             throw new SimulationValidationException(
                 "Background events must target the BackgroundCommit phase of the current turn.");
+        }
+
+        if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)))
+        {
+            throw new SimulationValidationException("An unregistered background result cannot change a census seat.");
         }
 
         List<CampaignEvent> resolved = [];
@@ -244,6 +280,17 @@ public sealed class CampaignSimulation
                 break;
             case ChangeControlCommandPayload control:
                 AddIssues(World.Geography.ValidateControlChange(control), issues);
+                break;
+            case PopulationCommandPayload movement:
+                try
+                {
+                    _ = World.Population.Plan(command, movement);
+                }
+                catch (SimulationValidationException)
+                {
+                    // Reject guesses about another ruler's seats and household IDs uniformly.
+                    issues.Add(new("invalid_population_action", "This household order is unavailable."));
+                }
                 break;
             case WarCommandPayload war:
                 if (command.Phase != ResolutionPhase.Commands || war.Action == WarAction.Review)
@@ -849,6 +896,20 @@ public sealed class CampaignSimulation
                     affected = [retreat.ArmyId, retreat.PreferredStopId];
                     break;
                 case SupplyOrderPayload supply:
+                    // Pre-38 saves may contain an accepted loop. Do not debit and
+                    // credit the same store from two copies of its opening balance.
+                    if (supply.SourceStopId == supply.DestinationStopId)
+                    {
+                        payload = new CommandCancelledEventPayload("supply_loop", "Source and destination are the same store.");
+                        affected = [];
+                        break;
+                    }
+                    if (!World.Geography.ValidateSupplyOrder(supply).IsValid)
+                    {
+                        payload = new CommandCancelledEventPayload("supply_invalidated", "This shipment can no longer travel.");
+                        affected = [];
+                        break;
+                    }
                     if (World.Espionage.IsDepotDisrupted(supply.SourceStopId, date))
                     {
                         payload = new CommandCancelledEventPayload("disrupted_depot", "The depot cannot dispatch supplies.");
@@ -866,6 +927,19 @@ public sealed class CampaignSimulation
                 case ChangeControlCommandPayload control:
                     payload = World.Geography.PlanControlChange(control);
                     affected = [control.StopId];
+                    break;
+                case PopulationCommandPayload movement:
+                    try
+                    {
+                        var outcome = World.Population.Plan(command, movement);
+                        payload = outcome;
+                        affected = PopulationWorldState.AffectedIds(outcome);
+                    }
+                    catch (SimulationValidationException exception)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", exception.Message);
+                        affected = [];
+                    }
                     break;
                 case WarCommandPayload war:
                     try
@@ -1370,6 +1444,7 @@ public sealed class CampaignSimulation
             or EspionageCommandPayload
             or CrisisCommandPayload
             or WarCommandPayload
+            or PopulationCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1383,6 +1458,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is PopulationCommandPayload)
+        {
+            return PopulationSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is WarCommandPayload)
         {
             return WarSystem.EventId(command.IssuedDate, command.CommandId);
