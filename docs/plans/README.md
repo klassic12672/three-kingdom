@@ -19,7 +19,7 @@ SP-05 is complete. The [completion matrix](../evidence/SP-05-COMPLETION.md) reco
 
 [SP-06A locality population](../evidence/SP-06A-EXACT-SHA-e7f64de.md) is accepted at `e7f64de4b4144589917a3418aa22df1c1b86742b`. [SP-06B local economy](../evidence/SP-06B-EXACT-SHA-0485e2a.md) is accepted at `0485e2a01671af604fc28b52d30a8bc47a96a629`. [SP-06C civil administration](../evidence/SP-06C-EXACT-SHA-d9404ec.md) is accepted at `d9404ecaf61580c982808bcf30469056300df61a`. [SP-06D construction and institutions](../evidence/SP-06D-EXACT-SHA-441de53.md) are accepted at `441de5339400941d351a5746bccd16e0412d071d`. [SP-06E family legacy and institutional research](../evidence/SP-06E-EXACT-SHA-0deb2c1.md) are accepted at `0deb2c1dd44e9ebde516ec2149739c858cb0d025`. [SP-06F local levies and field provisions](../evidence/SP-06F-EXACT-SHA-3480f60.md) are accepted at `3480f60cc9833e6e3d072f9f3f475781d10dea19`. The [completion matrix](../evidence/SP-06-COMPLETION.md) records all seven SP-06 criteria. M2 remains active.
 
-[SP-07A standing army organization](../evidence/SP-07A-EXACT-SHA-eaa51f7.md) is accepted at `eaa51f7609133eb26cf263e035b58e17533ff91d`. [SP-07B recruitment permissions](../evidence/SP-07B-EXACT-SHA-50f8d45.md) are accepted at `50f8d4582b8d7e65f46379369223b8edaca53119`. SP-07 is active. Criteria 1 and 3 are met. Criteria 2 and 4 through 7 remain open.
+[SP-07A standing army organization](../evidence/SP-07A-EXACT-SHA-eaa51f7.md) is accepted at `eaa51f7609133eb26cf263e035b58e17533ff91d`. [SP-07B recruitment permissions](../evidence/SP-07B-EXACT-SHA-50f8d45.md) are accepted at `50f8d4582b8d7e65f46379369223b8edaca53119`. [SP-07C recruitment and training](../evidence/SP-07C-EXACT-SHA-3381db1.md) are accepted at `3381db145217994486de4a561629cd6e1c917e18`. SP-07 is active. Criteria 1, 3 and 4 are met. Criteria 2 and 5 through 7 remain open.
 
 Physical Windows and production signing remain M4/SP-15 gates under ADR-0001.
 
@@ -32,7 +32,7 @@ Physical Windows and production signing remain M4/SP-15 gates under ADR-0001.
 | SP-04 | [Characters, family, marriage, and succession](SP-04-characters-family-marriage-succession.md) | M2 | **Complete** | SP-01, SP-02 |
 | SP-05 | [Factions, court, emperor, diplomacy, and espionage](SP-05-factions-court-emperor-diplomacy-espionage.md) | M2 | **Complete** | SP-03, SP-04 |
 | SP-06 | [Population, economy, administration, and technology](SP-06-population-economy-administration-technology.md) | M2 | **Complete** | SP-03, SP-04, SP-05 |
-| SP-07 | [Armies, recruitment, equipment, and logistics](SP-07-armies-recruitment-equipment-logistics.md) | M2 | **Active — SP-07C verification** | SP-03, SP-04, SP-05, SP-06 |
+| SP-07 | [Armies, recruitment, equipment, and logistics](SP-07-armies-recruitment-equipment-logistics.md) | M2 | **Active** | SP-03, SP-04, SP-05, SP-06 |
 | SP-08 | [Tactical runtime, command, morale, and formations](SP-08-tactical-runtime-command-morale-formations.md) | M3 | Planned/blocked | SP-01, SP-07 |
 | SP-09 | [Siege, naval, shoreline, and combined battles](SP-09-siege-naval-shoreline-combined-battles.md) | M5 | Planned/blocked | SP-08 |
 | SP-10 | [Strategic/tactical AI and simulation tiers](SP-10-strategic-tactical-ai-simulation-tiers.md) | M2 | Planned/blocked | SP-01, SP-03–SP-09 |

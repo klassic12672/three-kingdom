@@ -149,6 +149,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-07B](evidence/SP-07B-EXACT-SHA-50f8d45.md) checks general-specific command limits, recruitment rules and active research. Each forecast returns applicable restrictions or the training duration. Standing transfers and exchanges respect individual ceilings. Schema 45 preserves older army assignments.
 
+[SP-07C](evidence/SP-07C-EXACT-SHA-3381db1.md) charges households, equipment, money and grain at enrollment. Training takes local capacity and calendar time. Graduation, replacement and disbandment update the standing force. Schema 46 preserves earlier orders.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -210,7 +212,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 46. Complete — SP-06F local levies and field provisions are accepted at `3480f60cc9833e6e3d072f9f3f475781d10dea19`. Both hosted jobs passed 2,501 tests, import, native export and launch. Both downloaded packages passed inspection. SP-06 is complete.
 47. Complete — SP-07A standing army organization is accepted at `eaa51f7609133eb26cf263e035b58e17533ff91d`. Both hosted jobs passed 2,611 tests, import, native export and launch. Both downloaded packages passed inspection.
 48. Complete — SP-07B recruitment permissions are accepted at `50f8d4582b8d7e65f46379369223b8edaca53119`. Both hosted jobs passed 2,735 tests, import, native export and launch. Both downloaded packages passed inspection.
+49. Complete — SP-07C recruitment and training are accepted at `3381db145217994486de4a561629cd6e1c917e18`. Both hosted jobs passed 2,911 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is active. Two of seven criteria are met. [SP-07C recruitment and training](TRAINING.md) is under verification. SP-08 remains blocked by SP-07.
+M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is active. Three of seven criteria are met. The next workstream covers army splits and mergers, command changes, allegiance and unit identity. SP-08 remains blocked by SP-07.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

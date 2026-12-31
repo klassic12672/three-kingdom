@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-07C verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md), [SP-06](SP-06-population-economy-administration-technology.md) |
@@ -114,7 +114,9 @@ The third workstream implements [recruitment, replacement, training and disbandm
 | Performance | Run 20 training sites in both orders with 1,160 localities. Measure fresh and cached reports below 50 ms, turns below three seconds and save and load below five seconds. |
 | Platform | Run repository gates and native Apple Silicon export and launch. Verify Mac and Windows tests, import, export, smoke and downloaded packages at one implementation revision. |
 
-Verification of criterion 4 is pending. Criteria 1 and 3 remain met.
+[SP-07C verification](../evidence/SP-07C-EXACT-SHA-3381db1.md) passed at `3381db145217994486de4a561629cd6e1c917e18` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 4 is met. Recruitment and replacement consume actual households, money, provisions, matching equipment, training places and time. Integration and disbandment preserve unit and population history.
+
+The next workstream covers army splits and mergers, command changes, allegiance and unit identity. Criteria 2 and 5 through 7 remain open.
 
 ## Edge cases and failure handling
 
@@ -145,7 +147,7 @@ Verification of criterion 4 is pending. Criteria 1 and 3 remain met.
 - [x] Armies enforce three generals, six units per general, and eighteen total units.
 - [ ] Units persist across campaigns and battles with manpower, experience, equipment, and identity intact.
 - [x] General-specific recruitment permissions and unlocks produce clear valid/invalid outcomes.
-- [ ] Recruitment/replacement consumes real population, resources, equipment, location capacity, and time.
+- [x] Recruitment/replacement consumes real population, resources, equipment, location capacity, and time.
 - [ ] Supply, transport, readiness, stances, and route access affect operational capability.
 - [ ] Eligible multi-faction reinforcements enter `BattleSetup` deterministically.
 - [ ] `BattleResult` updates the same persistent units without duplication or loss.

@@ -57,4 +57,4 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedNam
 dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQualifiedName~TrainingPerformanceTests --logger 'console;verbosity=detailed'
 ```
 
-SP-07C platform verification is pending.
+[SP-07C verification](evidence/SP-07C-EXACT-SHA-3381db1.md) passed at `3381db1` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report includes the training costs, replay results, timings and both inspected packages.
