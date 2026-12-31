@@ -127,6 +127,8 @@ SP-04X1 adds a [bilingual 191 character register](CHARACTERS.md#sp-04x1-characte
 
 [SP-05G](evidence/SP-05G-EXACT-SHA-34dd12b.md) adds coordinated coups, military defection, rebellion and external recognition. Court authority can change without invalidating earlier rulings. A garrison can change sides with its seat while appointments and personal service remain intact. Schema 36 records these decisions and subsequent transfers of contested seats.
 
+[SP-05H](evidence/SP-05H-EXACT-SHA-51c5a52.md) connects the acting executive, treaties and garrisons to a campaign engagement. Independent field decisions and changes of allegiance affect capture and occupation. Settlement preserves the consent of an allied holder. Schema 37 keeps earlier crises and pending recognitions. The [SP-05 matrix](evidence/SP-05-COMPLETION.md) records all seven criteria.
+
 ## Platform verification gates
 
 - Through M3, Apple Silicon macOS is the primary interactive and visual development platform.
@@ -179,7 +181,8 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 37. Complete — SP-05E treaties and coalitions are accepted at `b0454f975fc470926fbfa67e067d3823eb323242`. Hosted macOS and Windows each passed 1,565 tests, import, native export and smoke. Both downloaded packages passed inspection.
 38. Complete — SP-05F espionage and counterintelligence are accepted at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec`. Hosted macOS and Windows each passed 1,663 tests, import, native export and smoke. Both downloaded packages passed inspection.
 39. Complete — SP-05G coups, defections and independence are accepted at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea`. Hosted macOS and Windows each passed 1,755 tests, import, native export and smoke. Both downloaded packages passed inspection.
+40. Complete — SP-05H campaign wars are accepted at `51c5a522ea9666bd576770e918b9d4dd68791730`. Hosted macOS and Windows each passed 1,870 tests, import, native export and smoke. Both downloaded packages passed inspection. SP-05 is complete.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. Six of the seven SP-05 acceptance criteria are met. [SP-05H campaign wars](POLITICS.md#sp-05h-campaign-wars) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is ready to start. SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

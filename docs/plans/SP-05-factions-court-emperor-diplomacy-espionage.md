@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05H verification |
+| Status | Complete |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -160,7 +160,7 @@ The fifth workstream implements [character-based espionage](../POLITICS.md#sp-05
 
 ## SP-05G coups, defections and independence
 
-The sixth workstream covers [political crises and their aftermath](../POLITICS.md#sp-05g-coups-defections-and-independence). Accepting this package leaves the seventh criterion open until political conflict is integrated with campaign warfare.
+The sixth workstream covers [political crises and their aftermath](../POLITICS.md#sp-05g-coups-defections-and-independence). SP-05H integrates these consequences with campaign warfare.
 
 | Gate | Required evidence |
 |---|---|
@@ -172,7 +172,7 @@ The sixth workstream covers [political crises and their aftermath](../POLITICS.m
 | Performance | Run ten concurrent defections across 20 factions and 1,000 people. Check the local three-second turn and 100 ms cached read budgets and record save and load timings. |
 | Platform | Verify the same implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 with tests, import, export, launch and inspection of both downloads. |
 
-[SP-05G verification](../evidence/SP-05G-EXACT-SHA-34dd12b.md) passed at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea` on local Apple Silicon and hosted macOS arm64 and Windows x64. This completes the sixth workstream. The SP-05 acceptance count remains six of seven.
+[SP-05G verification](../evidence/SP-05G-EXACT-SHA-34dd12b.md) passed at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea` on local Apple Silicon and hosted macOS arm64 and Windows x64. This completed the sixth workstream. Six of seven criteria were met at that revision.
 
 ## SP-05H campaign wars
 
@@ -187,6 +187,8 @@ The seventh workstream connects political decisions to [campaign hostilities](..
 | Knowledge and saves | Check current control, separation of private orders and invitations, exact schema-36 migration, deterministic replay, tier transitions, altered evidence, diagnostic eviction and recovery. |
 | Performance | Run ten simultaneous campaigns with 20 factions and 1,000 people. Verify the local three-second turn and 100 ms cached view targets. Record save and load times. |
 | Platform | Verify the implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 with tests, import, export, launch and inspection of both downloads. |
+
+[SP-05H verification](../evidence/SP-05H-EXACT-SHA-51c5a52.md) passed at `51c5a522ea9666bd576770e918b9d4dd68791730` on local Apple Silicon and hosted macOS arm64 and Windows x64. Political authority and treaties determine participation and command. Military outcomes return to campaign control, custody, political standing and peace. All [seven acceptance criteria](../evidence/SP-05-COMPLETION.md) are met.
 
 SP-05H owns the political contributions to setup and results. SP-07 retains persistent tactical unit preparation and loss accounting. SP-08 retains the real-time battle runtime. SP-06 depends on all seven SP-05 acceptance criteria.
 
@@ -222,7 +224,7 @@ SP-05H owns the political contributions to setup and results. SP-07 retains pers
 - [x] Imperial grants create legal effects without transferring actual control automatically.
 - [x] Clause-based treaties and coalitions resolve obligations, contributions, breaches, and succession.
 - [x] Espionage is character-based, uncertain, and capable of political/military effects.
-- [ ] Political conflict remains integrated with the wider campaign war.
+- [x] Political conflict remains integrated with the wider campaign war.
 
 ## Risks
 

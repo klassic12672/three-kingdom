@@ -1,6 +1,6 @@
 # Political membership and service
 
-[SP-05](plans/SP-05-factions-court-emperor-diplomacy-espionage.md) is active in M2. [SP-05A](evidence/SP-05A-EXACT-SHA-3ad52ca.md) is accepted at `3ad52ca` for political membership and service. The development map and 191 character register keep their previous content. All faction examples in the automated tests are fictional.
+[SP-05](plans/SP-05-factions-court-emperor-diplomacy-espionage.md) is complete in M2. The [completion matrix](evidence/SP-05-COMPLETION.md) links all seven criteria to implementation evidence. [SP-05A](evidence/SP-05A-EXACT-SHA-3ad52ca.md) is accepted at `3ad52ca` for political membership and service. The development map and 191 character register keep their previous content. All faction examples in the automated tests are fictional.
 
 ## Separate sources of authority
 
@@ -336,6 +336,8 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedNam
 SP-05H uses the current executive, garrison mandates and changes of allegiance when resolving a campaign.
 
 ## SP-05H campaign wars
+
+[SP-05H verification](evidence/SP-05H-EXACT-SHA-51c5a52.md) passed at `51c5a52` on local Apple Silicon and hosted macOS arm64 and Windows x64.
 
 The [campaign contracts](../src/Simulation.Core/WarContracts.cs) connect political authority to one military objective, one engagement and a negotiated settlement. A campaign has two principals and up to four additional factions. Each faction commits at most one existing SP-03 army with a named SP-05G commander. All examples use fictional characters. The 191 bookmark and map have no new historical assignments or war controls.
 
