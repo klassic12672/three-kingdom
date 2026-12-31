@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-06C verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first two packages have passed verification.
+The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first three packages have passed verification.
 
 ## Goal
 
@@ -111,6 +111,8 @@ The third workstream adds [civil appointments, delegated taxation and land reven
 | Performance | Verify 200 officials, 1,160 participating localities, 1,000 characters and 20 factions in both input orders. Measure three-second turns, 100 ms cached reads and five-second save and load budgets. |
 | Platform | Pass repository gates and Apple Silicon export and launch, then verify the same revision in hosted macOS arm64 and Windows x64 tests, import, native export, launch and both downloads. |
 
+[SP-06C verification](../evidence/SP-06C-EXACT-SHA-d9404ec.md) passed at `d9404ecaf61580c982808bcf30469056300df61a` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 4 is met. An officer or bloc can retain and invest real tax revenue. Revocation changes cooperation and future receipts. Inheriting an estate requires separate confirmation of a hereditary grant.
+
 The next workstream covers construction, prerequisites, maintenance, damage and capture of institutions. Recruitment and progression remain open.
 
 ## Edge cases and failure handling
@@ -142,7 +144,7 @@ The next workstream covers construction, prerequisites, maintenance, damage and 
 - [x] Localities contain persistent population and stores that warfare and policy can change.
 - [ ] Recruitment and supply draw from real local/regional capacity.
 - [ ] Administration, acceptance, institutions, and connections determine usable territorial value.
-- [ ] Land grants empower officers/subfactions and create meaningful revocation/inheritance consequences.
+- [x] Land grants empower officers/subfactions and create meaningful revocation/inheritance consequences.
 - [ ] Family legacy and faction/subfaction technology are distinct and data-driven.
 - [ ] Research unlocks typed capabilities rather than relying primarily on flat modifiers.
 - [x] Economy and population processing meet campaign performance targets.

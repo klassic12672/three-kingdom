@@ -65,6 +65,8 @@ The [save contract](SIMULATION.md#save-behavior) preserves chronological orders,
 
 ## Verification
 
+[SP-06C verification](evidence/SP-06C-EXACT-SHA-d9404ec.md) passed at `d9404ec` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report covers actual succession and revocation, a four-way tax comparison, the combined workload and both downloaded packages.
+
 Run after locked restore.
 
 ```bash
