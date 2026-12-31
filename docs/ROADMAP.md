@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Master-plan version | 0.2.0 |
-| Updated | 2026-12-30 |
+| Updated | 2026-12-31 |
 | Active milestone | **M2 — 191 campaign slice** |
 | Scheduling policy | Milestone gates; no public dates before M4 |
 
@@ -180,6 +180,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 38. Complete — SP-05F espionage and counterintelligence are accepted at `26c581eda63d5d0aa7c750bfce4da6b7dd3e33ec`. Hosted macOS and Windows each passed 1,663 tests, import, native export and smoke. Both downloaded packages passed inspection.
 39. Complete — SP-05G coups, defections and independence are accepted at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea`. Hosted macOS and Windows each passed 1,755 tests, import, native export and smoke. Both downloaded packages passed inspection.
 
-M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. Six of the seven SP-05 acceptance criteria are met. The next political workstream connects political authority to war declarations, allied participation, battle command, captured territory and peace. SP-06, SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03 and SP-04 are complete. M2 and SP-05 are active. Six of the seven SP-05 acceptance criteria are met. [SP-05H campaign wars](POLITICS.md#sp-05h-campaign-wars) is under verification. SP-06, SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

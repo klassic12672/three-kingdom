@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 36 adds the empty political crisis register and its system registration to canonical state.
-        Assert.Equal("a6188bd870e2a7d8dab11e5bd2948240169027eb3c60e5bbdcc216948785eda3", result.Checksum.Value);
+        // Schema 37 adds the empty campaign war register and its system registration to canonical state.
+        Assert.Equal("f170a7dbe6e8d2e48496869e70361b9643a8b030ab3aa15893f31cb2922c5aae", result.Checksum.Value);
     }
 
     [Theory]

@@ -93,9 +93,14 @@ public sealed partial class CrisisWorldState
             var key = new OrderKey(item.ResolutionDate, item.Phase, item.Priority, item.EventId);
             if (transfers.Contains(item.EventId))
             {
-                Require(item.Payload is ControlChangedEventPayload control && transfers[item.EventId].Any(transfer =>
-                    Key(transfer) == key && transfer.StopId == control.StopId
-                    && transfer.PreviousControllerId == control.PreviousControllerId && transfer.ControllerId == control.ControllerId),
+                Require(transfers[item.EventId].Any(transfer => Key(transfer) == key && (item.Payload switch
+                {
+                    ControlChangedEventPayload control => transfer.StopId == control.StopId
+                        && transfer.PreviousControllerId == control.PreviousControllerId && transfer.ControllerId == control.ControllerId,
+                    WarResolvedEventPayload { Transfer: { } effect } => transfer.StopId == effect.StopId
+                        && transfer.PreviousControllerId == effect.PreviousControllerId && transfer.ControllerId == effect.ControllerId,
+                    _ => false,
+                })),
                     "A retained control event disagrees with the contested seat transfer.");
             }
             if (item.Payload is CourtDecidedEventPayload court)

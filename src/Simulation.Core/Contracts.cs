@@ -45,6 +45,7 @@ public sealed record CommandValidationResult(bool IsValid, IReadOnlyList<Validat
 [JsonDerivedType(typeof(DiplomaticCommandPayload), DiplomaticSystem.CommandType)]
 [JsonDerivedType(typeof(EspionageCommandPayload), EspionageSystem.CommandType)]
 [JsonDerivedType(typeof(CrisisCommandPayload), CrisisSystem.CommandType)]
+[JsonDerivedType(typeof(WarCommandPayload), WarSystem.CommandType)]
 public interface ICampaignCommandPayload;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
@@ -75,6 +76,7 @@ public interface ICampaignCommandPayload;
 [JsonDerivedType(typeof(DiplomaticResolvedEventPayload), DiplomaticSystem.EventType)]
 [JsonDerivedType(typeof(EspionageResolvedEventPayload), EspionageSystem.EventType)]
 [JsonDerivedType(typeof(CrisisResolvedEventPayload), CrisisSystem.EventType)]
+[JsonDerivedType(typeof(WarResolvedEventPayload), WarSystem.EventType)]
 public interface ICampaignEventPayload;
 
 public sealed record AdjustResourcesCommandPayload(EntityId Target, long PeopleDelta, long FoodDelta, long GoldDelta)
@@ -115,6 +117,7 @@ public sealed record CampaignCommand(
         RetreatOrderPayload => "retreat_order.v1",
         SupplyOrderPayload => "supply_order.v1",
         ChangeControlCommandPayload => "change_control.v1",
+        WarCommandPayload => WarSystem.CommandType,
         CrisisCommandPayload => CrisisSystem.CommandType,
         EspionageCommandPayload => EspionageSystem.CommandType,
         DiplomaticCommandPayload => DiplomaticSystem.CommandType,
@@ -175,6 +178,7 @@ public sealed record CampaignEvent(
         SupplyTransferredEventPayload => "supply_transferred.v1",
         SupplyProducedEventPayload => "supply_produced.v1",
         ArmySupplyConsumedEventPayload => "army_supply_consumed.v1",
+        WarResolvedEventPayload => WarSystem.EventType,
         CrisisResolvedEventPayload => CrisisSystem.EventType,
         EspionageResolvedEventPayload => EspionageSystem.EventType,
         DiplomaticResolvedEventPayload => DiplomaticSystem.EventType,
@@ -286,4 +290,6 @@ public sealed record WorldSnapshot(
     public EspionageWorldSnapshot Espionage { get; init; } = EspionageWorldSnapshot.Empty;
 
     public CrisisWorldSnapshot Crises { get; init; } = CrisisWorldSnapshot.Empty;
+
+    public WarWorldSnapshot Wars { get; init; } = WarWorldSnapshot.Empty;
 }

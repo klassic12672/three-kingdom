@@ -291,6 +291,7 @@ public sealed partial class DiplomaticWorldState : IAuthoritativeDiplomaticQuery
         var entry = change.Outcome.Decision;
         decisions.Add(entry.CommandId, change.Outcome);
         ledger.Add(entry);
+        RecordTreatyRevision(entry, a);
         foreach (var move in entry.Handoffs) handoffs[move.PredecessorId] = move;
         agreements[a.TreatyId] = a;
         if (a.Status is Offered or Active) active[a.TreatyId] = a;

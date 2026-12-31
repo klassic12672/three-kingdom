@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-05G accepted |
+| Status | Active — SP-05H verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md) |
@@ -94,7 +94,7 @@ This step completes the internal resource and agenda decisions of the first work
 
 [SP-05B verification](../evidence/SP-05B-EXACT-SHA-e4a6243.md) passed at `e4a62435333623917b73f6d1feb5a9f6fec221ba` on local Apple Silicon and hosted macOS arm64 and Windows x64. The second acceptance criterion is met through the steward’s consent and endorsement, a finite treasury, competing objectives and the change in approval authority after recognition.
 
-Recognition here grants internal financial discretion. Sovereign recognition, court offices, treaties, espionage, rebellion and war integration remain open. SP-06 remains blocked by the complete SP-05 gate.
+SP-05B recognition grants internal financial discretion. SP-05G covers external recognition of a new political power.
 
 ## SP-05C faction court and reserve decisions
 
@@ -111,7 +111,7 @@ The [council rules](../POLITICS.md#sp-05c-faction-courts-and-council-decisions) 
 
 [SP-05C verification](../evidence/SP-05C-EXACT-SHA-af18ea0.md) passed at `af18ea0544d8f61cc3ea79585ab459adfb708bbc` on local Apple Silicon and hosted macOS arm64 and Windows x64. The third acceptance criterion is met. Officeholders control proposal and review access, and the ruler’s decision changes which budget requests can be fulfilled.
 
-This package covers faction offices and the ruler's council. Imperial appointments and directives are a later workstream. SP-06 remains blocked pending full SP-05 acceptance.
+SP-05C covers faction offices and the ruler's council. SP-05D covers imperial appointments and directives.
 
 ## SP-05D imperial edicts and legal grants
 
@@ -174,7 +174,21 @@ The sixth workstream covers [political crises and their aftermath](../POLITICS.m
 
 [SP-05G verification](../evidence/SP-05G-EXACT-SHA-34dd12b.md) passed at `34dd12b57d8f74f21d98d4d9cbb8f9c19549a7ea` on local Apple Silicon and hosted macOS arm64 and Windows x64. This completes the sixth workstream. The SP-05 acceptance count remains six of seven.
 
-War declarations, alliance participation, battle command, captured territory and peace remain in the seventh workstream. SP-06 still depends on full SP-05 acceptance.
+## SP-05H campaign wars
+
+The seventh workstream connects political decisions to [campaign hostilities](../POLITICS.md#sp-05h-campaign-wars). The seventh criterion requires an observable round trip from authority and agreements through independent field decisions to control, custody, reputation and peace.
+
+| Gate | Required evidence |
+|---|---|
+| Declaration | Check effective authority, rival ownership, directional non-aggression, peace, truce, claims, imperial appointments and grounds for retaliation. |
+| Allies | Require a relevant active agreement, payment when a charter requires it, voluntary acceptance, independent objectives and the right to decline or withdraw. |
+| Political battle boundary | Test a multi-faction setup with real mandates, geography, approach routes, supply and independent command. Recheck military allegiance after a prepared defection. Return performance, withdrawal, custody and political memories. |
+| Territory and peace | Verify occupation, coalition awards, surviving appointments, preserved stores and claims, external recapture, changed signers, independent votes, restoration and truce expiry. |
+| Knowledge and saves | Check current control, separation of private orders and invitations, exact schema-36 migration, deterministic replay, tier transitions, altered evidence, diagnostic eviction and recovery. |
+| Performance | Run ten simultaneous campaigns with 20 factions and 1,000 people. Verify the local three-second turn and 100 ms cached view targets. Record save and load times. |
+| Platform | Verify the implementation on local Apple Silicon and hosted macOS arm64 and Windows x64 with tests, import, export, launch and inspection of both downloads. |
+
+SP-05H owns the political contributions to setup and results. SP-07 retains persistent tactical unit preparation and loss accounting. SP-08 retains the real-time battle runtime. SP-06 depends on all seven SP-05 acceptance criteria.
 
 ## Edge cases and failure handling
 

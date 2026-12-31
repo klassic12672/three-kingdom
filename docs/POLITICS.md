@@ -183,7 +183,7 @@ Only the final signature activates the agreement. An unavailable representative 
 | Guarantee | A third faction backs one specific payment to the same beneficiary for the same amount. It owes payment only if that promise is breached. |
 | No separate peace | A signatory breaks this promise by concluding separate peace. |
 
-The authoritative `HasRight` query tests direction, kind and optional stop or subject. A recognized legal claim confers no physical control. The later campaign war workstream will consume these rights.
+The authoritative `HasRight` query tests direction, kind and optional stop or subject. A recognized legal claim confers no physical control. SP-05H applies the relevant peace, alliance, coalition and non-aggression rules to campaigns.
 
 ### Contributions, breach and peace
 
@@ -333,4 +333,53 @@ Run the [decision tests](../tests/Simulation.Core.Tests/CrisisDecisionTests.cs),
 dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedName~Crisis
 ```
 
-Full war declarations, coalition participation, tactical command, captured territory and peace integration remain in the seventh workstream.
+SP-05H uses the current executive, garrison mandates and changes of allegiance when resolving a campaign.
+
+## SP-05H campaign wars
+
+The [campaign contracts](../src/Simulation.Core/WarContracts.cs) connect political authority to one military objective, one engagement and a negotiated settlement. A campaign has two principals and up to four additional factions. Each faction commits at most one existing SP-03 army with a named SP-05G commander. All examples use fictional characters. The 191 bookmark and map have no new historical assignments or war controls.
+
+### Declaration and mobilization
+
+An available court executive declares war against the current controller of a stop. A recognized breakaway can act through its organizer. A rival cannot use the old court roster to override a coup. A declaration names its own source and one of the following grounds.
+
+| Ground | Required backing |
+|---|---|
+| Conquest | No claim required. The aggressor loses two legitimacy points. |
+| Territorial claim | A pressed or strong SP-03 claim belonging to the attacker at this exact stop. |
+| Imperial mandate | An accepted, active imperial appointment for the issuing executive at this stop. |
+| Retaliation | The defender has been exposed spying against the attacker, admitted its defectors or recognized its breakaway. |
+
+A supported declaration adds one legitimacy point. An existing conflict over the same objective, opposing membership in another war, a truce, an alliance, peace or the aggressor’s non-aggression promise can prevent a declaration. A defensive non-aggression promise does not prevent the defender from resisting. The player must resolve conflicting treaty obligations through SP-05E.
+
+Each principal commits its own force. A call requires a live alliance from the invited faction toward the caller or a matching coalition led by the caller with the ally’s contribution already paid. Only one coalition charter may govern each side. An ally can accept, refuse, or later stand down before battle. The caller can retract an unanswered request or release a contingent whose pledge has ended. Refusal adds ten risk points to the caller’s future evaluation of the ally, up to 30. The refusal leaves the treaty ledger intact.
+
+### Command and resolution
+
+[PoliticalBattleSetup](../src/Simulation.Core/PoliticalBattle.cs) retains separate commanders, army and faction IDs, side, objective, coalition, strength, supply, terrain, weather, fronts and reinforcement routes. Each army must be stationary, have a capable free commander and hold positive supplies covering at least three days of demand. Its permitted approach must cost at most 10,000 campaign route units. Another mobilization or active battle cannot reuse the same army.
+
+After all calls have been answered or released, either principal can open the engagement. Only the named commander can order that contingent to fight or withdraw. An unanswered order contributes no force once the 14-day order period has elapsed. Leaving the field does not sign a separate peace. A lost mandate, broken alliance, inaccessible approach or unavailable commander can remove a force from the calculation. An actual SP-05G defection can move an explicitly committed fighting force to the receiving side. An uncommanded defector contributes zero. No caller supplies a winner.
+
+The campaign calculation adds each eligible force once. A defending force at the objective receives the stop’s local acceptance as additional resistance. Ties favor the defender. For example, an attacker with 1,100 troops and an ally with 800 can overcome 1,000 defenders at 500 local acceptance. If the ally withdraws, the same attacker loses. [Integration cases](../tests/Simulation.Core.Tests/WarIntegrationTests.cs) also exercise a prepared defection after muster and a recognized rebel executive.
+
+`PoliticalBattleResult` records each commander’s original and fighting side, disposition, committed strength, prestige and memory identity. A winning fighter gains two prestige, a losing fighter or withdrawal costs one, and defection costs two. The winning principal receives one legitimacy point. A defeated principal commander who fought can be taken captive. The SP-04 custody transition also creates the corresponding relationship memory. A coalition can specify the leading force, the strongest participating captor or immediate exchange. An exchange leaves no prisoner in this bounded result.
+
+This calculation closes the political campaign loop. SP-07 will supply persistent unit records and casualty accounting. SP-08 will supply the 20 Hz tactical simulation. The [existing character adapter](../src/Game.Application/CharacterBattleBoundaryAdapter.cs) continues to contribute character facts without owning the campaign or changing its public types.
+
+### Occupation and peace
+
+Victory gives the attacker military control unless a participating charter beneficiary claimed the objective and actually fought for it. The transfer preserves the local appointee, acceptance, claims, stocks and personal service. The losing commander’s captivity and the change of control belong to the same validated resolution. Later transfers supersede occupation in the live map and preserve the earlier outcome in history.
+
+Either principal can propose peace outside combat. The parties can keep control or return the stop to the defender. The current executives must agree, including the holder of an allied award even after leaving the charter. Rejection clears all signatures. Loss of a signing executive’s authority or availability requires fresh signatures. Peace clears the military occupation imposed by the campaign and establishes a 28-day truce.
+
+A treaty between the principals can end hostilities. If allies still have settlement rights, the campaign enters an armistice pending their decision. A third party taking the objective ends the earlier campaign without assigning it another owner. Unresolved campaigns lapse at the 84-day limit without forcing a victory.
+
+### Information and verification
+
+[WarQuery](../src/Game.Application/WarQuery.cs) resolves the current controlled character on each read. Public news covers the principals, objective, grounds, status, victor and current occupation. An eligible executive and their commander can inspect their own force. The inviting ruler sees responses on their side. Other participants’ private orders, treaty references, source evidence and strength remain hidden. A change of control, allegiance, custody or agreement invalidates cached permissions.
+
+After locked restore, run the [declaration](../tests/Simulation.Core.Tests/WarDecisionTests.cs), [battle and settlement](../tests/Simulation.Core.Tests/WarConsequenceTests.cs), [integration](../tests/Simulation.Core.Tests/WarIntegrationTests.cs), [persistence](../tests/Simulation.Core.Tests/WarSaveTests.cs), [observer](../tests/Game.Application.Tests/WarQueryTests.cs) and [performance](../tests/Game.Application.Tests/WarPerformanceTests.cs) cases.
+
+```bash
+dotnet test ThreeKingdom.slnx -c Release --no-restore --filter 'FullyQualifiedName~WarDecisionTests|FullyQualifiedName~WarConsequenceTests|FullyQualifiedName~WarIntegrationTests|FullyQualifiedName~WarSaveTests|FullyQualifiedName~WarQueryTests|FullyQualifiedName~WarPerformanceTests'
+```

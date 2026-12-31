@@ -100,6 +100,21 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
 
     internal EntityId? ControllerAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.ControllerId;
 
+    internal LocationState WarSeat(EntityId stopId) => locations.TryGetValue(stopId, out var location)
+        ? location : throw new SimulationValidationException("No location state at this war objective.");
+
+    internal ClaimStrength? ClaimAt(EntityId stopId, EntityId factionId) =>
+        locations.GetValueOrDefault(stopId)?.Claims.FirstOrDefault(c => c.ClaimantId == factionId)?.Strength;
+
+    internal ControlChangedEventPayload PrepareOccupation(WarSeatTransfer transfer)
+    {
+        if (!locations.TryGetValue(transfer.StopId, out var stop) || stop.ControllerId != transfer.PreviousControllerId
+            || !transfer.ControllerId.IsValid)
+            throw new SimulationValidationException("The war settlement no longer matches the contested stop.");
+        return new(stop.StopId, stop.ControllerId, transfer.ControllerId, stop.LegalAppointeeId, stop.LocalAcceptance,
+            stop.Claims, transfer.Occupied);
+    }
+
     internal long? StoresAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.Stores;
 
     internal EntityId? AppointeeAt(EntityId stopId) => locations.GetValueOrDefault(stopId)?.LegalAppointeeId;

@@ -140,6 +140,7 @@ public sealed partial class DiplomaticWorldState
         {
             risk += 15 * Math.Min(3, espionage.GetExposureCount(other, factionId));
             risk += 10 * Math.Min(3, crises.GetGrievances(factionId, other));
+            risk += 10 * Math.Min(3, wars?.GetRefusals(factionId, other) ?? 0);
         }
         return new(benefits, costs, risk, GetBalance(factionId) >= exposure);
     }

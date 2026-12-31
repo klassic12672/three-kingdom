@@ -14,6 +14,17 @@ internal static class PoliticalSaveAssertions
         AddDiplomacy(expectedSnapshot);
         AddEspionage(expectedSnapshot);
         AddCrisis(expectedSnapshot);
+        AddWar(expectedSnapshot);
+    }
+
+    internal static void AddWar(JsonObject snapshot)
+    {
+        snapshot["wars"] = JsonSerializer.SerializeToNode(WarWorldSnapshot.Empty, SimulationJson.CreateOptions());
+        snapshot["systemVersions"]!.AsArray().Add(new JsonObject
+        {
+            ["systemId"] = WarSystem.SystemId,
+            ["version"] = WarSystem.Version,
+        });
     }
 
     internal static void AddCrisis(JsonObject snapshot)
@@ -90,6 +101,17 @@ internal static class PoliticalSaveAssertions
 
     internal static void ProjectBeforePolitics(JsonObject snapshot)
     {
+        Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(WarWorldSnapshot.Empty,
+            SimulationJson.CreateOptions()), snapshot["wars"]));
+        snapshot.Remove("wars");
+        var versionsBeforeWar = snapshot["systemVersions"]!.AsArray();
+        var wars = versionsBeforeWar.SingleOrDefault(v => v?["systemId"]?.GetValue<string>() == WarSystem.SystemId);
+        if (wars is not null)
+        {
+            Assert.Equal(WarSystem.Version, wars["version"]!.GetValue<int>());
+            versionsBeforeWar.Remove(wars);
+        }
+
         Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(CrisisWorldSnapshot.Empty,
             SimulationJson.CreateOptions()), snapshot["crises"]));
         snapshot.Remove("crises");
