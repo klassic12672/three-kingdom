@@ -121,6 +121,7 @@ public sealed class ContentPackLoader
                 ValidateOwnedCharacterRecords(candidateRegistry, draft, report);
                 ProgressionContentLoader.ValidateCatalogs(candidateRegistry, draft.ManifestPath, report);
                 RecruitmentContentLoader.ValidateCatalogs(candidateRegistry, draft.ManifestPath, report);
+                TrainingContentLoader.ValidateCatalogs(candidateRegistry, draft.ManifestPath, report);
                 if (report.ErrorCount == before)
                 {
                     ValidateCharacterWorlds(candidateRegistry, draft.ManifestPath, report);
@@ -694,7 +695,8 @@ public sealed class ContentPackLoader
             }
 
             // Closed catalogs validate their typed IDs in the candidate registry.
-            if (record.RecordType is not (ProgressionContentLoader.RecordType or RecruitmentContentLoader.RecordType)
+            if (record.RecordType is not (ProgressionContentLoader.RecordType or RecruitmentContentLoader.RecordType
+                or TrainingContentLoader.RecordType)
                 && record.Data["references"] is JsonArray references)
             {
                 foreach (JsonNode? reference in references)

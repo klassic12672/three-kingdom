@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "schemaVersion": 1,
+      "id": "training_catalog:fictional/river",
+      "recordType": "training_catalog",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:training/issue/busy",
+        "loc:training/issue/capacity",
+        "loc:training/issue/committed",
+        "loc:training/issue/controllost",
+        "loc:training/issue/disrupted",
+        "loc:training/issue/equipment",
+        "loc:training/issue/funds",
+        "loc:training/issue/incompatible",
+        "loc:training/issue/invalidorder",
+        "loc:training/issue/lastunit",
+        "loc:training/issue/noauthority",
+        "loc:training/issue/none",
+        "loc:training/issue/notstationed",
+        "loc:training/issue/permission",
+        "loc:training/issue/population",
+        "loc:training/issue/provisions",
+        "loc:training/issue/stale",
+        "loc:training/issue/unavailable"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 1,
+        "sites": [
+          {
+            "localityId": "locality:river",
+            "groupId": "population:river",
+            "capacity": 100,
+            "stock": [
+              {
+                "typeId": "unit_type:river/spears",
+                "weaponId": "equipment:river/spear",
+                "armorId": null,
+                "mountId": null,
+                "roundsPerKit": 0,
+                "kits": 160
+              },
+              {
+                "typeId": "unit_type:river/bows",
+                "weaponId": "equipment:river/bow",
+                "armorId": "equipment:river/quilted_coat",
+                "mountId": null,
+                "roundsPerKit": 30,
+                "kits": 90
+              },
+              {
+                "typeId": "unit_type:river/scouts",
+                "weaponId": "equipment:river/sabre",
+                "armorId": "equipment:river/quilted_coat",
+                "mountId": "equipment:river/horse",
+                "roundsPerKit": 0,
+                "kits": 40
+              },
+              {
+                "typeId": "unit_type:river/guard",
+                "weaponId": "equipment:river/long_spear",
+                "armorId": "equipment:river/quilted_coat",
+                "mountId": null,
+                "roundsPerKit": 0,
+                "kits": 60
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

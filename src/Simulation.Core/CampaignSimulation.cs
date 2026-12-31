@@ -38,6 +38,10 @@ public sealed class CampaignSimulation
     // Queued routes and claims may outlive the caller's editable selection.
     internal static CampaignCommand FreezeSeatOrder(CampaignCommand command) => command.Payload switch
     {
+        MovementOrderPayload { PlannedRouteIds: not null } m => command with
+        {
+            Payload = m with { PlannedRouteIds = Array.AsReadOnly(m.PlannedRouteIds.ToArray()) },
+        },
         SupplyOrderPayload { RouteIds: not null } s => command with
         {
             Payload = s with { RouteIds = Array.AsReadOnly(s.RouteIds.ToArray()) },
@@ -55,6 +59,9 @@ public sealed class CampaignSimulation
         command.CommandId.IsValid && command.IssuingActor.IsValid && command.IssuedDate.IsValid
         && command.Payload switch
         {
+            MovementOrderPayload m => m.ArmyId.IsValid && m.Departure.IsValid
+                && m.PlannedRouteIds is not null && m.PlannedRouteIds.All(id => id.IsValid),
+            RetreatOrderPayload r => r.ArmyId.IsValid && r.PreferredStopId.IsValid,
             ChangeControlCommandPayload c => c.StopId.IsValid && c.ControllerId is not { IsValid: false }
                 && c.LegalAppointeeId is not { IsValid: false } && c.Claims is not null
                 && c.Claims.All(x => x is not null && x.ClaimantId.IsValid),
@@ -64,6 +71,9 @@ public sealed class CampaignSimulation
             ArmyOrganizationCommandPayload move => move.ArmyId.IsValid && move.FactionId.IsValid
                 && move.FromContingentId.IsValid && move.ToContingentId.IsValid && move.UnitId.IsValid
                 && move.ExchangeUnitId is not { IsValid: false },
+            TrainingCommandPayload train => train.ArmyId.IsValid && train.FactionId.IsValid
+                && train.LocalityId.IsValid && train.GeneralId.IsValid && train.TypeId.IsValid
+                && train.TargetId is not { IsValid: false },
             LevyCommandPayload levy => levy.FactionId.IsValid && levy.LocalityId.IsValid,
             StudyCommandPayload study => study.OwnerId.IsValid && study.NodeId.IsValid,
             ConstructionCommandPayload c => c.FactionId.IsValid && c.LocalityId.IsValid
@@ -89,10 +99,10 @@ public sealed class CampaignSimulation
                 "Background events must target the BackgroundCommit phase of the current turn.");
         }
 
-        if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)
+        if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload) || World.Training.TracksMovement(e.Payload)
             || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload
                 or AdministrationDecidedEventPayload or ConstructionDecidedEventPayload or ResearchAdvancedEventPayload
-                or LevyDecidedEventPayload or ArmyReorganizedEventPayload))
+                or LevyDecidedEventPayload or ArmyReorganizedEventPayload or TrainingDecidedEventPayload))
         {
             throw new SimulationValidationException("A background result cannot replace a registered campaign decision.");
         }
@@ -294,6 +304,8 @@ public sealed class CampaignSimulation
                 AddIssues(World.Geography.ValidateMovementOrder(movement), issues);
                 break;
             case RetreatOrderPayload retreat:
+                if (World.Training.TracksArmy(retreat.ArmyId) && command.Phase != ResolutionPhase.Commands)
+                    issues.Add(new("retreat_phase", "A tracked army must retreat in the Commands phase."));
                 AddIssues(World.Geography.ValidateRetreatOrder(retreat), issues);
                 break;
             case SupplyOrderPayload supply:
@@ -317,6 +329,16 @@ public sealed class CampaignSimulation
                 catch (SimulationValidationException)
                 {
                     issues.Add(new("invalid_army_organization", "This army assignment is unavailable."));
+                }
+                break;
+            case TrainingCommandPayload training:
+                try
+                {
+                    _ = World.Training.Plan(command, training);
+                }
+                catch (SimulationValidationException)
+                {
+                    issues.Add(new("invalid_training", "This training order is unavailable."));
                 }
                 break;
             case LevyCommandPayload levy:
@@ -976,10 +998,22 @@ public sealed class CampaignSimulation
                     affected = [transition.Target];
                     break;
                 case MovementOrderPayload movement:
+                    if (!World.Geography.ValidateMovementOrder(movement).IsValid)
+                    {
+                        payload = new CommandCancelledEventPayload("movement_invalidated", "The route is no longer available.");
+                        affected = [];
+                        break;
+                    }
                     payload = World.Geography.PlanMovementOrder(movement);
                     affected = [movement.ArmyId];
                     break;
                 case RetreatOrderPayload retreat:
+                    if (!World.Geography.ValidateRetreatOrder(retreat).IsValid)
+                    {
+                        payload = new CommandCancelledEventPayload("retreat_invalidated", "The retreat is no longer available.");
+                        affected = [];
+                        break;
+                    }
                     payload = World.Geography.PlanRetreat(retreat);
                     affected = [retreat.ArmyId, retreat.PreferredStopId];
                     break;
@@ -1030,6 +1064,19 @@ public sealed class CampaignSimulation
                     catch (SimulationValidationException)
                     {
                         payload = new CommandCancelledEventPayload("command_invalidated", "The assignment is no longer valid.");
+                        affected = [];
+                    }
+                    break;
+                case TrainingCommandPayload training:
+                    try
+                    {
+                        var decision = World.Training.Plan(command, training);
+                        payload = decision;
+                        affected = TrainingWorldState.AffectedIds(decision);
+                    }
+                    catch (SimulationValidationException)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", "The training order is no longer valid.");
                         affected = [];
                     }
                     break;
@@ -1624,6 +1671,7 @@ public sealed class CampaignSimulation
             or ConstructionCommandPayload
             or StudyCommandPayload
             or LevyCommandPayload
+            or TrainingCommandPayload
             or ArmyOrganizationCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
@@ -1641,6 +1689,11 @@ public sealed class CampaignSimulation
         if (command.Payload is ArmyOrganizationCommandPayload)
         {
             return ArmySystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
+        if (command.Payload is TrainingCommandPayload)
+        {
+            return TrainingSystem.EventId(command.IssuedDate, command.CommandId);
         }
 
         if (command.Payload is LevyCommandPayload)

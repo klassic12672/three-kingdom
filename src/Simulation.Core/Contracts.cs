@@ -54,6 +54,7 @@ public sealed record CommandValidationResult(bool IsValid, IReadOnlyList<Validat
 [JsonDerivedType(typeof(StudyCommandPayload), ProgressionSystem.CommandType)]
 [JsonDerivedType(typeof(LevyCommandPayload), LevySystem.CommandType)]
 [JsonDerivedType(typeof(ArmyOrganizationCommandPayload), ArmySystem.CommandType)]
+[JsonDerivedType(typeof(TrainingCommandPayload), TrainingSystem.CommandType)]
 public interface ICampaignCommandPayload;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
@@ -93,6 +94,7 @@ public interface ICampaignCommandPayload;
 [JsonDerivedType(typeof(ResearchAdvancedEventPayload), ProgressionSystem.EventType)]
 [JsonDerivedType(typeof(LevyDecidedEventPayload), LevySystem.EventType)]
 [JsonDerivedType(typeof(ArmyReorganizedEventPayload), ArmySystem.EventType)]
+[JsonDerivedType(typeof(TrainingDecidedEventPayload), TrainingSystem.EventType)]
 public interface ICampaignEventPayload;
 
 public sealed record AdjustResourcesCommandPayload(EntityId Target, long PeopleDelta, long FoodDelta, long GoldDelta)
@@ -134,6 +136,7 @@ public sealed record CampaignCommand(
         SupplyOrderPayload => "supply_order.v1",
         ChangeControlCommandPayload => "change_control.v1",
         ArmyOrganizationCommandPayload => ArmySystem.CommandType,
+        TrainingCommandPayload => TrainingSystem.CommandType,
         LevyCommandPayload => LevySystem.CommandType,
         StudyCommandPayload => ProgressionSystem.CommandType,
         ConstructionCommandPayload => ConstructionSystem.CommandType,
@@ -203,6 +206,7 @@ public sealed record CampaignEvent(
         SupplyProducedEventPayload => "supply_produced.v1",
         ArmySupplyConsumedEventPayload => "army_supply_consumed.v1",
         ArmyReorganizedEventPayload => ArmySystem.EventType,
+        TrainingDecidedEventPayload => TrainingSystem.EventType,
         LevyDecidedEventPayload => LevySystem.EventType,
         ResearchAdvancedEventPayload => ProgressionSystem.EventType,
         ConstructionDecidedEventPayload => ConstructionSystem.EventType,
@@ -340,4 +344,6 @@ public sealed record WorldSnapshot(
     public ArmyWorldSnapshot Armies { get; init; } = ArmyWorldSnapshot.Empty;
 
     public RecruitmentWorldSnapshot Recruitment { get; init; } = RecruitmentWorldSnapshot.Empty;
+
+    public TrainingWorldSnapshot Training { get; init; } = TrainingWorldSnapshot.Empty;
 }

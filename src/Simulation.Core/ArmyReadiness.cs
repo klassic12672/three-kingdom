@@ -13,7 +13,7 @@ public sealed partial class ArmyWorldState
         && world.Geography.TryGetArmy(armyId, out var force)
         && (roster.CommanderId == actorId || world.Wars.GetExecutive(force.FactionId) == actorId);
 
-    private bool Available(EntityId actor, WarMoment? point) =>
+    internal bool Available(EntityId actor, WarMoment? point) =>
         world.Characters.TryGetCharacterProfile(actor, out var person)
         && (point.HasValue ? authority.AvailableAt(person, point.Value) : AuthorityHistory.Available(person.Condition));
 

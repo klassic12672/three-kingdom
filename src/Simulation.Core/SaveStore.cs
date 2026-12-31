@@ -244,6 +244,7 @@ public sealed class SaveStore
             restored.Progression.ValidateDiagnostics(envelope);
             restored.Levies.ValidateDiagnostics(envelope);
             restored.Armies.ValidateDiagnostics(envelope);
+            restored.Training.ValidateDiagnostics(envelope);
         }
         catch (SimulationValidationException exception)
         {

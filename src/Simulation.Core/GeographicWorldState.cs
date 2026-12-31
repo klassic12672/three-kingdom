@@ -32,6 +32,12 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
     private CampaignDate? supplyUsageDate;
     private IAuthoritativePopulationQuery? population;
     private EconomyWorldState? economy;
+    private TrainingWorldState? training;
+    internal void ConnectTraining(TrainingWorldState state) => training = state;
+    internal int StrengthAt(ArmyGeographicState army, WarMoment at) =>
+        training?.StrengthAt(army.ArmyId, at, army.Strength) ?? army.Strength;
+    internal void CommitStandingStrength(EntityId armyId, int strength) =>
+        armies[armyId] = armies[armyId] with { Strength = strength };
 
     public GeographicWorldState(GeographicWorldSnapshot snapshot)
     {
@@ -216,7 +222,7 @@ public sealed class GeographicWorldState : IGeographicWorldQuery
             issues.Add(new("movement_contract", "Movement mode, stance, or fallback is invalid."));
         }
 
-        if (order.PlannedRouteIds.Count == 0 || order.PlannedRouteIds.Distinct().Count() != order.PlannedRouteIds.Count)
+        if (order.PlannedRouteIds is not { Count: > 0 } || order.PlannedRouteIds.Distinct().Count() != order.PlannedRouteIds.Count)
         {
             issues.Add(new("movement_route", "Movement requires a non-empty route plan without duplicate edges."));
         }

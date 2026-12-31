@@ -2,7 +2,7 @@
 
 [SP-07B](plans/SP-07-armies-recruitment-equipment-logistics.md#sp-07b-command-capacity-and-recruitment-permissions) answers two questions for a general in a standing army. Can this general receive an existing unit? Can this general recruit a particular type at the army’s current seat?
 
-An existing transfer changes the roster. A recruitment forecast is read-only. A permitted forecast means the type, command and local eligibility checks pass. The next workstream must check actual numbers of recruits, equipment stocks, payment, training capacity and elapsed time before creating personnel.
+An existing transfer changes the roster. A recruitment forecast is read-only. A permitted forecast means the type, command and local eligibility checks pass. [SP-07C](TRAINING.md) checks actual households, equipment stocks, payment, training capacity and elapsed time before adding soldiers.
 
 ## Command capacity
 
@@ -33,7 +33,7 @@ A training forecast is returned only for an eligible choice. A block can identif
 - The army must be at the current census seat, under its own flag and outside occupation. Another stop in the same locality cannot substitute.
 - The rule’s cultural list restricts the type’s recruiting culture. An empty list allows all cultures. The seat needs at least one registered household of the specified culture with military-age residents. Refugees and families already supplying a levy cannot establish eligibility. The forecast does not count this as proof that the whole unit can be filled.
 - A required building must actually operate at this seat. A missing, commissioning, damaged, occupied or suspended facility cannot qualify. The existing [civil and construction rules](CONSTRUCTION.md) also require a serving officer and sufficient cooperation.
-- Each extra type requirement is mandatory even when an aptitude qualifies the general for the category. An equipment research grant establishes knowledge of the equipment. Checking inventory and issuing items belong to SP-07C.
+- Each extra type requirement is mandatory even when an aptitude qualifies the general for the category. An equipment research grant establishes knowledge of the equipment. [Training](TRAINING.md#costs-and-timing) checks local kit stocks and issues the items.
 
 ## Research ownership
 
@@ -74,4 +74,4 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedNam
 dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQualifiedName~RecruitmentPerformanceTests --logger 'console;verbosity=detailed'
 ```
 
-The [decision cases](../tests/Simulation.Core.Tests/RecruitmentDecisionTests.cs), [integration cases](../tests/Simulation.Core.Tests/RecruitmentIntegrationTests.cs), [save cases](../tests/Simulation.Core.Tests/RecruitmentSaveTests.cs), [private reports](../tests/Game.Application.Tests/RecruitmentQueryTests.cs) and [performance workload](../tests/Game.Application.Tests/RecruitmentPerformanceTests.cs) exercise the same rules. The workload evaluates 16 types for each of 60 generals, including fully staffed armies and armies with one open slot. Historical 191 assignments, recruitment controls and the training queue remain future work.
+The [decision cases](../tests/Simulation.Core.Tests/RecruitmentDecisionTests.cs), [integration cases](../tests/Simulation.Core.Tests/RecruitmentIntegrationTests.cs), [save cases](../tests/Simulation.Core.Tests/RecruitmentSaveTests.cs), [private reports](../tests/Game.Application.Tests/RecruitmentQueryTests.cs) and [performance workload](../tests/Game.Application.Tests/RecruitmentPerformanceTests.cs) exercise the same rules. The workload evaluates 16 types for each of 60 generals, including fully staffed armies and armies with one open slot. Historical 191 assignments and dedicated recruitment controls remain future work.

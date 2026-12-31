@@ -26,7 +26,7 @@ public sealed class RecruitmentPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"recruitment_checksum={forward.Value}");
-        Assert.Equal("d725bba514d62e9a5cbdc3ffff620df31b25d88411fc9095e092418ba5bc29ff", forward.Value);
+        Assert.Equal("db740388eb0fb915681b5b9daaf5db13ecb56892e6f74173cbad9fb3d1e726e9", forward.Value);
     }
 
     private static CampaignSimulation Begin(WorldSnapshot initial, bool reverse)

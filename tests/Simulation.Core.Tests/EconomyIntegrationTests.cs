@@ -454,7 +454,7 @@ public sealed class EconomyIntegrationTests
 
     private static readonly EntityId Hill = new("locality:test/c");
 
-    private static CampaignSimulation SpyNetwork(bool outgoing)
+    internal static CampaignSimulation SpyNetwork(bool outgoing)
     {
         var network = Spy.Active();
         Spy.Decide(network, Spy.Agent, SpyAction.Invite, contact: Spy.Contact);

@@ -44,7 +44,7 @@ public sealed class LevyPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"levy_checksum={forward.Value}");
-        Assert.Equal("7765e31baf7af9babb2630721f7c6592ab4f05d29a275a3f50af42b20090a421", forward.Value);
+        Assert.Equal("5b5705b0736624b44635f6d09f477bd6e81e3c365cc6bf019e56456a35f9be8a", forward.Value);
     }
 
     // Fiscal orders affect the paired markets. The migrating households travel on

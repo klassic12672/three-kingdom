@@ -61,6 +61,8 @@ public interface IWorldQuery
 
     IAuthoritativeRecruitmentQuery Recruitment { get; }
 
+    IAuthoritativeTrainingQuery Training { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -97,6 +99,7 @@ public sealed class WorldState : IWorldQuery
         new(LevySystem.SystemId, LevySystem.Version),
         new(ArmySystem.SystemId, ArmySystem.Version),
         new(RecruitmentSystem.SystemId, RecruitmentSystem.Version),
+        new(TrainingSystem.SystemId, TrainingSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -135,7 +138,8 @@ public sealed class WorldState : IWorldQuery
         ProgressionWorldSnapshot progression,
         LevyWorldSnapshot levies,
         ArmyWorldSnapshot armies,
-        RecruitmentWorldSnapshot recruitment)
+        RecruitmentWorldSnapshot recruitment,
+        TrainingWorldSnapshot training)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -146,6 +150,8 @@ public sealed class WorldState : IWorldQuery
         RootSeed = rootSeed;
         Random = new DeterministicRandomStreams(rootSeed, streams);
         Geography = new GeographicWorldState(geography);
+        Training = new TrainingWorldState(training, this);
+        Geography.ConnectTraining(Training);
         Characters = new CharacterWorldState(characters, calendar.Date);
         Relationships = new RelationshipWorldState(relationships, Characters, calendar);
         Careers = new CharacterCareerWorldState(careers, Characters, calendar);
@@ -197,11 +203,13 @@ public sealed class WorldState : IWorldQuery
         Construction = new ConstructionWorldState(construction, this, administration.Started);
         Progression = new ProgressionWorldState(progression, this, construction.Started);
         Levies = new LevyWorldState(levies, this, economy.Started);
-        Population.RestoreHistory(population, economy, administration, construction, progression, levies);
-        Levies.ValidateCoverage();
         Recruitment = new RecruitmentWorldState(recruitment, this, armies.Started);
         Armies = new ArmyWorldState(armies, this);
         Recruitment.ValidateBindings(armies, progression.Catalog);
+        Training.Bind(economy.Started, recruitment.Started, levies, progression.Catalog);
+        Population.RestoreHistory(population, economy, administration, construction, progression, levies, training, armies);
+        Levies.ValidateCoverage();
+        Training.FinishRestore(training, armies);
         Administration.ValidateRestoredState();
         Construction.ValidateRestoredState();
     }
@@ -347,6 +355,8 @@ public sealed class WorldState : IWorldQuery
 
     public RecruitmentWorldState Recruitment { get; }
 
+    public TrainingWorldState Training { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -403,6 +413,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeArmyQuery IWorldQuery.Armies => Armies;
 
     IAuthoritativeRecruitmentQuery IWorldQuery.Recruitment => Recruitment;
+
+    IAuthoritativeTrainingQuery IWorldQuery.Training => Training;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -602,7 +614,8 @@ public sealed class WorldState : IWorldQuery
         ProgressionWorldSnapshot? progression = null,
         LevyWorldSnapshot? levies = null,
         ArmyWorldSnapshot? armies = null,
-        RecruitmentWorldSnapshot? recruitment = null)
+        RecruitmentWorldSnapshot? recruitment = null,
+        TrainingWorldSnapshot? training = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -633,7 +646,8 @@ public sealed class WorldState : IWorldQuery
             progression ?? ProgressionWorldSnapshot.Empty,
             levies ?? LevyWorldSnapshot.Empty,
             armies ?? ArmyWorldSnapshot.Empty,
-            recruitment ?? RecruitmentWorldSnapshot.Empty);
+            recruitment ?? RecruitmentWorldSnapshot.Empty,
+            training ?? TrainingWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -679,6 +693,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.Levies is null
             || snapshot.Armies is null
             || snapshot.Recruitment is null
+            || snapshot.Training is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -822,6 +837,14 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(RecruitmentSystem.SystemId, RecruitmentSystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == TrainingSystem.SystemId)
+            && snapshot.Training is { ContractVersion: TrainingSystem.Version, Started: null, Sites.Count: 0,
+                Forces.Count: 0, Decisions.Count: 0, Movements.Count: 0, StrengthChanges.Count: 0 }
+            && !snapshot.PendingCommands.Any(c => c.Payload is TrainingCommandPayload))
+        {
+            versions = [.. versions, new SystemVersion(TrainingSystem.SystemId, TrainingSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -864,7 +887,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.Progression,
             snapshot.Levies,
             snapshot.Armies,
-            snapshot.Recruitment)
+            snapshot.Recruitment,
+            snapshot.Training)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -956,6 +980,21 @@ public sealed class WorldState : IWorldQuery
             else if (pending.Payload is LevyCommandPayload levy)
             {
                 world.Levies.ValidatePending(pending, levy);
+            }
+            else if (pending.Payload is TrainingCommandPayload training)
+            {
+                world.Training.ValidatePending(pending, training);
+            }
+            else if (pending.Payload is MovementOrderPayload move && world.Training.TracksArmy(move.ArmyId)
+                && (pending.Phase != ResolutionPhase.Commands || move.Departure != pending.IssuedDate
+                    || move.PlannedRouteIds is not { Count: > 0 }))
+            {
+                throw new SimulationValidationException("Invalid pending movement for a tracked army.");
+            }
+            else if (pending.Payload is RetreatOrderPayload retreat && world.Training.TracksArmy(retreat.ArmyId)
+                && pending.Phase != ResolutionPhase.Commands)
+            {
+                throw new SimulationValidationException("Invalid pending retreat for a tracked army.");
             }
             else if (pending.Payload is ArmyOrganizationCommandPayload assignment)
             {
@@ -1206,6 +1245,7 @@ public sealed class WorldState : IWorldQuery
         Levies = Levies.CaptureSnapshot(),
         Armies = Armies.CaptureSnapshot(),
         Recruitment = Recruitment.CaptureSnapshot(),
+        Training = Training.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)
@@ -1239,6 +1279,9 @@ public sealed class WorldState : IWorldQuery
     {
         ValidateEventOrder(campaignEvent);
         Population.ValidateSeatEvent(campaignEvent);
+        if (Training.TracksMovement(campaignEvent.Payload)
+            && campaignEvent.Phase is not (ResolutionPhase.Commands or ResolutionPhase.Systems))
+            throw new SimulationValidationException("A training station requires an authoritative movement.");
         switch (campaignEvent.Payload)
         {
             case ResourcesAdjustedEventPayload adjustment:
@@ -1270,6 +1313,9 @@ public sealed class WorldState : IWorldQuery
                 break;
             case ArmyReorganizedEventPayload assignment:
                 Armies.Apply(campaignEvent, assignment);
+                break;
+            case TrainingDecidedEventPayload training:
+                Training.Apply(campaignEvent, training);
                 break;
             case LevyDecidedEventPayload levy:
                 Levies.Apply(campaignEvent, levy);
@@ -1361,6 +1407,7 @@ public sealed class WorldState : IWorldQuery
         Construction.RecordAvailability(campaignEvent);
         Progression.RecordAvailability(campaignEvent);
         Levies.RecordAvailability(campaignEvent);
+        Training.ObserveMovement(campaignEvent);
         Armies.RecordAvailability(campaignEvent);
         lastEventDate = campaignEvent.ResolutionDate;
         lastEventPhase = campaignEvent.Phase;

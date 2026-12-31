@@ -30,6 +30,8 @@ Both groups must have the same owner and be in the same army. The issuer, comman
 
 [SP-07B](RECRUITMENT.md#command-capacity) adds individual limits to unit count and actual manpower. Neither side of a transfer or exchange may increase an excess. The new-unit eligibility check is separate from the command of existing units.
 
+[SP-07C](TRAINING.md) blocks transfers involving a contingent with unfinished training. Graduation and disbandment update standing strength and revision. Restoration uses the roster at training activation to verify older assignments and replays later changes in event order.
+
 A commitment or allied entry into an active mobilization locks that army through the engagement. Stand-down, release or the end of combat frees the roster. These are internal command assignments. They do not move an army or change a route, and a march alone does not bar reassignment.
 
 A successful coup changes the executive who can give orders. Defection changes the current flag and access, preserving the original owners. If the commander dies or is taken captive, the army retains all its units, loses readiness and cannot reorganize. Losing another general affects that contingent and any orders involving it. Command succession and divisions of loyalty remain future work.
@@ -64,4 +66,4 @@ dotnet test ThreeKingdom.slnx -c Release --no-restore --filter FullyQualifiedNam
 dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQualifiedName~ArmyOrganizationPerformanceTests --logger 'console;verbosity=detailed'
 ```
 
-The benchmark opens 20 full armies with 60 generals and 360 units in a world of 1,160 economic localities, 1,000 characters and 20 factions. It checks both input orders, 120 exchanges, 120 competing orders, fresh and cached reports, compressed saves and another exchange per army after load. All assignments and quantities are fictional. This package supplies the private application query. Dedicated player controls, historical assignments, unit training and the tactical battle handoff remain future work.
+The benchmark opens 20 full armies with 60 generals and 360 units in a world of 1,160 economic localities, 1,000 characters and 20 factions. It checks both input orders, 120 exchanges, 120 competing orders, fresh and cached reports, compressed saves and another exchange per army after load. All assignments and quantities are fictional. This package supplies the private application query. Dedicated player controls, historical assignments and the tactical battle handoff remain future work.

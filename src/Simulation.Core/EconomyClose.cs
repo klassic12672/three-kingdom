@@ -20,7 +20,7 @@ public sealed partial class EconomyWorldState
     private sealed record Batch(
         LocalityEconomy[] Accounts, Dictionary<EntityId, long> Balances,
         IReadOnlyList<AdministrationStatement> Assessments, IReadOnlyList<LocalConstruction> Works,
-        LevyWorldState.Settlement? Levies, EconomyClosedEventPayload Receipt);
+        LevyWorldState.Settlement? Levies, TrainingWorldState.Settlement? Training, EconomyClosedEventPayload Receipt);
 
     private readonly Dictionary<EntityId, long> civilianTraffic = [];
 
@@ -106,6 +106,7 @@ public sealed partial class EconomyWorldState
         Require(period == next && period is { Date.IsValid: true, TurnIndex: >= 0 },
             "The economic period is missing or has already closed.");
         var levies = world.Levies.Calculate(period, read);
+        var training = world.Training.Calculate(period, read);
         var output = new Output[accounts.Length];
         var balances = new Dictionary<EntityId, long>(treasury);
         int days = period.DaysInCurrentTurn;
@@ -201,9 +202,11 @@ public sealed partial class EconomyWorldState
             ledger = new { Accounts = ledger, Progression = study };
         if (levies is not null)
             ledger = new { Accounts = ledger, Levies = levies.Receipt };
+        if (training is not null)
+            ledger = new { Accounts = ledger, Training = training.Receipt };
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(ledger, CanonicalJson.Options);
         string digest = Convert.ToHexStringLower(SHA256.HashData(bytes));
-        return new(result, balances, assessments, works, levies, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
+        return new(result, balances, assessments, works, levies, training, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
             displaced, digest));
     }
 
@@ -237,6 +240,7 @@ public sealed partial class EconomyWorldState
         if (batch.Works.Count > 0) world.Construction.Commit(batch.Works);
         world.Progression.SealPeriod(receipt.Period);
         if (batch.Levies is not null) world.Levies.Commit(batch.Levies, receipt.Period);
+        if (batch.Training is not null) world.Training.Commit(batch.Training);
         civilianTraffic.Clear();
         treasury.Clear();
         foreach (var (id, balance) in batch.Balances) treasury.Add(id, balance);

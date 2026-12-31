@@ -51,7 +51,7 @@ public sealed class ConstructionSaveTests : IDisposable
         Assert.Throws<SaveCompatibilityException>(() => store.Load(FileName));
         var recovered = store.LoadWithRecovery(FileName);
         Assert.Equal(FileName + ".1", recovered.SourcePath);
-        Assert.Equal(45, recovered.Envelope.SchemaVersion);
+        Assert.Equal(46, recovered.Envelope.SchemaVersion);
         Assert.Equal(current, File.ReadAllBytes(FileName));
         Assert.Equal(backup, File.ReadAllBytes(FileName + ".1"));
     }
@@ -97,13 +97,19 @@ public sealed class ConstructionSaveTests : IDisposable
         Assert.True(JsonNode.DeepEquals(expected, schema44));
         PoliticalSaveAssertions.AddRecruitment(expected["snapshot"]!.AsObject());
         expected["schemaVersion"] = 45;
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 45).Value;
+        var schema45 = new SaveMigrationV44ToV45().Migrate((JsonObject)schema44.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema45));
+        PoliticalSaveAssertions.AddTraining(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 46;
         expected["checksum"] = SimulationChecksum.Compute(
             expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, migrated));
         Write(input);
         var before = File.ReadAllBytes(FileName);
         var loaded = store.Load(FileName);
-        Assert.Equal(45, loaded.SchemaVersion);
+        Assert.Equal(46, loaded.SchemaVersion);
         Assert.Equal(original.Checksum, SimulationChecksum.ComputeForSaveSchema(loaded.Snapshot, 40).Value);
         Assert.Empty(loaded.Snapshot.Construction.Sites);
         Assert.Null(loaded.Snapshot.Construction.Started);

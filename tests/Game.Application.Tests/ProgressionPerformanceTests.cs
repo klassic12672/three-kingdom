@@ -49,7 +49,7 @@ public sealed class ProgressionPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, owners, reverse: false);
         Assert.Equal(forward, Run(initial, owners.Reverse().ToArray(), reverse: true));
         output.WriteLine($"progression_checksum={forward.Value}");
-        Assert.Equal("c4f85dfc4d6fa634fab682ce213bd8c12bf46735005d108aeefa84ab8cc7494c", forward.Value);
+        Assert.Equal("0120ecf85b46af9cde65136afa8c273943abb271057e2ff6cc0fb1bf797a247b", forward.Value);
     }
 
     private sealed record StudyPlan(ResearchOwner Owner, EntityId Actor, EntityId[] Steps);

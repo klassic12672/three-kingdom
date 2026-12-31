@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active |
+| Status | Active — SP-07C verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md), [SP-06](SP-06-population-economy-administration-technology.md) |
@@ -70,7 +70,7 @@ Population + equipment + authority + general permissions + location
 
 ## SP-07A standing army organization
 
-This first package implements [army, contingent and unit state](../ARMIES.md) and targets criterion 1. Its internal transfers and exchanges exercise the limits without creating or disbanding units. SP-07B evaluates general-specific recruitment. Training, splits and mergers, operational logistics, reinforcements and unit-level battle results remain open.
+This first package implements [army, contingent and unit state](../ARMIES.md) and targets criterion 1. Its internal transfers and exchanges exercise the limits without creating or disbanding units. SP-07B evaluates general-specific recruitment. SP-07C covers training and disbandment. Splits and mergers, operational logistics, reinforcements and unit-level battle results remain open.
 
 | Gate | Required evidence |
 |---|---|
@@ -99,7 +99,22 @@ The second workstream implements [recruitment permissions](../RECRUITMENT.md) an
 
 [SP-07B verification](../evidence/SP-07B-EXACT-SHA-50f8d45.md) passed at `50f8d4582b8d7e65f46379369223b8edaca53119` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 3 is met. Unit and personnel limits govern assignments. Each recruitment forecast accounts for the specific general, current flag, local population, institutions and research, and gives reasons for blocked choices.
 
-The next workstream covers recruitment, training, material and population debits, replacement and disbandment. Criteria 2 and 4 through 7 remain open.
+## SP-07C recruitment and training
+
+The third workstream implements [recruitment, replacement, training and disbandment](../TRAINING.md) and targets criterion 4. Eligibility comes from SP-07B. Local households, finite kits, grain, treasury funds, training places and campaign time limit actual service.
+
+| Gate | Required evidence |
+|---|---|
+| Enrollment | Verify first-day authority, permission, location, revision races, headcount limits, shared households, actual equipment, payment and civilian food cover. |
+| Queue | Check separate site and general limits, waiting orders, three and four day periods, cancellation, disruption, occupation, command changes and return to station. |
+| Service | Verify identity, supplied ammunition, replacement deficits, integration, assignments, recoverable equipment, returning families and displaced veterans. |
+| Campaign | Measure graduation and disbandment in geographic strength, a real campaign engagement and coup history. Preserve existing levy and campaign results. |
+| Content and reporting | Validate the versioned catalog, both languages and invalid overrides. Verify authority, privacy and immutable reports. |
+| Saves | Migrate the exact schema-45 transfer. Rebuild after diagnostic eviction, reject changed orders, stations, costs and strength, and recover without rewriting a file. |
+| Performance | Run 20 training sites in both orders with 1,160 localities. Measure fresh and cached reports below 50 ms, turns below three seconds and save and load below five seconds. |
+| Platform | Run repository gates and native Apple Silicon export and launch. Verify Mac and Windows tests, import, export, smoke and downloaded packages at one implementation revision. |
+
+Verification of criterion 4 is pending. Criteria 1 and 3 remain met.
 
 ## Edge cases and failure handling
 

@@ -39,7 +39,7 @@ public sealed partial class WarWorldState
 
     private void ValidateForce(WarPresence f, EntityId stop, WarMoment when)
     {
-        Require(world.Geography.TryGetArmy(f.ArmyId, out var army) && f.Strength == army.Strength && f.Supply >= 0
+        Require(world.Geography.TryGetArmy(f.ArmyId, out var army) && f.Strength == world.Geography.StrengthAt(army, when) && f.Supply >= 0
             && (f.Levy is null || f.Levy is { ContractVersion: LevySystem.Version, LocalityId.IsValid: true,
                 Strength: > 0 and <= LevySystem.MaximumCapacity } && f.Levy.Strength <= int.MaxValue - f.Strength)
             && f.FactionId == world.Crises.FlagAt(f.ArmyId, when)

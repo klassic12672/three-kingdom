@@ -24,7 +24,7 @@ public sealed class ArmyOrganizationPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"army_checksum={forward.Value}");
-        Assert.Equal("b95a5bc56e825dbe78382c702cd981ff6bd0068bd879db3881ecbcd09c49b9a5", forward.Value);
+        Assert.Equal("8e165b0b5db527cbb26cf39b168f4fa978acd67f1a3ef53accc15617b19a3571", forward.Value);
     }
 
     private static CampaignCommand Exchange(CampaignSimulation sim, int i, EntityId id, int turn, bool rival)

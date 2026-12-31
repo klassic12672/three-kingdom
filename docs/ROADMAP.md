@@ -211,6 +211,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 47. Complete — SP-07A standing army organization is accepted at `eaa51f7609133eb26cf263e035b58e17533ff91d`. Both hosted jobs passed 2,611 tests, import, native export and launch. Both downloaded packages passed inspection.
 48. Complete — SP-07B recruitment permissions are accepted at `50f8d4582b8d7e65f46379369223b8edaca53119`. Both hosted jobs passed 2,735 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is active. Two of seven criteria are met. The next workstream covers recruitment and training queues, actual population and equipment costs, replacements and disbandment. SP-08 remains blocked by SP-07.
+M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is active. Two of seven criteria are met. [SP-07C recruitment and training](TRAINING.md) is under verification. SP-08 remains blocked by SP-07.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

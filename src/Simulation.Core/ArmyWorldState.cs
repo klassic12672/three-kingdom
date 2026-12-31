@@ -47,11 +47,32 @@ public sealed partial class ArmyWorldState : IAuthoritativeArmyQuery
             ValidateRoster(roster, instances, types, start);
             armies.Add(roster.ArmyId, ArmyWorldSnapshot.CanonicalArmy(roster));
         }
-        RestoreOrders(snapshot.Decisions);
+        if (world.Training.Start is not { } activation)
+        {
+            RestoreOrders(snapshot.Decisions);
+            return;
+        }
+
+        // Today's roster has already been checked against the final map.
+        // Rewind pre-activation assignments from the opening copy, then let
+        // the fiscal replay interleave later transfers with training results.
+        Require(snapshot.Decisions.All(d => d is { Date.IsValid: true, Request: not null, CommandId.IsValid: true }),
+            "Incomplete assignment in training history.");
+        var initial = world.Training.OpeningForces;
+        Require(initial.Count == armies.Count && initial.All(f => armies.ContainsKey(f.Roster.ArmyId)),
+            "Training must account for all standing forces.");
+        armies.Clear();
+        instances.Clear();
+        foreach (var force in initial)
+        {
+            ValidateRoster(force.Roster, instances, types, start, true);
+            armies.Add(force.Roster.ArmyId, ArmyWorldSnapshot.CanonicalArmy(force.Roster));
+        }
+        RestoreOrders(snapshot.Decisions.Where(d => d.Date.CompareTo(activation.Date) < 0).ToArray());
     }
 
     private void ValidateRoster(ArmyState army, HashSet<EntityId> seen,
-        Dictionary<EntityId, UnitCategory> types, WarMoment start)
+        Dictionary<EntityId, UnitCategory> types, WarMoment start, bool opening = false)
     {
         Require(army is { ContractVersion: ArmySystem.Version, Revision: >= 0, Transport: not null,
                 Contingents.Count: >= 1 and <= ArmySystem.MaximumGenerals }
@@ -88,7 +109,8 @@ public sealed partial class ArmyWorldState : IAuthoritativeArmyQuery
             }
         }
         Require(count <= ArmySystem.MaximumUnits && army.Contingents.Any(c => c.GeneralId == army.CommanderId)
-            && total == force.Strength, "The commander and all standing personnel must be accounted for exactly once.");
+            && total == (opening ? world.Geography.StrengthAt(force, start) : force.Strength),
+            "The commander and all standing personnel must be accounted for exactly once.");
     }
 
     private void ValidateUnit(UnitState u, HashSet<EntityId> seen, Dictionary<EntityId, UnitCategory> types)
@@ -121,7 +143,7 @@ public sealed partial class ArmyWorldState : IAuthoritativeArmyQuery
             "A ranged unit must record its primary ammunition, including empty loads.");
     }
 
-    private static AmmunitionKind? RequiredAmmunition(UnitCategory category) => category switch
+    internal static AmmunitionKind? RequiredAmmunition(UnitCategory category) => category switch
     {
         UnitCategory.Archers or UnitCategory.HorseArchers => AmmunitionKind.Arrows,
         UnitCategory.Crossbowmen => AmmunitionKind.Bolts,

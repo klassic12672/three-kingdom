@@ -46,7 +46,7 @@ public sealed class PopulationSaveTests : IDisposable
         Assert.Throws<SaveCompatibilityException>(() => store.Load(FileName));
         var result = store.LoadWithRecovery(FileName);
         Assert.Equal(FileName + ".1", result.SourcePath);
-        Assert.Equal(45, result.Envelope.SchemaVersion);
+        Assert.Equal(46, result.Envelope.SchemaVersion);
         Assert.Equal(bad, File.ReadAllBytes(FileName));
         Assert.Equal(backup, File.ReadAllBytes(FileName + ".1"));
     }
@@ -110,6 +110,12 @@ public sealed class PopulationSaveTests : IDisposable
         Assert.True(JsonNode.DeepEquals(expected, schema44));
         PoliticalSaveAssertions.AddRecruitment(expected["snapshot"]!.AsObject());
         expected["schemaVersion"] = 45;
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 45).Value;
+        var schema45 = new SaveMigrationV44ToV45().Migrate((JsonObject)schema44.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema45));
+        PoliticalSaveAssertions.AddTraining(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 46;
         expected["checksum"] = SimulationChecksum.Compute(
             expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, migrated));
@@ -382,7 +388,7 @@ public sealed class PopulationSaveTests : IDisposable
             Convert.ToHexStringLower(SHA256.HashData(bytes)));
         Write(JsonNode.Parse(bytes)!);
         var loaded = store.Load(FileName);
-        Assert.Equal(45, loaded.SchemaVersion);
+        Assert.Equal(46, loaded.SchemaVersion);
         Assert.Equal("bf49522c5e951918bb2087c1be891ffa1c05a537768e82571333671ee9e902b1",
             SimulationChecksum.ComputeForSaveSchema(loaded.Snapshot, 37).Value);
         var prior = Assert.Single(loaded.Snapshot.PendingCommands);

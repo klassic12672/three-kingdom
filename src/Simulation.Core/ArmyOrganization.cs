@@ -89,6 +89,8 @@ public sealed partial class ArmyWorldState
         next = Assign(army, request);
         var from = army.Contingents.Single(c => c.ContingentId == request.FromContingentId);
         var to = army.Contingents.Single(c => c.ContingentId == request.ToContingentId);
+        Require(!world.Training.HasTrainingOrder(from.GeneralId) && !world.Training.HasTrainingOrder(to.GeneralId),
+            "A training batch reserves the receiving command.");
         Require(Available(from.GeneralId, point) && Available(to.GeneralId, point),
             "Both generals must be available for reassignment.");
         var seal = new { order.CommandId, Actor = actor, order.IssuedDate, order.Priority, Request = request, Roster = next };

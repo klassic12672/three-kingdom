@@ -103,7 +103,7 @@ public sealed partial class PopulationWorldState
     // during restore. This also preserves a decision made before a later occupation.
     internal void RestoreHistory(PopulationWorldSnapshot snapshot, EconomyWorldSnapshot economy,
         AdministrationWorldSnapshot administration, ConstructionWorldSnapshot construction,
-        ProgressionWorldSnapshot progression, LevyWorldSnapshot levies)
+        ProgressionWorldSnapshot progression, LevyWorldSnapshot levies, TrainingWorldSnapshot training, ArmyWorldSnapshot armies)
     {
         if (registers.Count == 0)
         {
@@ -174,11 +174,12 @@ public sealed partial class PopulationWorldState
         using var works = world.Construction.Timeline(construction).GetEnumerator();
         using var studies = world.Progression.Timeline(progression).GetEnumerator();
         using var muster = world.Levies.Timeline(levies).GetEnumerator();
+        using var drill = world.Training.Timeline(training, armies).GetEnumerator();
         bool pending = fiscal.MoveNext(), hasCivil = civil.MoveNext(), hasWorks = works.MoveNext();
-        bool hasStudy = studies.MoveNext(), hasLevy = muster.MoveNext();
+        bool hasStudy = studies.MoveNext(), hasLevy = muster.MoveNext(), hasTraining = drill.MoveNext();
         void ApplyBefore(WarMoment? before)
         {
-            while (pending || hasCivil || hasWorks || hasStudy || hasLevy)
+            while (pending || hasCivil || hasWorks || hasStudy || hasLevy || hasTraining)
             {
                 WarMoment? earliest = null;
                 void Consider(WarMoment candidate)
@@ -190,6 +191,7 @@ public sealed partial class PopulationWorldState
                 if (hasWorks) Consider(works.Current.Point);
                 if (hasStudy) Consider(studies.Current.Point);
                 if (hasLevy) Consider(muster.Current.Point);
+                if (hasTraining) Consider(drill.Current.Point);
                 var point = earliest!.Value;
                 if (before.HasValue && point.CompareTo(before.Value) >= 0) break;
                 // A battle can capture an officer and transfer a seat in the same
@@ -197,7 +199,13 @@ public sealed partial class PopulationWorldState
                 bool external = hasCivil && civil.Current.Point == point && civil.Current.Change is not null;
                 Require(!last.HasValue || last.Value.CompareTo(point) < 0, "Overlapping fiscal decisions.");
                 ApplyChanges(point, external);
-                if (hasLevy && muster.Current.Point == point)
+                if (hasTraining && drill.Current.Point == point)
+                {
+                    world.Training.RestoreStep(drill.Current, id => Advance(id, point),
+                        (id, stock) => history[id] = (history[id].Seat with { Stores = stock }, history[id].Days));
+                    hasTraining = drill.MoveNext();
+                }
+                else if (hasLevy && muster.Current.Point == point)
                 {
                     world.Levies.RestoreDecision(muster.Current.Decision, id => Advance(id, point),
                         (id, stock) => history[id] = (history[id].Seat with { Stores = stock }, history[id].Days));

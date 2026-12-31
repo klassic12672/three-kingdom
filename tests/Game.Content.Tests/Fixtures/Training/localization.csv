@@ -1,0 +1,37 @@
+key,locale,text,context,variables,review_state,source_content_ids,release_marked
+loc:training/issue/busy,ko-KR,진행 중인 훈련이나 편입을 먼저 마쳐야 합니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/busy,en-US,Finish the current training or integration first.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/capacity,ko-KR,훈련장이나 지휘관의 수용 한도를 초과합니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/capacity,en-US,The order exceeds training or command capacity.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/committed,ko-KR,이 군단은 이미 전쟁에 동원됐습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/committed,en-US,The army is already committed to a war.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/controllost,ko-KR,이 훈련장을 통제하고 있지 않습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/controllost,en-US,The training site is outside your control.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/disrupted,ko-KR,보급이 차단됐습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/disrupted,en-US,Supply has been interrupted.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/equipment,ko-KR,해당 병종의 장비가 부족합니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/equipment,en-US,There are too few equipment kits for this unit type.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/funds,ko-KR,세력의 금고에 자금이 부족합니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/funds,en-US,The faction treasury lacks funds.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/incompatible,ko-KR,부대와 훈련장의 모집 조건이 일치하지 않습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/incompatible,en-US,The unit and training site are incompatible.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/invalidorder,ko-KR,명령 내용을 확인하세요.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/invalidorder,en-US,Check the order details.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/lastunit,ko-KR,장수 휘하의 마지막 부대는 해산할 수 없습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/lastunit,en-US,A general must retain at least one unit.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/noauthority,ko-KR,이 명령을 내릴 권한이 없습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/noauthority,en-US,You lack authority to give this order.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/none,ko-KR,명령을 내릴 수 있습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/none,en-US,Order available.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/notstationed,ko-KR,군단이 이 훈련장에 주둔하고 있지 않습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/notstationed,en-US,The army is not stationed at this training site.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/permission,ko-KR,이 병종의 모집 조건을 확인하세요.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/permission,en-US,Check the recruitment requirements for this unit type.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/population,ko-KR,모집 가능한 가구가 부족합니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/population,en-US,Too few eligible households are available.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/provisions,ko-KR,주민에게 필요한 식량을 남기면 군량이 부족합니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/provisions,en-US,Too few provisions remain after reserving food for residents.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/stale,ko-KR,상황이 바뀌었습니다. 최신 명부를 확인하세요.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/stale,en-US,Conditions have changed. Review the latest register.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/unavailable,ko-KR,지휘관이 임무를 수행할 수 없습니다.,Training order,,draft,training_catalog:fictional/river,false
+loc:training/issue/unavailable,en-US,A general is unavailable for duty.,Training order,,draft,training_catalog:fictional/river,false

@@ -167,8 +167,10 @@ public sealed partial class CrisisWorldState
         if (court.Ruling is { } ruling) CheckTime(ruling.DecisionRevision, ruling.DecidedOn);
         if (item.Decision.Contest is { } contest)
         {
+            var at = Key(item.Decision);
             Require(geography.TryGetArmy(c.Garrison.ArmyId, out var army)
-                && army.Strength == contest.Troops && army.DailySupplyDemand == contest.DailyDemand,
+                && geography.StrengthAt(army, new(at.Date, at.Phase, at.Priority, at.Id)) == contest.Troops
+                && army.DailySupplyDemand == contest.DailyDemand,
                 "The recorded forces do not match the army.");
         }
     }

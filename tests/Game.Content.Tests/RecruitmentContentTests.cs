@@ -167,7 +167,7 @@ public sealed class RecruitmentContentTests
         Assert.Equal(16, Choice(watch, "guard").TrainingDays);
     }
 
-    private static CampaignSimulation RiverCampaign(RecruitmentCatalog catalog, ProgressionCatalog graph,
+    internal static CampaignSimulation RiverCampaign(RecruitmentCatalog catalog, ProgressionCatalog graph,
         EntityId watch, EntityId scout, EntityId ruler, EntityId faction, EntityId bloc, EntityId family,
         EntityId army, EntityId locality, EntityId key)
     {

@@ -5,12 +5,14 @@ public sealed partial class PopulationWorldState
     // A contributing household remains on the census with one person away.
     // Derived profiles move and settle by the same rules as all other people.
     private readonly HashSet<EntityId> dependantGroups = [];
+    private readonly HashSet<EntityId> preparedLineages = [];
 
     internal void PrepareLineage(LevySite site)
     {
         Require(registers.TryGetValue(site.LocalityId, out var register)
             && register.Opening.Groups.Any(g => g.GroupId == site.GroupId && g.MilitaryAgePerHousehold > 0),
             "The levy needs an original military-age lineage at this census seat.");
+        if (!preparedLineages.Add(site.GroupId)) return;
         var original = origins[site.GroupId];
         int craft = Math.Min(1, original.SkilledPerHousehold);
         int elite = original.ElitesPerHousehold == original.MembersPerHousehold ? 1 : 0;

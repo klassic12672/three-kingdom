@@ -36,7 +36,7 @@ public sealed class LevySaveTests : IDisposable
         var backup = File.ReadAllBytes(FileName + ".1");
         Assert.Throws<SaveCompatibilityException>(() => store.Load(FileName));
         var recovered = store.LoadWithRecovery(FileName);
-        Assert.Equal(45, recovered.Envelope.SchemaVersion);
+        Assert.Equal(46, recovered.Envelope.SchemaVersion);
         Assert.Equal(FileName + ".1", recovered.SourcePath);
         Assert.Equal(source, File.ReadAllBytes(FileName));
         Assert.Equal(backup, File.ReadAllBytes(FileName + ".1"));
@@ -71,6 +71,12 @@ public sealed class LevySaveTests : IDisposable
         Assert.True(JsonNode.DeepEquals(expected, schema44));
         PoliticalSaveAssertions.AddRecruitment(expected["snapshot"]!.AsObject());
         expected["schemaVersion"] = 45;
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 45).Value;
+        var schema45 = new SaveMigrationV44ToV45().Migrate((JsonObject)schema44.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema45));
+        PoliticalSaveAssertions.AddTraining(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 46;
         expected["checksum"] = SimulationChecksum.Compute(
             expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, migrated));
@@ -78,7 +84,7 @@ public sealed class LevySaveTests : IDisposable
         Write(input);
         var before = File.ReadAllBytes(FileName);
         var saved = store.Load(FileName);
-        Assert.Equal(45, saved.SchemaVersion);
+        Assert.Equal(46, saved.SchemaVersion);
         Assert.Equal(original.Checksum, SimulationChecksum.ComputeForSaveSchema(saved.Snapshot, 42).Value);
         Assert.Empty(saved.Snapshot.Levies.Sites);
         Assert.Null(saved.Snapshot.Levies.Started);
