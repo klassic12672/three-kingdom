@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-06D verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first three packages have passed verification.
+The [SP-05 completion matrix](../evidence/SP-05-COMPLETION.md) closes the last dependency. The first four packages have passed verification.
 
 ## Goal
 
@@ -99,7 +99,7 @@ The second package connects the [economic rules](../ECONOMY.md) to SP-06A househ
 
 ## SP-06C civil administration
 
-The third workstream adds [civil appointments, delegated taxation and land revenue](../ADMINISTRATION.md) at economic localities. It targets criterion 4. Civil effectiveness and acceptance also contribute to criterion 3, which still needs working institutions.
+The third workstream adds [civil appointments, delegated taxation and land revenue](../ADMINISTRATION.md) at economic localities. It addresses criterion 4. SP-06D connects civil effectiveness and acceptance to functioning institutions for criterion 3.
 
 | Gate | Required evidence |
 |---|---|
@@ -126,6 +126,8 @@ The fourth workstream connects [public works and maintained institutions](../CON
 | Information and saves | Verify role restrictions, prior fiscal receipts, the exact schema-40 input, pending authority before and after a coup or capture, rejection of altered work and backup recovery. |
 | Performance | Exercise 1,160 sites, 200 administrators and 600 projects with reversed inputs. Measure three-second turns, cached reports below 100 ms and save and load below five seconds on the local Mac. |
 | Platform | Run repository gates, native Apple Silicon export and smoke, hosted Mac and Windows tests, import, export, launch and inspection of both downloads at the implementation revision. |
+
+[SP-06D verification](../evidence/SP-06D-EXACT-SHA-441de53.md) passed at `441de5339400941d351a5746bccd16e0412d071d` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 3 is met for the bounded M2 simulation. Administrative vacancy, local cooperation, working irrigation and market connections affect real harvests, tax receipts, stocks and ongoing work.
 
 The following workstream covers family legacy, faction and subfaction research graphs and typed unlocks. Recruitment and progression remain open.
 
@@ -157,7 +159,7 @@ The following workstream covers family legacy, faction and subfaction research g
 
 - [x] Localities contain persistent population and stores that warfare and policy can change.
 - [ ] Recruitment and supply draw from real local/regional capacity.
-- [ ] Administration, acceptance, institutions, and connections determine usable territorial value.
+- [x] Administration, acceptance, institutions, and connections determine usable territorial value.
 - [x] Land grants empower officers/subfactions and create meaningful revocation/inheritance consequences.
 - [ ] Family legacy and faction/subfaction technology are distinct and data-driven.
 - [ ] Research unlocks typed capabilities rather than relying primarily on flat modifiers.

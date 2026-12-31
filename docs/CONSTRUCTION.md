@@ -68,6 +68,8 @@ The [construction query](../src/Game.Application/ConstructionQuery.cs) rechecks 
 
 ## Verification
 
+[SP-06D verification](evidence/SP-06D-EXACT-SHA-441de53.md) passed at `441de53` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report includes the nine-turn workload, separate local 52-week comparisons and both downloaded packages.
+
 After locked restore, run the [decision](../tests/Simulation.Core.Tests/ConstructionDecisionTests.cs), [integration](../tests/Simulation.Core.Tests/ConstructionIntegrationTests.cs), [save](../tests/Simulation.Core.Tests/ConstructionSaveTests.cs), [query](../tests/Game.Application.Tests/ConstructionQueryTests.cs) and [performance](../tests/Game.Application.Tests/ConstructionPerformanceTests.cs) tests.
 
 ```bash
