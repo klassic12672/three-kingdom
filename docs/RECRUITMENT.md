@@ -65,6 +65,8 @@ Ford marines require the watch general’s family ferry tradition, the serving f
 
 ## Verification
 
+[SP-07B verification](evidence/SP-07B-EXACT-SHA-50f8d45.md) passed at `50f8d45` on local Apple Silicon and hosted macOS arm64 and Windows x64. The report covers the river scenario, command limits, replay, timings and both downloaded packages.
+
 Run after locked restore.
 
 ```bash

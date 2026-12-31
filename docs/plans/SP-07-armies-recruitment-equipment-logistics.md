@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active — SP-07B verification |
+| Status | Active |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md), [SP-06](SP-06-population-economy-administration-technology.md) |
@@ -97,7 +97,9 @@ The second workstream implements [recruitment permissions](../RECRUITMENT.md) an
 | Performance | Compare reversed inputs across 20 armies, 60 generals and 16 types each. Measure 50 ms fresh and cached reports, three-second turns and five-second save and load budgets. |
 | Platform | Run repository gates, Apple Silicon export and launch and hosted Mac and Windows test, import, export, smoke and package checks on one implementation revision. |
 
-Verification of criterion 3 is pending. Criterion 1 remains met.
+[SP-07B verification](../evidence/SP-07B-EXACT-SHA-50f8d45.md) passed at `50f8d4582b8d7e65f46379369223b8edaca53119` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 3 is met. Unit and personnel limits govern assignments. Each recruitment forecast accounts for the specific general, current flag, local population, institutions and research, and gives reasons for blocked choices.
+
+The next workstream covers recruitment, training, material and population debits, replacement and disbandment. Criteria 2 and 4 through 7 remain open.
 
 ## Edge cases and failure handling
 
@@ -127,7 +129,7 @@ Verification of criterion 3 is pending. Criterion 1 remains met.
 
 - [x] Armies enforce three generals, six units per general, and eighteen total units.
 - [ ] Units persist across campaigns and battles with manpower, experience, equipment, and identity intact.
-- [ ] General-specific recruitment permissions and unlocks produce clear valid/invalid outcomes.
+- [x] General-specific recruitment permissions and unlocks produce clear valid/invalid outcomes.
 - [ ] Recruitment/replacement consumes real population, resources, equipment, location capacity, and time.
 - [ ] Supply, transport, readiness, stances, and route access affect operational capability.
 - [ ] Eligible multi-faction reinforcements enter `BattleSetup` deterministically.
