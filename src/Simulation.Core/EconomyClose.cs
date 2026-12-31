@@ -17,7 +17,8 @@ public sealed partial class EconomyWorldState
     }
 
     private sealed record Batch(
-        LocalityEconomy[] Accounts, Dictionary<EntityId, long> Balances, EconomyClosedEventPayload Receipt);
+        LocalityEconomy[] Accounts, Dictionary<EntityId, long> Balances,
+        IReadOnlyList<AdministrationStatement> Assessments, EconomyClosedEventPayload Receipt);
 
     private readonly Dictionary<EntityId, long> civilianTraffic = [];
 
@@ -27,14 +28,17 @@ public sealed partial class EconomyWorldState
             civilianTraffic[road] = civilianTraffic.GetValueOrDefault(road) + people;
     }
 
-    private Output Produce(int index, int days, PopulationSeat seat)
+    private Output Produce(int index, CampaignCalendar period, PopulationSeat seat)
     {
+        int days = period.DaysInCurrentTurn;
         var account = accounts[index];
         var site = account.Site;
         var inputs = world.Population.ProductionInputs(site.LocalityId);
         long fields = Math.Min(site.FarmPlots, inputs.Registered);
         long workshops = Math.Min(site.Workshops, inputs.Skilled);
-        int efficiency = Math.Max(0, Math.Min(inputs.Health, seat.LocalAcceptance) - (seat.Occupied ? 250 : 0));
+        var (capacityFactor, acceptance) = world.Administration.Productivity(site.LocalityId, seat.LocalAcceptance, period);
+        int efficiency = Math.Max(0, Math.Min(inputs.Health, acceptance) - (seat.Occupied ? 250 : 0))
+            * capacityFactor / 1000;
         long crop = fields * days * efficiency * (2_000 - account.TaxPermille) + account.HarvestRemainder;
         long harvest = Math.Min(long.MaxValue - seat.Stores, crop / 2_000_000);
         Int128 needs = (Int128)inputs.People * days + account.DemandRemainder;
@@ -97,11 +101,12 @@ public sealed partial class EconomyWorldState
         {
             var seat = read(seatIds[i]);
             Require(holders[i] == (seat.ControllerId, seat.Occupied), "Unexpected economic control change.");
-            output[i] = Produce(i, days, seat);
+            output[i] = Produce(i, period, seat);
         }
         BuyRelief(output, balances, At(period).Date);
 
         var result = new LocalityEconomy[accounts.Length];
+        List<AdministrationStatement> assessments = [];
         long harvest = 0, consumed = 0, deficit = 0, taxes = 0, bought = 0;
         int displaced = 0;
         for (int i = 0; i < result.Length; i++)
@@ -122,13 +127,16 @@ public sealed partial class EconomyWorldState
                 affected = row.Vulnerable;
                 if (affected.HasValue) displaced++;
             }
-            if (row.Taxes > 0)
+            var assessment = world.Administration.Assess(account.Site.LocalityId, row.Seat, row.Taxes, period);
+            if (assessment is not null) assessments.Add(assessment);
+            long remitted = assessment?.Remitted ?? row.Taxes;
+            if (remitted > 0)
             {
                 var owner = row.Seat.ControllerId!.Value;
-                balances[owner] = checked(balances.GetValueOrDefault(owner) + row.Taxes);
+                balances[owner] = checked(balances.GetValueOrDefault(owner) + remitted);
             }
             var statement = new LocalityStatement(period, row.Seat.ControllerId, row.Seat.Occupied, row.Seat.Stores,
-                row.Harvest, row.Crafts, row.Sales, row.Taxes, row.Demand, eaten, shortfall, row.Received, row.Sent,
+                row.Harvest, row.Crafts, row.Sales, remitted, row.Demand, eaten, shortfall, row.Received, row.Sent,
                 available - eaten, affected, account.TaxPermille, account.FundRelief);
             result[i] = account with
             {
@@ -138,14 +146,17 @@ public sealed partial class EconomyWorldState
             harvest += row.Harvest;
             consumed += eaten;
             deficit += shortfall;
-            taxes += row.Taxes;
+            taxes += remitted;
             bought += row.Received;
         }
 
         var canonical = new { Sites = result, Funds = balances.OrderBy(p => p.Key).ToArray() };
-        string digest = Convert.ToHexStringLower(SHA256.HashData(
-            JsonSerializer.SerializeToUtf8Bytes(canonical, CanonicalJson.Options)));
-        return new(result, balances, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
+        byte[] bytes = assessments.Count == 0
+            ? JsonSerializer.SerializeToUtf8Bytes(canonical, CanonicalJson.Options)
+            : JsonSerializer.SerializeToUtf8Bytes(new { Economy = canonical,
+                Administration = world.Administration.Receipt(assessments, period) }, CanonicalJson.Options);
+        string digest = Convert.ToHexStringLower(SHA256.HashData(bytes));
+        return new(result, balances, assessments, new(EconomySystem.Version, period, harvest, consumed, deficit, taxes, bought,
             displaced, digest));
     }
 
@@ -174,6 +185,8 @@ public sealed partial class EconomyWorldState
                 world.Population.DisplaceHousehold(updated.Site.LocalityId, group);
             accounts[i] = updated;
         }
+        foreach (var entry in batch.Assessments) world.Administration.CommitRevenue(entry);
+        if (batch.Assessments.Count > 0) world.Administration.SealPeriod();
         civilianTraffic.Clear();
         treasury.Clear();
         foreach (var (id, balance) in batch.Balances) treasury.Add(id, balance);

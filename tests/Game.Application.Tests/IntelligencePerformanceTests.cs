@@ -15,7 +15,7 @@ public sealed class IntelligencePerformanceTests(ITestOutputHelper output)
         var forward = Run(reverse: false);
         Assert.Equal(forward, Run(reverse: true));
         output.WriteLine($"intelligence_checksum={forward.Value}");
-        Assert.Equal("ef95c518c3e3a1599c9258f65b57887af53388acd8268bd95cd84802456b1b4e", forward.Value);
+        Assert.Equal("5ced66a8108791d441a49a1dfca39ab0f6e7876e5cb4a979d0431f65f24711b9", forward.Value);
     }
 
     private SimulationChecksum Run(bool reverse)

@@ -17,11 +17,28 @@ public sealed partial class EconomyWorldState : IAuthoritativeEconomyQuery
     private readonly List<EconomicPolicySetEventPayload> policies = [];
     private readonly List<EconomyClosedEventPayload> closings = [];
     private readonly HashSet<EntityId> sources = [];
-    private readonly record struct Mandate(EntityId? Owner, bool Occupied, int TaxPermille, bool Relief);
+    private readonly Dictionary<int, (EntityId? Actor, int Limit)> delegates = [];
+    private readonly record struct Mandate(EntityId? Owner, bool Occupied, int TaxPermille, bool Relief,
+        (EntityId? Actor, int Limit) Delegation)
+    {
+        internal bool Allows(EntityId actor, EconomicPolicyCommandPayload policy) =>
+            Delegation.Actor == actor && policy.TaxPermille <= Delegation.Limit && policy.FundRelief == Relief;
+    }
     private readonly Dictionary<(int Index, long Revision), Mandate> priorMandates = [];
 
     private Mandate CurrentMandate(int i) => new(holders[i].Controller, holders[i].Occupied,
-        accounts[i].TaxPermille, accounts[i].FundRelief);
+        accounts[i].TaxPermille, accounts[i].FundRelief, delegates.GetValueOrDefault(i));
+
+    internal void SetDelegate(EntityId id, EntityId? actor, int limit)
+    {
+        int index = byLocality[id];
+        if (delegates.GetValueOrDefault(index) == (actor, limit)) return;
+        PreserveMandate(index);
+        if (actor.HasValue) delegates[index] = (actor, limit);
+        else delegates.Remove(index);
+        var account = accounts[index];
+        accounts[index] = account with { Revision = account.Revision + 1 };
+    }
 
     private void PreserveMandate(int i) => priorMandates.Add((i, accounts[i].Revision), CurrentMandate(i));
 
@@ -101,6 +118,7 @@ public sealed partial class EconomyWorldState : IAuthoritativeEconomyQuery
             return;
         }
         PreserveMandate(index);
+        delegates.Remove(index);
         holders[index] = now;
         // Grain, hunger and agricultural fractions stay in the locality. The
         // former holder keeps past receipts. A new mandate starts tax-free.
@@ -142,13 +160,15 @@ public sealed partial class EconomyWorldState : IAuthoritativeEconomyQuery
             && command.IssuedDate.CompareTo(world.Calendar.Date) >= 0
             && prior.Owner == r.FactionId && !prior.Occupied
             && (prior.TaxPermille != r.TaxPermille || prior.Relief != r.FundRelief)
-            && world.Crises.WasExecutive(r.FactionId, command.IssuingActor), "Invalid pending economic policy.");
+            && (world.Crises.WasExecutive(r.FactionId, command.IssuingActor)
+                || prior.Allows(command.IssuingActor, r)), "Invalid pending economic policy.");
     }
 
     internal EconomicPolicySetEventPayload PlanPolicy(CampaignCommand command, EconomicPolicyCommandPayload r)
     {
         CheckOrder(command, r);
-        Require(world.Wars.GetExecutive(r.FactionId) == command.IssuingActor
+        Require((world.Wars.GetExecutive(r.FactionId) == command.IssuingActor
+                || CurrentMandate(byLocality[r.LocalityId]).Allows(command.IssuingActor, r))
             && world.Characters.TryGetCharacterProfile(command.IssuingActor, out var person)
             && person.Condition is { VitalStatus: CharacterVitalStatus.Alive, IsIncapacitated: false,
                 CustodyStatus: CharacterCustodyStatus.Free }, "No fiscal mandate.");

@@ -71,6 +71,7 @@ public sealed partial class PopulationWorldState
             changes.Add(new(item.EventId, item.ResolutionDate, item.Phase, item.Priority, seat, delta,
                 Freeze(item.Payload as SupplyTransferredEventPayload)));
             world.Economy.TrackSeat(seat, item.ResolutionDate);
+            world.Administration.TrackSeat(seat, item.ResolutionDate);
         }
     }
 
@@ -99,7 +100,8 @@ public sealed partial class PopulationWorldState
     // Reconstruct only the opening stock, elapsed production, transfers and
     // settlement payments. Never credit production or spend stores on live geography
     // during restore. This also preserves a decision made before a later occupation.
-    internal void RestoreHistory(PopulationWorldSnapshot snapshot, EconomyWorldSnapshot economy)
+    internal void RestoreHistory(PopulationWorldSnapshot snapshot, EconomyWorldSnapshot economy,
+        AdministrationWorldSnapshot administration)
     {
         if (registers.Count == 0) return;
         var opening = openedOn!.Value;
@@ -124,7 +126,7 @@ public sealed partial class PopulationWorldState
             return advanced;
         }
 
-        void ApplyChanges(WarMoment? before)
+        void ApplyChanges(WarMoment? before, bool includeSameEvent = false)
         {
             while (index < snapshot.SeatChanges.Count)
             {
@@ -135,7 +137,8 @@ public sealed partial class PopulationWorldState
                     && change.Date.CompareTo(opening) >= 0 && change.Date.CompareTo(today) <= 0,
                     "Invalid change to a census seat.");
                 var point = At(change);
-                if (before.HasValue && point.CompareTo(before.Value) >= 0) return;
+                if (before.HasValue && (point.CompareTo(before.Value) > 0 || point == before.Value && !includeSameEvent))
+                    return;
                 ValidateShipment(snapshot.SeatChanges, index);
                 bool paired = last == point && index > 0 && change.SupplyDelta > 0
                     && At(snapshot.SeatChanges[index - 1]) == point
@@ -148,6 +151,7 @@ public sealed partial class PopulationWorldState
                     "Census seat history contradicts the local store.");
                 history[id] = (change.Seat, history[id].Days);
                 world.Economy.TrackSeat(change.Seat, change.Date);
+                world.Administration.TrackSeat(change.Seat, change.Date);
                 changes.Add(change with { Shipment = Freeze(change.Shipment) });
                 index++;
                 last = point;
@@ -158,18 +162,32 @@ public sealed partial class PopulationWorldState
         // exact same ordering used at resolution. At a close, read the reconstructed
         // seat, never the end-of-save stores in the live geographic snapshot.
         using var fiscal = world.Economy.Timeline(economy).GetEnumerator();
-        bool pending = fiscal.MoveNext();
+        using var civil = world.Administration.Timeline(administration).GetEnumerator();
+        bool pending = fiscal.MoveNext(), hasCivil = civil.MoveNext();
         void ApplyBefore(WarMoment? before)
         {
-            while (pending && (!before.HasValue || fiscal.Current.Point.CompareTo(before.Value) < 0))
+            while (pending || hasCivil)
             {
-                var step = fiscal.Current;
-                ApplyChanges(step.Point);
-                Require(!last.HasValue || last.Value.CompareTo(step.Point) < 0, "Overlapping fiscal decisions.");
-                world.Economy.RestoreStep(step, id => Advance(id, step.Point),
-                    (id, stock) => history[id] = (history[id].Seat with { Stores = stock }, history[id].Days));
-                last = step.Point;
-                pending = fiscal.MoveNext();
+                bool isCivil = hasCivil && (!pending || civil.Current.Point.CompareTo(fiscal.Current.Point) < 0);
+                var point = isCivil ? civil.Current.Point : fiscal.Current.Point;
+                if (before.HasValue && point.CompareTo(before.Value) >= 0) break;
+                // A battle can capture an officer and transfer a seat in the same
+                // event. As in WorldState.Apply, update control before personnel.
+                bool external = isCivil && civil.Current.Change is not null;
+                Require(!last.HasValue || last.Value.CompareTo(point) < 0, "Overlapping fiscal decisions.");
+                ApplyChanges(point, external);
+                if (isCivil)
+                {
+                    world.Administration.RestoreStep(civil.Current);
+                    hasCivil = civil.MoveNext();
+                }
+                else
+                {
+                    world.Economy.RestoreStep(fiscal.Current, id => Advance(id, point),
+                        (id, stock) => history[id] = (history[id].Seat with { Stores = stock }, history[id].Days));
+                    pending = fiscal.MoveNext();
+                }
+                last = point;
             }
             ApplyChanges(before);
         }

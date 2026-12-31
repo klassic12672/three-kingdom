@@ -61,6 +61,8 @@ public sealed class CampaignSimulation
             SupplyOrderPayload s => s.FactionId.IsValid && s.SourceStopId.IsValid && s.DestinationStopId.IsValid
                 && s.RouteIds is not null && s.RouteIds.All(id => id.IsValid),
             EconomyCloseCommandPayload close => close.Period.Date.IsValid,
+            AdministrationCommandPayload a => a.FactionId.IsValid && a.LocalityId.IsValid
+                && a.NomineeId is not { IsValid: false },
             EconomicPolicyCommandPayload policy => policy.LocalityId.IsValid && policy.FactionId.IsValid,
             PopulationCommandPayload p => p.FactionId.IsValid && p.LocalityId.IsValid && p.GroupId.IsValid
                 && p.DestinationId is not { IsValid: false } && p.RouteId is not { IsValid: false },
@@ -81,7 +83,7 @@ public sealed class CampaignSimulation
         }
 
         if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)
-            || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload))
+            || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload or AdministrationDecidedEventPayload))
         {
             throw new SimulationValidationException("An unregistered background result cannot change a census seat.");
         }
@@ -297,6 +299,16 @@ public sealed class CampaignSimulation
                 break;
             case EconomyCloseCommandPayload:
                 issues.Add(new("system_generated_command", "Economic periods close automatically."));
+                break;
+            case AdministrationCommandPayload administration:
+                try
+                {
+                    _ = World.Administration.Plan(command, administration);
+                }
+                catch (SimulationValidationException)
+                {
+                    issues.Add(new("invalid_administration", "This administrative decision is unavailable."));
+                }
                 break;
             case EconomicPolicyCommandPayload policy:
                 try
@@ -959,6 +971,19 @@ public sealed class CampaignSimulation
                     payload = World.Economy.PlanClose(close);
                     affected = World.Economy.AffectedLocalities();
                     break;
+                case AdministrationCommandPayload administration:
+                    try
+                    {
+                        var decision = World.Administration.Plan(command, administration);
+                        payload = decision;
+                        affected = AdministrationWorldState.AffectedIds(decision);
+                    }
+                    catch (SimulationValidationException)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", "The administrative mandate has changed.");
+                        affected = [];
+                    }
+                    break;
                 case EconomicPolicyCommandPayload policy:
                     try
                     {
@@ -1494,6 +1519,7 @@ public sealed class CampaignSimulation
             or WarCommandPayload
             or PopulationCommandPayload
             or EconomicPolicyCommandPayload
+            or AdministrationCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1507,6 +1533,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is AdministrationCommandPayload)
+        {
+            return AdministrationSystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is EconomicPolicyCommandPayload)
         {
             return EconomySystem.PolicyEventId(command.IssuedDate, command.CommandId);

@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 39 adds the empty economy register and its system registration to canonical state.
-        Assert.Equal("e911f2ee9031f1fa1db2a39126a93704aae01f225bc07f133259b284dc6309b9", result.Checksum.Value);
+        // Schema 40 adds the empty administration register and its system registration to canonical state.
+        Assert.Equal("096a5430b91ffd35fd351dc6948a99e1f4eaa5d6d43f6755d8f800da3cf1497b", result.Checksum.Value);
     }
 
     [Theory]

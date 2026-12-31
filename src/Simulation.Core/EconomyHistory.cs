@@ -40,7 +40,8 @@ public sealed partial class EconomyWorldState
             var r = p.Request;
             var command = CampaignCommand.Create(p.CommandId, p.ActorId, p.Date, r, step.Point.Phase, p.Priority);
             CheckOrder(command, r);
-            Require(world.Crises.WarExecutive(r.FactionId, step.Point) == p.ActorId
+            Require((world.Crises.WarExecutive(r.FactionId, step.Point) == p.ActorId
+                    || CurrentMandate(byLocality[r.LocalityId]).Allows(p.ActorId, r))
                 && world.Characters.TryGetCharacterProfile(p.ActorId, out var profile)
                 && profile.BirthDate.CompareTo(p.Date) <= 0
                 && (!world.CharacterSuccessions.TryGetResolutionForSubject(p.ActorId, out var death)

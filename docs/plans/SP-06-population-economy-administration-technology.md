@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active |
+| Status | Active — SP-06C verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md) |
@@ -97,7 +97,21 @@ The second package connects the [economic rules](../ECONOMY.md) to SP-06A househ
 
 [SP-06B verification](../evidence/SP-06B-EXACT-SHA-0485e2a.md) passed at `0485e2a01671af604fc28b52d30a8bc47a96a629` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 1 is met through persistent effects of a real occupation and a separate tax decision on households and supplies. Criterion 7 is met for the bounded M2 population and economic workloads, including 52 weeks across 1,160 localities. The report treats the separate large relationship save and reference hardware as outstanding performance checks.
 
-The acting executive can authorize taxes. Administrator selection, delegation, corruption, estates and grants belong to the third workstream. Recruitment, institutions and progression remain open.
+## SP-06C civil administration
+
+The third workstream adds [civil appointments, delegated taxation and land revenue](../ADMINISTRATION.md) at economic localities. It targets criterion 4. Civil effectiveness and acceptance also contribute to criterion 3, which still needs working institutions.
+
+| Gate | Required evidence |
+|---|---|
+| Mandate | Verify executive nomination, local acceptance, independent consent, exclusive posts, active service, resignation, dismissal and interim authority after death, capture or loss of allegiance. |
+| Delegation | Test fiscal caps, recall, pending commands, coups, recognized breakaways, occupation, restoration and separation of civil office from legal title. |
+| Effects | Compare direct government, competence, integrity, commitment and vacancy. Conserve gross tax across leakage, retained income and remittance. |
+| Land grants | Bind existing private estates, enable independent spending by officers and blocs, verify revocation costs, real SP-04 succession, confirmation, disputes and absence of an heir. |
+| Information and persistence | Check live role-based reports, old and new fiscal receipts, exact schema-39 migration, authority and estate history, replay, rejection of altered records and backup recovery. |
+| Performance | Verify 200 officials, 1,160 participating localities, 1,000 characters and 20 factions in both input orders. Measure three-second turns, 100 ms cached reads and five-second save and load budgets. |
+| Platform | Pass repository gates and Apple Silicon export and launch, then verify the same revision in hosted macOS arm64 and Windows x64 tests, import, native export, launch and both downloads. |
+
+The next workstream covers construction, prerequisites, maintenance, damage and capture of institutions. Recruitment and progression remain open.
 
 ## Edge cases and failure handling
 

@@ -18,7 +18,7 @@ public sealed class CouncilPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         var reverse = Run(initial, reverse: true);
         Assert.Equal(forward, reverse);
-        Assert.Equal("5dde91eaa4094fde08de1686874d5a449494941efe240f639614b1eec95b99e0", forward.Value);
+        Assert.Equal("de241f75297bcbaff877f63fb7d725ca50aafe0f73e7b4deea1a4523ceda85a2", forward.Value);
         output.WriteLine($"court_checksum={forward.Value}");
     }
 

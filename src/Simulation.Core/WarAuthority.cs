@@ -30,6 +30,10 @@ public sealed partial class CrisisWorldState
         return new WarMoment(stamp.Date, stamp.Phase, stamp.Priority, stamp.Id).CompareTo(when.Value) < 0;
     }
 
+    internal bool RecognizedBloc(EntityId bloc, EntityId faction) =>
+        cases.Values.Any(c => c.Status == CrisisStatus.Independent && c.Plan.SubfactionId == bloc
+            && c.NewControllerId == faction);
+
     internal bool WasExecutive(EntityId faction, EntityId actor) =>
         politics.GetFaction(faction)?.LeaderCharacterId == actor || WarExecutive(faction, null) == actor
         || executives.TryGetValue(faction, out var history) && history.Any(entry => entry.Executive == actor);

@@ -2,7 +2,7 @@ namespace Simulation.Core;
 
 public sealed partial class WarWorldState
 {
-    private static IEnumerable<CharacterConditionChange> ReleaseChanges(CharacterConditionActionResolvedEventPayload action)
+    internal static IEnumerable<CharacterConditionChange> ReleaseChanges(CharacterConditionActionResolvedEventPayload action)
     {
         if (action.Outcome is CharacterConditionChangedOutcome ordinary)
         {

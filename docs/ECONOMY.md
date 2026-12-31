@@ -10,6 +10,8 @@ At activation, the seat retains its actual provisions and stops receiving SP-03 
 
 ## Fiscal policy
 
+[SP-06C civil administration](ADMINISTRATION.md) extends the rules below at configured localities. A delegated officer can set a bounded rate, but cannot change the faction's relief authorization. The civil factor modifies harvest efficiency. The fiscal treasury receives the net tax after leakage and any grant share. Localities without a civil register keep the original rules.
+
 An available acting executive can set the cash tax between 0 and 500 per thousand and enable or disable purchases for relief. Both settings start at zero or off. The command requires the current policy revision and control of an unoccupied seat. It must change a setting. Decisions execute in campaign order and recheck authority. A stale decision cancels without spending funds.
 
 The fiscal treasury belongs to the faction. It receives taxes on realized sales and pays for incoming relief. The closed SP-05B allocation budget, treaty funds and personal balances keep their own accounting. Tax policy survives a change of executive within the same controlling faction. A change of controller or occupation status clears the rate, relief authorization, fractional tax, and access to the former statement. It advances the policy revision. Unspent receipts remain with the former faction. Grain, fractional harvest, outstanding food demand, hunger and residents remain in the locality.
@@ -73,4 +75,4 @@ dotnet test tests/Game.Application.Tests -c Release --no-restore --filter FullyQ
 
 The [combined benchmark](../tests/Game.Application.Tests/EconomyPerformanceTests.cs) covers 1,160 synthetic localities, 116,000 residents, 1,000 characters and 20 factions. It reverses 2,320 player orders over three turns. A separate 52-week test saves and restores 104 closes and compares the following turn. The [save tests](../tests/Simulation.Core.Tests/EconomySaveTests.cs) include an exact SP-06A input, pending work, diagnostic eviction and backup recovery.
 
-Administrator competence, institutions, estates, research, army recruitment, direct battle losses, longer trade networks, historical population assignments and a dedicated economy screen remain outside this package.
+The original SP-06B workload remains a regression case. Institutions, research, army recruitment, direct battle losses, longer trade networks, historical population assignments and a dedicated economy screen remain open.

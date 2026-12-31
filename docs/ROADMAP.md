@@ -191,6 +191,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 41. Complete — SP-06A locality population is accepted at `e7f64de4b4144589917a3418aa22df1c1b86742b`. Each hosted job passed 1,957 tests, import, native export and launch. Both downloaded packages passed inspection.
 42. Complete — SP-06B local economy is accepted at `0485e2a01671af604fc28b52d30a8bc47a96a629`. Each hosted job passed 2,065 tests, import, native export and launch. Both downloaded packages passed inspection.
 
-M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Two of seven criteria are met. The next workstream covers administrators, delegation, estates and land grants. SP-07 and SP-08 still have unmet dependencies.
+M0, M1, SP-03, SP-04 and SP-05 are complete. M2 remains active. [SP-06 population, economy, administration and technology](plans/SP-06-population-economy-administration-technology.md) is active. Two of seven criteria are met. [SP-06C civil administration](ADMINISTRATION.md) is under verification. SP-07 and SP-08 still have unmet dependencies.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

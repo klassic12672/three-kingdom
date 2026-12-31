@@ -86,6 +86,12 @@ public sealed partial class PoliticalServiceTests
         Assert.True(JsonNode.DeepEquals(expected, schema38));
         PoliticalSaveAssertions.AddEconomy(expected["snapshot"]!.AsObject());
         expected["schemaVersion"] = 39;
+        expected["checksum"] = SimulationChecksum.ComputeForSaveSchema(
+            expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!, 39).Value;
+        var schema39 = new SaveMigrationV38ToV39().Migrate((JsonObject)schema38.DeepClone());
+        Assert.True(JsonNode.DeepEquals(expected, schema39));
+        PoliticalSaveAssertions.AddAdministration(expected["snapshot"]!.AsObject());
+        expected["schemaVersion"] = 40;
         expected["checksum"] = SimulationChecksum.Compute(
             expected["snapshot"]!.Deserialize<WorldSnapshot>(CanonicalJson.Options)!).Value;
         Assert.True(JsonNode.DeepEquals(expected, migrated));
@@ -150,7 +156,7 @@ public sealed partial class PoliticalServiceTests
             string path = Path.Combine(folder.FullName, "campaign.gz");
             store.SaveAtomic(path, SaveEnvelope.Create("test", [], sim));
             var loaded = store.Load(path);
-            Assert.Equal(39, loaded.SchemaVersion);
+            Assert.Equal(40, loaded.SchemaVersion);
             Assert.Equal("political_service.v1", Assert.Single(loaded.Snapshot.PendingCommands).CommandType);
             var replay = new CampaignSimulation(WorldState.Restore(loaded.Snapshot));
             var events = sim.ResolveTurn();
