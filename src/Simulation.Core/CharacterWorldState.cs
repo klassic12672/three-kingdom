@@ -2122,6 +2122,9 @@ public sealed class CharacterWorldState : IAuthoritativeCharacterWorldQuery
             state.MemberIds.ToArray());
     }
 
+    internal bool HasAptitudeDefinition(EntityId id) =>
+        identityDefinitions.TryGetValue(id, out var identity) && identity.Kind == CharacterIdentityKind.Aptitude;
+
     internal bool HasFamily(EntityId id) => familyStates.ContainsKey(id);
 
     internal static bool IsAdultAt(CampaignDate birthDate, CampaignDate date) =>

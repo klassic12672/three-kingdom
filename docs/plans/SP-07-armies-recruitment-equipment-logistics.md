@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Active |
+| Status | Active — SP-07B verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md), [SP-06](SP-06-population-economy-administration-technology.md) |
@@ -70,7 +70,7 @@ Population + equipment + authority + general permissions + location
 
 ## SP-07A standing army organization
 
-This first package implements [army, contingent and unit state](../ARMIES.md) and targets criterion 1. Its internal transfers and exchanges exercise the limits without creating or disbanding units. General-specific recruitment, training, splits and mergers, operational logistics, reinforcements and unit-level battle results remain open.
+This first package implements [army, contingent and unit state](../ARMIES.md) and targets criterion 1. Its internal transfers and exchanges exercise the limits without creating or disbanding units. SP-07B evaluates general-specific recruitment. Training, splits and mergers, operational logistics, reinforcements and unit-level battle results remain open.
 
 | Gate | Required evidence |
 |---|---|
@@ -83,7 +83,21 @@ This first package implements [army, contingent and unit state](../ARMIES.md) an
 
 [SP-07A verification](../evidence/SP-07A-EXACT-SHA-eaa51f7.md) passed at `eaa51f7609133eb26cf263e035b58e17533ff91d` on local Apple Silicon and hosted macOS arm64 and Windows x64. Criterion 1 is met. A standing army has at most three general-led contingents with at most six units each. The campaign engagement cases preserve standing rosters. Unit-level battle contributions and losses still require the later battle interface.
 
-The next workstream covers command capacity and general-specific recruitment access, including restrictions and unlocks. Criteria 2 through 7 remain open.
+## SP-07B command capacity and recruitment permissions
+
+The second workstream implements [recruitment permissions](../RECRUITMENT.md) and targets criterion 3. It checks whether a particular type is eligible and previews its training duration. It leaves population and equipment debits, payment, queues, replacement and disbandment to SP-07C.
+
+| Gate | Required evidence |
+|---|---|
+| Command | Enforce separate unit and personnel ceilings in actual transfer and exchange orders. Preserve earlier assignments and allow recovery from an overage. |
+| Rules | Validate all four modes, every category, cultural access, real registered households, personal aptitude, operational facilities, mandatory typed grants and suspended knowledge. |
+| Authority | Verify family, faction and bloc ownership, allegiance changes, temporary separation, recognition, captivity, war commitment and current station. |
+| Content and reporting | Validate the v1 payload, both languages, mod ordering and rollback. Test immutable private reports and a real study sequence from the authored catalogs. |
+| Persistence | Migrate a schema-44 input with an outstanding exchange, validate activation and command history, reject damaged data and recover from a backup. |
+| Performance | Compare reversed inputs across 20 armies, 60 generals and 16 types each. Measure 50 ms fresh and cached reports, three-second turns and five-second save and load budgets. |
+| Platform | Run repository gates, Apple Silicon export and launch and hosted Mac and Windows test, import, export, smoke and package checks on one implementation revision. |
+
+Verification of criterion 3 is pending. Criterion 1 remains met.
 
 ## Edge cases and failure handling
 

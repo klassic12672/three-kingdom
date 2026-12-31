@@ -1,0 +1,49 @@
+key,locale,text,context,variables,review_state,source_content_ids,release_marked
+loc:recruitment/access/forbidden,ko-KR,모집 불가,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/access/forbidden,en-US,Recruitment forbidden,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/access/normal,ko-KR,일반 모집,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/access/normal,en-US,Standard recruitment,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/access/penalized,ko-KR,추가 훈련 필요,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/access/penalized,en-US,Extra training required,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/access/unlockable,ko-KR,조건 충족 시 모집 가능,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/access/unlockable,en-US,Available after unlocking,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/armycommitted,ko-KR,이 군단은 이미 전쟁에 동원됐습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/armycommitted,en-US,This army is already committed to a war.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/capabilityrequired,ko-KR,이 병종에 필요한 연구가 남아 있습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/capabilityrequired,en-US,This unit requires further research.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/capabilitysuspended,ko-KR,필수 연구의 효과가 중단됐습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/capabilitysuspended,en-US,A required research benefit is inactive.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/categoryforbidden,ko-KR,이 장수는 해당 병종을 모집할 수 없습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/categoryforbidden,en-US,This general cannot recruit this unit category.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/commanderunavailable,ko-KR,군단장이 지휘할 수 없습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/commanderunavailable,en-US,The army commander cannot take command.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/culturerestricted,ko-KR,이 장수의 모집 대상에 해당 문화권이 포함되지 않습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/culturerestricted,en-US,This general cannot recruit from this culture.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/facilityrequired,ko-KR,필수 시설이 가동 중이어야 합니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/facilityrequired,en-US,The required facility must be operating.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/foreigncontrol,ko-KR,아군이 이 치소를 통제하지 않습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/foreigncontrol,en-US,Your faction does not control this seat.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/generalunavailable,ko-KR,담당 장수가 지휘할 수 없습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/generalunavailable,en-US,The assigned general cannot take command.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/manpowerlimit,ko-KR,장수의 지휘 가능 병력을 초과합니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/manpowerlimit,en-US,This would exceed the general’s manpower limit.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/marching,ko-KR,행군을 마친 뒤 모집할 수 있습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/marching,en-US,Finish the march before recruiting.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/nolocalrecruits,ko-KR,이 지역에 해당 문화권의 모집 대상자가 없습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/nolocalrecruits,en-US,No eligible recruits of this culture live here.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/noseat,ko-KR,호적이 있는 현의 치소에서 모집할 수 있습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/noseat,en-US,Recruit at a county seat with a household register.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/occupied,ko-KR,점령 상태에서는 모집할 수 없습니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/occupied,en-US,Recruitment is unavailable during occupation.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/unitlimit,ko-KR,장수가 지휘할 수 있는 부대 수를 초과합니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/unitlimit,en-US,This would exceed the general’s unit limit.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/unlockrequired,ko-KR,장수의 병종 모집 조건을 충족해야 합니다.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/issue/unlockrequired,en-US,Meet the general’s requirements for this category.,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/bows,ko-KR,강안 궁수,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/bows,en-US,Riverbank Archers,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/guard,ko-KR,여울 수군,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/guard,en-US,Ford Marines,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/scouts,ko-KR,갈대밭 경기병,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/scouts,en-US,Reedbed Scouts,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/spears,ko-KR,나루 창병,Recruitment,,draft,recruitment_catalog:fictional/river,false
+loc:recruitment/river/spears,en-US,Ferry Spearmen,Recruitment,,draft,recruitment_catalog:fictional/river,false

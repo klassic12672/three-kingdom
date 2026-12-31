@@ -114,6 +114,7 @@ public sealed class PublishedSchemaTests
                 ("family_definition", "#/$defs/namedCharacterDefinitionData"),
                 ("household_definition", "#/$defs/namedCharacterDefinitionData"),
                 ("progression_catalog", "#/$defs/progressionCatalogV1"),
+                ("recruitment_catalog", "#/$defs/recruitmentCatalogV1"),
             ],
             discriminators);
 

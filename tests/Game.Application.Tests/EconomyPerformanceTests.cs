@@ -23,7 +23,7 @@ public sealed class EconomyPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"economy_checksum={forward.Value}");
-        Assert.Equal("9f6b2959b1a81c21742c3682df32522252b8e59d1df638196dc5eb6f5c6a1e6f", forward.Value);
+        Assert.Equal("063e7b71aff6b6b346fc9a9a1d21533d61a0b1530714bcf23557f0f4b14e6de8", forward.Value);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class EconomyPerformanceTests(ITestOutputHelper output)
         }
         Assert.Equal(start.AddDays(364), sim.World.Calendar.Date);
         var saved = SaveEnvelope.Create("test", [], sim, DateTimeOffset.UnixEpoch);
-        Assert.Equal("8a74577bb967c89f174ab7e944afaab2b82f1df8d123bc52895ff79266119696", saved.Checksum);
+        Assert.Equal("497aa5428f2a7127b8c881d0e30539b163531d8b14b29233262974d84021befd", saved.Checksum);
         var directory = Directory.CreateTempSubdirectory("economic-year-");
         try
         {

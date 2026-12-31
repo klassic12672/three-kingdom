@@ -59,6 +59,8 @@ public interface IWorldQuery
 
     IAuthoritativeArmyQuery Armies { get; }
 
+    IAuthoritativeRecruitmentQuery Recruitment { get; }
+
     bool TryGetEntity(EntityId id, [NotNullWhen(true)] out SyntheticEntitySnapshot? entity);
 }
 
@@ -94,6 +96,7 @@ public sealed class WorldState : IWorldQuery
         new(ProgressionSystem.SystemId, ProgressionSystem.Version),
         new(LevySystem.SystemId, LevySystem.Version),
         new(ArmySystem.SystemId, ArmySystem.Version),
+        new(RecruitmentSystem.SystemId, RecruitmentSystem.Version),
     ];
 
     private readonly SortedDictionary<EntityId, SyntheticEntitySnapshot> entities = [];
@@ -131,7 +134,8 @@ public sealed class WorldState : IWorldQuery
         ConstructionWorldSnapshot construction,
         ProgressionWorldSnapshot progression,
         LevyWorldSnapshot levies,
-        ArmyWorldSnapshot armies)
+        ArmyWorldSnapshot armies,
+        RecruitmentWorldSnapshot recruitment)
     {
         if (!calendar.Date.IsValid || calendar.TurnIndex < 0)
         {
@@ -195,7 +199,9 @@ public sealed class WorldState : IWorldQuery
         Levies = new LevyWorldState(levies, this, economy.Started);
         Population.RestoreHistory(population, economy, administration, construction, progression, levies);
         Levies.ValidateCoverage();
+        Recruitment = new RecruitmentWorldState(recruitment, this, armies.Started);
         Armies = new ArmyWorldState(armies, this);
+        Recruitment.ValidateBindings(armies, progression.Catalog);
         Administration.ValidateRestoredState();
         Construction.ValidateRestoredState();
     }
@@ -339,6 +345,8 @@ public sealed class WorldState : IWorldQuery
 
     public ArmyWorldState Armies { get; }
 
+    public RecruitmentWorldState Recruitment { get; }
+
     IGeographicWorldQuery IWorldQuery.Geography => Geography;
 
     IAuthoritativeCharacterWorldQuery IWorldQuery.Characters => Characters;
@@ -393,6 +401,8 @@ public sealed class WorldState : IWorldQuery
     IAuthoritativeLevyQuery IWorldQuery.Levies => Levies;
 
     IAuthoritativeArmyQuery IWorldQuery.Armies => Armies;
+
+    IAuthoritativeRecruitmentQuery IWorldQuery.Recruitment => Recruitment;
 
     public IReadOnlyList<SyntheticEntitySnapshot> Entities => entities.Values.Select(CloneEntity).ToArray();
 
@@ -591,7 +601,8 @@ public sealed class WorldState : IWorldQuery
         ConstructionWorldSnapshot? construction = null,
         ProgressionWorldSnapshot? progression = null,
         LevyWorldSnapshot? levies = null,
-        ArmyWorldSnapshot? armies = null)
+        ArmyWorldSnapshot? armies = null,
+        RecruitmentWorldSnapshot? recruitment = null)
     {
         WorldState world = new(
             new CampaignCalendar(startDate, 0),
@@ -621,7 +632,8 @@ public sealed class WorldState : IWorldQuery
             construction ?? ConstructionWorldSnapshot.Empty,
             progression ?? ProgressionWorldSnapshot.Empty,
             levies ?? LevyWorldSnapshot.Empty,
-            armies ?? ArmyWorldSnapshot.Empty);
+            armies ?? ArmyWorldSnapshot.Empty,
+            recruitment ?? RecruitmentWorldSnapshot.Empty);
         foreach (SyntheticEntitySnapshot entity in initialEntities.OrderBy(item => item.Id))
         {
             SyntheticEntitySnapshot canonical = ValidateEntity(entity).Canonicalize();
@@ -666,6 +678,7 @@ public sealed class WorldState : IWorldQuery
             || snapshot.Progression is null
             || snapshot.Levies is null
             || snapshot.Armies is null
+            || snapshot.Recruitment is null
             || snapshot.Entities.Any(entity => entity is null)
             || snapshot.PendingCommands.Any(command => command is null))
         {
@@ -802,6 +815,13 @@ public sealed class WorldState : IWorldQuery
             versions = [.. versions, new SystemVersion(ArmySystem.SystemId, ArmySystem.Version)];
         }
 
+        if (!versions.Any(v => v?.SystemId == RecruitmentSystem.SystemId)
+            && snapshot.Recruitment is { ContractVersion: RecruitmentSystem.Version, Started: null,
+                Catalog.Types.Count: 0, Catalog.Generals.Count: 0 })
+        {
+            versions = [.. versions, new SystemVersion(RecruitmentSystem.SystemId, RecruitmentSystem.Version)];
+        }
+
         (CharacterWorldSnapshot characters, CareerWorldSnapshot careers, CharacterResourceWorldSnapshot characterResources, CharacterEstateHoldingWorldSnapshot characterEstateHoldings, CharacterMarriageWorldSnapshot characterMarriages, CharacterGuardianshipWorldSnapshot characterGuardianships, CharacterPregnancyWorldSnapshot characterPregnancies, CharacterSuccessionWorldSnapshot characterSuccessions) = ValidateSystemVersions(
             versions,
             snapshot.Characters,
@@ -843,7 +863,8 @@ public sealed class WorldState : IWorldQuery
             snapshot.Construction,
             snapshot.Progression,
             snapshot.Levies,
-            snapshot.Armies)
+            snapshot.Armies,
+            snapshot.Recruitment)
         {
             lastEventDate = snapshot.LastEventDate,
             lastEventPhase = snapshot.LastEventPhase,
@@ -1184,6 +1205,7 @@ public sealed class WorldState : IWorldQuery
         Progression = Progression.CaptureSnapshot(),
         Levies = Levies.CaptureSnapshot(),
         Armies = Armies.CaptureSnapshot(),
+        Recruitment = Recruitment.CaptureSnapshot(),
     };
 
     internal void Enqueue(CampaignCommand command)

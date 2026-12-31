@@ -28,6 +28,8 @@ The current executive or army commander may issue an [organization order](../src
 
 Both groups must have the same owner and be in the same army. The issuer, commander and both generals must be alive, capable and free. An accepted `army_organization.v1` order is rechecked in date, phase, priority and event-ID order. A successful `army_reorganized.v1` advances the army’s revision by one. A competing order using the previous revision cancels without partial movement. A unit keeps its personnel, experience, formations, service, equipment and ammunition.
 
+[SP-07B](RECRUITMENT.md#command-capacity) adds individual limits to unit count and actual manpower. Neither side of a transfer or exchange may increase an excess. The new-unit eligibility check is separate from the command of existing units.
+
 A commitment or allied entry into an active mobilization locks that army through the engagement. Stand-down, release or the end of combat frees the roster. These are internal command assignments. They do not move an army or change a route, and a march alone does not bar reassignment.
 
 A successful coup changes the executive who can give orders. Defection changes the current flag and access, preserving the original owners. If the commander dies or is taken captive, the army retains all its units, loses readiness and cannot reorganize. Losing another general affects that contingent and any orders involving it. Command succession and divisions of loyalty remain future work.

@@ -338,4 +338,6 @@ public sealed record WorldSnapshot(
     public LevyWorldSnapshot Levies { get; init; } = LevyWorldSnapshot.Empty;
 
     public ArmyWorldSnapshot Armies { get; init; } = ArmyWorldSnapshot.Empty;
+
+    public RecruitmentWorldSnapshot Recruitment { get; init; } = RecruitmentWorldSnapshot.Empty;
 }

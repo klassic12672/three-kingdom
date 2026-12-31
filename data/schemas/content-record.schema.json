@@ -48,6 +48,10 @@
           {
             "if": { "properties": { "recordType": { "const": "progression_catalog" } }, "required": ["recordType"] },
             "then": { "properties": { "id": { "pattern": "^progression_catalog:" }, "data": { "$ref": "#/$defs/progressionCatalogV1" } } }
+          },
+          {
+            "if": { "properties": { "recordType": { "const": "recruitment_catalog" } }, "required": ["recordType"] },
+            "then": { "properties": { "id": { "pattern": "^recruitment_catalog:" }, "data": { "$ref": "#/$defs/recruitmentCatalogV1" } } }
           }
         ]
       }
@@ -113,6 +117,97 @@
       },
       "if": { "properties": { "track": { "const": "legacy" } } },
       "then": { "properties": { "requiredFacility": { "type": "null" } } }
+    },
+    "recruitmentCatalogV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "types", "generals"],
+      "properties": {
+        "contractVersion": { "const": 1 },
+        "types": { "type": "array", "minItems": 1, "maxItems": 512, "items": { "$ref": "#/$defs/recruitmentTypeV1" } },
+        "generals": { "type": "array", "minItems": 1, "maxItems": 4096, "items": { "$ref": "#/$defs/generalCommandV1" } }
+      }
+    },
+    "unitCategoryV1": {
+      "enum": [
+        "lineInfantry", "shieldInfantry", "spearInfantry", "polearmInfantry", "assaultInfantry",
+        "archers", "crossbowmen", "lightCavalry", "shockCavalry", "horseArchers", "heavyHybridCavalry",
+        "siege", "navalInfantry", "ships", "militia", "regional"
+      ]
+    },
+    "recruitmentRequirementV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "grant"],
+      "properties": {
+        "scope": { "enum": ["faction", "subfaction", "family"] },
+        "grant": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "enum": ["technology", "institution", "building", "policy", "doctrine", "perk", "tradition", "formation", "unit", "equipment"] },
+            "id": { "$ref": "#/$defs/entityId" }
+          }
+        }
+      }
+    },
+    "recruitmentTypeV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["typeId", "nameKey", "category", "cultureId", "manpower", "trainingDays", "requiredFacility", "requirements"],
+      "properties": {
+        "typeId": { "$ref": "#/$defs/entityId", "pattern": "^unit_type:" },
+        "nameKey": { "$ref": "#/$defs/entityId", "pattern": "^loc:" },
+        "category": { "$ref": "#/$defs/unitCategoryV1" },
+        "cultureId": { "$ref": "#/$defs/entityId", "pattern": "^culture:" },
+        "manpower": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+        "trainingDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "requiredFacility": { "enum": [null, "countyOffice", "irrigation", "marketHall"] },
+        "requirements": {
+          "type": "array", "maxItems": 16, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/recruitmentRequirementV1" }
+        }
+      }
+    },
+    "generalCommandV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generalId", "unitLimit", "manpowerLimit", "permissions"],
+      "properties": {
+        "generalId": { "$ref": "#/$defs/entityId", "pattern": "^character:" },
+        "unitLimit": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "manpowerLimit": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+        "permissions": { "type": "array", "maxItems": 16, "uniqueItems": true, "items": { "$ref": "#/$defs/categoryPermissionV1" } }
+      }
+    },
+    "categoryPermissionV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "access", "extraTrainingDays", "cultures", "aptitudeId", "unlock"],
+      "properties": {
+        "category": { "$ref": "#/$defs/unitCategoryV1" },
+        "access": { "enum": ["normal", "penalized", "forbidden", "unlockable"] },
+        "extraTrainingDays": { "type": "integer", "minimum": 0, "maximum": 365 },
+        "cultures": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/entityId", "pattern": "^culture:" } },
+        "aptitudeId": { "oneOf": [{ "$ref": "#/$defs/entityId", "pattern": "^aptitude:" }, { "type": "null" }] },
+        "unlock": { "oneOf": [{ "$ref": "#/$defs/recruitmentRequirementV1" }, { "type": "null" }] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "access": { "const": "penalized" } } },
+          "then": { "properties": { "extraTrainingDays": { "minimum": 1 } } },
+          "else": { "properties": { "extraTrainingDays": { "const": 0 } } }
+        },
+        {
+          "if": { "properties": { "access": { "const": "unlockable" } } },
+          "then": { "properties": { "unlock": { "type": "object" } } }
+        },
+        {
+          "if": { "properties": { "access": { "enum": ["normal", "forbidden"] } } },
+          "then": { "properties": { "aptitudeId": { "type": "null" }, "unlock": { "type": "null" } } }
+        }
+      ]
     },
     "campaignDate": {
       "type": "object",

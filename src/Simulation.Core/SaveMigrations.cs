@@ -80,6 +80,7 @@ public sealed class SaveSchemaRegistry
             new SaveMigrationV41ToV42(),
             new SaveMigrationV42ToV43(),
             new SaveMigrationV43ToV44(),
+            new SaveMigrationV44ToV45(),
         ]).ToArray();
         if (registered.Any(item => item.ToSchemaVersion != item.FromSchemaVersion + 1))
         {
@@ -149,7 +150,7 @@ public sealed class SaveSchemaRegistry
 
     internal static void ValidateHistoricalSourceChecksum(JsonObject source, int schemaVersion)
     {
-        if (schemaVersion is < 1 or > 43)
+        if (schemaVersion is < 1 or > 44)
         {
             throw new SaveCompatibilityException($"Save schema {schemaVersion} has no historical checksum contract.");
         }
@@ -227,9 +228,14 @@ public sealed class SaveSchemaRegistry
             throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 43 levy data.");
         }
 
-        if ((source["snapshot"] is JsonObject legacy && legacy.ContainsKey("armies")) || ContainsArmyData(source))
+        if (schemaVersion < 44 && ((source["snapshot"] is JsonObject legacy && legacy.ContainsKey("armies")) || ContainsArmyData(source)))
         {
             throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 44 army data.");
+        }
+
+        if (ContainsRecruitmentData(source))
+        {
+            throw new SaveCompatibilityException($"Save schema {schemaVersion} unexpectedly contains schema 45 recruitment data.");
         }
 
         ValidateHistoricalSourceShape(source, schemaVersion);
@@ -379,6 +385,16 @@ public sealed class SaveSchemaRegistry
         };
         successions["campaignContinuity"] = null;
     }
+
+    private static bool ContainsRecruitmentData(JsonNode? node) => node switch
+    {
+        JsonObject obj => obj.ContainsKey("recruitment") || obj.ContainsKey("extraTrainingDays")
+            || obj.ContainsKey("unitLimit") || obj.ContainsKey("manpowerLimit")
+            || IsSystemId(obj, RecruitmentSystem.SystemId)
+            || obj.Any(entry => ContainsRecruitmentData(entry.Value)),
+        JsonArray array => array.Any(ContainsRecruitmentData),
+        _ => false,
+    };
 
     private static bool ContainsArmyData(JsonNode? node) => node switch
     {
@@ -694,9 +710,13 @@ public sealed class SaveSchemaRegistry
         {
             ValidateProgressionShape(snapshot, systemVersions);
         }
-        if (schemaVersion == 43)
+        if (schemaVersion >= 43)
         {
             ValidateLevyShape(snapshot, systemVersions);
+        }
+        if (schemaVersion == 44)
+        {
+            ValidateArmyShape(snapshot, systemVersions);
         }
 
         if (schemaVersion < 25
@@ -818,7 +838,7 @@ public sealed class SaveSchemaRegistry
                     $"Save schema 27 requires exactly one '{CharacterSuccessionSystem.SystemId}@3' system-version registration.");
             }
         }
-        else if (schemaVersion is >= 28 and <= 43)
+        else if (schemaVersion is >= 28 and <= 44)
         {
             JsonObject characterSuccessions = RequireHistoricalObject(
                 snapshot,
@@ -924,7 +944,7 @@ public sealed class SaveSchemaRegistry
                 $"Schema {schemaVersion} unexpectedly contains schema 10 character-marriage data.");
         }
 
-        if (schemaVersion is >= 10 and <= 43)
+        if (schemaVersion is >= 10 and <= 44)
         {
             ValidateCharacterMarriageSnapshotShape(
                 RequireHistoricalObject(
@@ -1620,6 +1640,24 @@ public sealed class SaveSchemaRegistry
         }
     }
 
+    private static void ValidateArmyShape(JsonObject snapshot, IEnumerable<JsonObject> systemVersions)
+    {
+        if (snapshot["armies"] is not JsonObject armies
+            || !HasInt(armies, "contractVersion") || armies["contractVersion"]!.GetValue<int>() != ArmySystem.Version
+            || !armies.ContainsKey("started") || (armies["started"] is not null && !HasEconomicCalendar(armies["started"]))
+            || !IsObjectArray(armies["armies"]) || !IsObjectArray(armies["availabilityChanges"])
+            || armies["armies"]!.AsArray().Any(a => !IsObjectArray(a!["transport"]) || !IsObjectArray(a["contingents"])
+                || a["contingents"]!.AsArray().Any(c => !IsObjectArray(c!["units"])
+                    || c["units"]!.AsArray().Any(u => u!["equipment"] is not JsonObject
+                        || !IsObjectArray(u["ammunition"]) || !IsObjectArray(u["formations"]))))
+            || !IsObjectArray(armies["decisions"]) || armies["decisions"]!.AsArray().Any(d => d!["request"] is not JsonObject)
+            || systemVersions.Count(v => IsSystemId(v, ArmySystem.SystemId)) != 1
+            || !systemVersions.Any(v => IsSystemVersion(v, ArmySystem.SystemId, ArmySystem.Version)))
+        {
+            throw new SaveCompatibilityException("Save requires a complete army register and one supported system.");
+        }
+    }
+
     private static void ValidateCurrentSaveShape(JsonObject source)
     {
         string[] requiredEnvelopeArrays =
@@ -1724,19 +1762,21 @@ public sealed class SaveSchemaRegistry
         ValidateConstructionShape(snapshot, systemVersions.OfType<JsonObject>());
         ValidateProgressionShape(snapshot, systemVersions.OfType<JsonObject>());
         ValidateLevyShape(snapshot, systemVersions.OfType<JsonObject>());
-        if (snapshot["armies"] is not JsonObject armies
-            || !HasInt(armies, "contractVersion") || armies["contractVersion"]!.GetValue<int>() != ArmySystem.Version
-            || !armies.ContainsKey("started") || (armies["started"] is not null && !HasEconomicCalendar(armies["started"]))
-            || !IsObjectArray(armies["armies"]) || !IsObjectArray(armies["availabilityChanges"])
-            || armies["armies"]!.AsArray().Any(a => !IsObjectArray(a!["transport"]) || !IsObjectArray(a["contingents"])
-                || a["contingents"]!.AsArray().Any(c => !IsObjectArray(c!["units"])
-                    || c["units"]!.AsArray().Any(u => u!["equipment"] is not JsonObject
-                        || !IsObjectArray(u["ammunition"]) || !IsObjectArray(u["formations"]))))
-            || !IsObjectArray(armies["decisions"]) || armies["decisions"]!.AsArray().Any(d => d!["request"] is not JsonObject)
-            || systemVersions.OfType<JsonObject>().Count(v => IsSystemId(v, ArmySystem.SystemId)) != 1
-            || !systemVersions.OfType<JsonObject>().Any(v => IsSystemVersion(v, ArmySystem.SystemId, ArmySystem.Version)))
+        ValidateArmyShape(snapshot, systemVersions.OfType<JsonObject>());
+        if (snapshot["recruitment"] is not JsonObject recruitment
+            || !HasInt(recruitment, "contractVersion") || recruitment["contractVersion"]!.GetValue<int>() != RecruitmentSystem.Version
+            || !recruitment.ContainsKey("started") || (recruitment["started"] is not null && !HasEconomicCalendar(recruitment["started"]))
+            || recruitment["catalog"] is not JsonObject catalog || !HasInt(catalog, "contractVersion")
+            || catalog["contractVersion"]!.GetValue<int>() != RecruitmentSystem.Version
+            || !IsObjectArray(catalog["types"]) || !IsObjectArray(catalog["generals"])
+            || catalog["types"]!.AsArray().Any(t => !IsObjectArray(t!["requirements"])
+                || t["requirements"]!.AsArray().Any(r => r!["grant"] is not JsonObject))
+            || catalog["generals"]!.AsArray().Any(g => !IsObjectArray(g!["permissions"])
+                || g["permissions"]!.AsArray().Any(p => !IsObjectArray(p!["cultures"])))
+            || systemVersions.OfType<JsonObject>().Count(v => IsSystemId(v, RecruitmentSystem.SystemId)) != 1
+            || !systemVersions.OfType<JsonObject>().Any(v => IsSystemVersion(v, RecruitmentSystem.SystemId, RecruitmentSystem.Version)))
         {
-            throw new SaveCompatibilityException("Current save requires a complete army register and one supported system.");
+            throw new SaveCompatibilityException("Current save requires complete recruitment rules and one supported system.");
         }
 
         if (!systemVersions.Any(IsCurrentRelationshipSystemVersion))
@@ -8087,6 +8127,27 @@ public sealed class SaveMigrationV43ToV44 : ISaveMigration
             new SystemVersion(ArmySystem.SystemId, ArmySystem.Version), CanonicalJson.Options));
         var migrated = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)
             ?? throw new SaveCompatibilityException("Migrated schema 44 snapshot is empty.");
+        source["checksum"] = SimulationChecksum.ComputeForSaveSchema(migrated, ToSchemaVersion).Value;
+        source["schemaVersion"] = ToSchemaVersion;
+        return source;
+    }
+}
+
+public sealed class SaveMigrationV44ToV45 : ISaveMigration
+{
+    public int FromSchemaVersion => 44;
+
+    public int ToSchemaVersion => 45;
+
+    public JsonObject Migrate(JsonObject source)
+    {
+        SaveSchemaRegistry.ValidateHistoricalSourceChecksum(source, FromSchemaVersion);
+        var snapshot = source["snapshot"]!.AsObject();
+        snapshot["recruitment"] = JsonSerializer.SerializeToNode(RecruitmentWorldSnapshot.Empty, CanonicalJson.Options);
+        snapshot["systemVersions"]!.AsArray().Add(JsonSerializer.SerializeToNode(
+            new SystemVersion(RecruitmentSystem.SystemId, RecruitmentSystem.Version), CanonicalJson.Options));
+        var migrated = snapshot.Deserialize<WorldSnapshot>(CanonicalJson.Options)
+            ?? throw new SaveCompatibilityException("Migrated schema 45 snapshot is empty.");
         source["checksum"] = SimulationChecksum.Compute(migrated).Value;
         source["schemaVersion"] = ToSchemaVersion;
         return source;

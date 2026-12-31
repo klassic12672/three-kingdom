@@ -92,7 +92,10 @@ public sealed partial class ArmyWorldState
         Require(Available(from.GeneralId, point) && Available(to.GeneralId, point),
             "Both generals must be available for reassignment.");
         var seal = new { order.CommandId, Actor = actor, order.IssuedDate, order.Priority, Request = request, Roster = next };
-        string checksum = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(seal, CanonicalJson.Options)));
+        // Preserve the original assignment bytes before a profile starts.
+        var limits = world.Recruitment.CheckAssignment(army, next, order.IssuedDate);
+        object evidence = limits is null ? seal : new { Assignment = seal, Limits = limits };
+        string checksum = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(evidence, CanonicalJson.Options)));
         return new(ArmySystem.Version, order.CommandId, actor, order.IssuedDate, order.Priority, request,
             next.Revision, from.GeneralId, to.GeneralId, checksum);
     }

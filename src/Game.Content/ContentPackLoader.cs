@@ -120,6 +120,7 @@ public sealed class ContentPackLoader
                     [.. loadedPacks, candidatePack]);
                 ValidateOwnedCharacterRecords(candidateRegistry, draft, report);
                 ProgressionContentLoader.ValidateCatalogs(candidateRegistry, draft.ManifestPath, report);
+                RecruitmentContentLoader.ValidateCatalogs(candidateRegistry, draft.ManifestPath, report);
                 if (report.ErrorCount == before)
                 {
                     ValidateCharacterWorlds(candidateRegistry, draft.ManifestPath, report);
@@ -692,9 +693,9 @@ public sealed class ContentPackLoader
                 report.Error("release.explicit_content", draft.ManifestPath, "$.records", record.Id, "Sexually explicit content is prohibited before version 1.0.", "Remove it from the release manifest.");
             }
 
-            // A progression catalog is closed. Its edges are internal research IDs,
-            // checked together with the resolved nodes before committing the pack.
-            if (record.RecordType != ProgressionContentLoader.RecordType && record.Data["references"] is JsonArray references)
+            // Closed catalogs validate their typed IDs in the candidate registry.
+            if (record.RecordType is not (ProgressionContentLoader.RecordType or RecruitmentContentLoader.RecordType)
+                && record.Data["references"] is JsonArray references)
             {
                 foreach (JsonNode? reference in references)
                 {

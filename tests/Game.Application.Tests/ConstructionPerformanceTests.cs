@@ -42,7 +42,7 @@ public sealed class ConstructionPerformanceTests(ITestOutputHelper output)
         var forward = Run(initial, reverse: false);
         Assert.Equal(forward, Run(initial, reverse: true));
         output.WriteLine($"construction_checksum={forward.Value}");
-        Assert.Equal("269a529cc2849753eccbb78f8154859f94d2c3c3b4a784856c10368d465caea1", forward.Value);
+        Assert.Equal("312547cf996e292f6435c2ca2351263ca0618d9b0fcfaf56ee913ab326827a99", forward.Value);
     }
 
     private SimulationChecksum Run(WorldSnapshot initial, bool reverse)

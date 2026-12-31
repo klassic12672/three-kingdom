@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "schemaVersion": 1,
+      "id": "recruitment_catalog:fictional/river",
+      "recordType": "recruitment_catalog",
+      "contentTag": "fictional",
+      "classification": "general",
+      "sourceIds": [],
+      "localizationKeys": [
+        "loc:recruitment/access/forbidden",
+        "loc:recruitment/access/normal",
+        "loc:recruitment/access/penalized",
+        "loc:recruitment/access/unlockable",
+        "loc:recruitment/issue/armycommitted",
+        "loc:recruitment/issue/capabilityrequired",
+        "loc:recruitment/issue/capabilitysuspended",
+        "loc:recruitment/issue/categoryforbidden",
+        "loc:recruitment/issue/commanderunavailable",
+        "loc:recruitment/issue/culturerestricted",
+        "loc:recruitment/issue/facilityrequired",
+        "loc:recruitment/issue/foreigncontrol",
+        "loc:recruitment/issue/generalunavailable",
+        "loc:recruitment/issue/manpowerlimit",
+        "loc:recruitment/issue/marching",
+        "loc:recruitment/issue/nolocalrecruits",
+        "loc:recruitment/issue/noseat",
+        "loc:recruitment/issue/occupied",
+        "loc:recruitment/issue/unitlimit",
+        "loc:recruitment/issue/unlockrequired",
+        "loc:recruitment/river/bows",
+        "loc:recruitment/river/guard",
+        "loc:recruitment/river/scouts",
+        "loc:recruitment/river/spears"
+      ],
+      "releaseMarked": false,
+      "data": {
+        "contractVersion": 1,
+        "types": [
+          {
+            "typeId": "unit_type:river/spears",
+            "nameKey": "loc:recruitment/river/spears",
+            "category": "spearInfantry",
+            "cultureId": "culture:test/river",
+            "manpower": 80,
+            "trainingDays": 12,
+            "requiredFacility": null,
+            "requirements": []
+          },
+          {
+            "typeId": "unit_type:river/bows",
+            "nameKey": "loc:recruitment/river/bows",
+            "category": "archers",
+            "cultureId": "culture:test/river",
+            "manpower": 60,
+            "trainingDays": 18,
+            "requiredFacility": null,
+            "requirements": []
+          },
+          {
+            "typeId": "unit_type:river/scouts",
+            "nameKey": "loc:recruitment/river/scouts",
+            "category": "lightCavalry",
+            "cultureId": "culture:test/river",
+            "manpower": 40,
+            "trainingDays": 24,
+            "requiredFacility": "marketHall",
+            "requirements": []
+          },
+          {
+            "typeId": "unit_type:river/guard",
+            "nameKey": "loc:recruitment/river/guard",
+            "category": "navalInfantry",
+            "cultureId": "culture:test/river",
+            "manpower": 60,
+            "trainingDays": 16,
+            "requiredFacility": "countyOffice",
+            "requirements": [
+              {
+                "scope": "faction",
+                "grant": {
+                  "kind": "unit",
+                  "id": "unit:river/guard"
+                }
+              },
+              {
+                "scope": "subfaction",
+                "grant": {
+                  "kind": "doctrine",
+                  "id": "doctrine:river/ford_defense"
+                }
+              }
+            ]
+          }
+        ],
+        "generals": [
+          {
+            "generalId": "character:river/watch",
+            "unitLimit": 5,
+            "manpowerLimit": 400,
+            "permissions": [
+              {
+                "category": "spearInfantry",
+                "access": "normal",
+                "extraTrainingDays": 0,
+                "cultures": [
+                  "culture:test/river"
+                ],
+                "aptitudeId": null,
+                "unlock": null
+              },
+              {
+                "category": "archers",
+                "access": "penalized",
+                "extraTrainingDays": 5,
+                "cultures": [],
+                "aptitudeId": "aptitude:river/archery",
+                "unlock": null
+              },
+              {
+                "category": "lightCavalry",
+                "access": "forbidden",
+                "extraTrainingDays": 0,
+                "cultures": [],
+                "aptitudeId": null,
+                "unlock": null
+              },
+              {
+                "category": "navalInfantry",
+                "access": "unlockable",
+                "extraTrainingDays": 0,
+                "cultures": [],
+                "aptitudeId": null,
+                "unlock": {
+                  "scope": "family",
+                  "grant": {
+                    "kind": "tradition",
+                    "id": "tradition:river/ferry_service"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "generalId": "character:river/scout",
+            "unitLimit": 4,
+            "manpowerLimit": 240,
+            "permissions": [
+              {
+                "category": "archers",
+                "access": "normal",
+                "extraTrainingDays": 0,
+                "cultures": [],
+                "aptitudeId": null,
+                "unlock": null
+              },
+              {
+                "category": "lightCavalry",
+                "access": "normal",
+                "extraTrainingDays": 0,
+                "cultures": [],
+                "aptitudeId": null,
+                "unlock": null
+              },
+              {
+                "category": "spearInfantry",
+                "access": "penalized",
+                "extraTrainingDays": 3,
+                "cultures": [],
+                "aptitudeId": null,
+                "unlock": {
+                  "scope": "faction",
+                  "grant": {
+                    "kind": "formation",
+                    "id": "formation:river/bank_line"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
