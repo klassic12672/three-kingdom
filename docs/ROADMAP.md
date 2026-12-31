@@ -203,6 +203,6 @@ Before M4, estimates are internal ranges only. After M4, record measured velocit
 45. Complete — SP-06E family legacy and institutional research are accepted at `0deb2c1dd44e9ebde516ec2149739c858cb0d025`. Each hosted job passed 2,378 tests, import, native export and launch. Both downloaded packages passed inspection.
 46. Complete — SP-06F local levies and field provisions are accepted at `3480f60cc9833e6e3d072f9f3f475781d10dea19`. Both hosted jobs passed 2,501 tests, import, native export and launch. Both downloaded packages passed inspection. SP-06 is complete.
 
-M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is ready to start. SP-08 remains blocked by SP-07.
+M0, M1, SP-03, SP-04, SP-05 and SP-06 are complete. M2 remains active. [SP-07 armies, recruitment, equipment and logistics](plans/SP-07-armies-recruitment-equipment-logistics.md) is active. [SP-07A standing army organization](ARMIES.md) is under verification. SP-08 remains blocked by SP-07.
 
 See the [subsystem plan index](plans/README.md) for dependency status.

@@ -13,7 +13,7 @@ public sealed class DiplomaticPerformanceTests(ITestOutputHelper output)
     {
         var forward = Run(reverse: false);
         Assert.Equal(forward, Run(reverse: true));
-        Assert.Equal("f5fc08bc6014f0afe96bcdd336be55b933a90e9c8ce470ff4d1a4c578916b4f1", forward.Value);
+        Assert.Equal("f4f92e9ad8a6c0a0840e69cd26ea95d39eed265959a50f08f2b560dd56082751", forward.Value);
         output.WriteLine($"diplomatic_checksum={forward.Value}");
     }
 

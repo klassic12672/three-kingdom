@@ -45,6 +45,8 @@ Opposing movement ranges that cross on the same edge emit one stable `Intercepti
 
 ## Supply and political state
 
+[SP-07A](ARMIES.md) can assign a standing army’s existing strength to persistent units. The army retains a single geographic identity, route plan and supply balance. Ordinary movement and consumption update its readiness report.
+
 [SP-06A household movement](POPULATION.md) uses the locality ID and one designated seat per register. Observed stops in the same locality share the live total. A direct foot route carries civilian movements up to its effective daily capacity. Settling refugees spends provisions at the census seat.
 
 [SP-06B markets and relief](ECONOMY.md#commercial-access-and-relief) use the remaining civilian capacity after household movement. Only sites with an explicit economic profile substitute a turn harvest for fixed daily production. The existing local store covers household demand and shipments. A transfer cannot exceed the space available at its destination.

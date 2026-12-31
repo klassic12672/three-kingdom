@@ -44,8 +44,8 @@ public sealed class TierAndSoakTests
 
         Assert.True(result.Turns > 1_000);
         Assert.Equal(200, result.FinalDate.Year);
-        // Schema 43 adds the empty levy register and its system registration to canonical state.
-        Assert.Equal("3b4270d9397c111dfe5b964fe653ba9106e624741d86ff2f3a297f142dedc8ed", result.Checksum.Value);
+        // Schema 44 adds the empty army register and its system registration to canonical state.
+        Assert.Equal("70c2e9bb17000fc51517dd655e914d1ba7b6b1bcd3002ddd635baeef4bd31ab9", result.Checksum.Value);
     }
 
     [Theory]

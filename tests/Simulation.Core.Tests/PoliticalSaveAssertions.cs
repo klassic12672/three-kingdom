@@ -21,6 +21,17 @@ internal static class PoliticalSaveAssertions
         AddConstruction(expectedSnapshot);
         AddProgression(expectedSnapshot);
         AddLevies(expectedSnapshot);
+        AddArmies(expectedSnapshot);
+    }
+
+    internal static void AddArmies(JsonObject snapshot)
+    {
+        snapshot["armies"] = JsonSerializer.SerializeToNode(ArmyWorldSnapshot.Empty, SimulationJson.CreateOptions());
+        snapshot["systemVersions"]!.AsArray().Add(new JsonObject
+        {
+            ["systemId"] = ArmySystem.SystemId,
+            ["version"] = ArmySystem.Version,
+        });
     }
 
     internal static void AddLevies(JsonObject snapshot)
@@ -167,6 +178,17 @@ internal static class PoliticalSaveAssertions
 
     internal static void ProjectBeforePolitics(JsonObject snapshot)
     {
+        Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(ArmyWorldSnapshot.Empty,
+            SimulationJson.CreateOptions()), snapshot["armies"]));
+        snapshot.Remove("armies");
+        var versionsBeforeArmy = snapshot["systemVersions"]!.AsArray();
+        var armies = versionsBeforeArmy.SingleOrDefault(v => v?["systemId"]?.GetValue<string>() == ArmySystem.SystemId);
+        if (armies is not null)
+        {
+            Assert.Equal(ArmySystem.Version, armies["version"]!.GetValue<int>());
+            versionsBeforeArmy.Remove(armies);
+        }
+
         Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(LevyWorldSnapshot.Empty,
             SimulationJson.CreateOptions()), snapshot["levies"]));
         snapshot.Remove("levies");

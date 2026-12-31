@@ -190,6 +190,7 @@ public sealed partial class WarWorldState : IAuthoritativeWarQuery
         foreach (var force in d.Evidence.Forces) lastSupply[force.ArmyId] = force.Supply;
         events.Add(WarSystem.EventId(d.Date, d.CommandId), outcome);
         sources.Add(d.CommandId);
+        TrackCommitments(GetWar(w.WarId), w, WarMoment.Of(d));
         campaigns[w.WarId] = w;
         if (w.Active) active[w.WarId] = w;
         else active.Remove(w.WarId);

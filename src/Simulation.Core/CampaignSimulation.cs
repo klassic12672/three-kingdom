@@ -61,6 +61,9 @@ public sealed class CampaignSimulation
             SupplyOrderPayload s => s.FactionId.IsValid && s.SourceStopId.IsValid && s.DestinationStopId.IsValid
                 && s.RouteIds is not null && s.RouteIds.All(id => id.IsValid),
             EconomyCloseCommandPayload close => close.Period.Date.IsValid,
+            ArmyOrganizationCommandPayload move => move.ArmyId.IsValid && move.FactionId.IsValid
+                && move.FromContingentId.IsValid && move.ToContingentId.IsValid && move.UnitId.IsValid
+                && move.ExchangeUnitId is not { IsValid: false },
             LevyCommandPayload levy => levy.FactionId.IsValid && levy.LocalityId.IsValid,
             StudyCommandPayload study => study.OwnerId.IsValid && study.NodeId.IsValid,
             ConstructionCommandPayload c => c.FactionId.IsValid && c.LocalityId.IsValid
@@ -89,7 +92,7 @@ public sealed class CampaignSimulation
         if (proposed.Any(e => World.Population.NeedsRegisteredSource(e.Payload)
             || e.Payload is EconomyClosedEventPayload or EconomicPolicySetEventPayload
                 or AdministrationDecidedEventPayload or ConstructionDecidedEventPayload or ResearchAdvancedEventPayload
-                or LevyDecidedEventPayload))
+                or LevyDecidedEventPayload or ArmyReorganizedEventPayload))
         {
             throw new SimulationValidationException("A background result cannot replace a registered campaign decision.");
         }
@@ -305,6 +308,16 @@ public sealed class CampaignSimulation
                 break;
             case EconomyCloseCommandPayload:
                 issues.Add(new("system_generated_command", "Economic periods close automatically."));
+                break;
+            case ArmyOrganizationCommandPayload assignment:
+                try
+                {
+                    _ = World.Armies.Plan(command, assignment);
+                }
+                catch (SimulationValidationException)
+                {
+                    issues.Add(new("invalid_army_organization", "This army assignment is unavailable."));
+                }
                 break;
             case LevyCommandPayload levy:
                 try
@@ -1007,6 +1020,19 @@ public sealed class CampaignSimulation
                     payload = World.Economy.PlanClose(close);
                     affected = World.Economy.AffectedLocalities();
                     break;
+                case ArmyOrganizationCommandPayload assignment:
+                    try
+                    {
+                        var decision = World.Armies.Plan(command, assignment);
+                        payload = decision;
+                        affected = ArmyWorldState.AffectedIds(decision);
+                    }
+                    catch (SimulationValidationException)
+                    {
+                        payload = new CommandCancelledEventPayload("command_invalidated", "The assignment is no longer valid.");
+                        affected = [];
+                    }
+                    break;
                 case LevyCommandPayload levy:
                     try
                     {
@@ -1598,6 +1624,7 @@ public sealed class CampaignSimulation
             or ConstructionCommandPayload
             or StudyCommandPayload
             or LevyCommandPayload
+            or ArmyOrganizationCommandPayload
             or CharacterActionCommandPayload
             or CharacterResourceActionCommandPayload
             or CharacterMarriageActionCommandPayload
@@ -1611,6 +1638,11 @@ public sealed class CampaignSimulation
 
     private static EntityId GetEventId(CampaignCommand command)
     {
+        if (command.Payload is ArmyOrganizationCommandPayload)
+        {
+            return ArmySystem.EventId(command.IssuedDate, command.CommandId);
+        }
+
         if (command.Payload is LevyCommandPayload)
         {
             return LevySystem.EventId(command.IssuedDate, command.CommandId);

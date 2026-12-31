@@ -18,7 +18,7 @@ public sealed record SaveEnvelope(
     IReadOnlyList<CampaignEvent> DiagnosticEvents,
     string Checksum)
 {
-    public const int CurrentSchemaVersion = 43;
+    public const int CurrentSchemaVersion = 44;
 
     public static SaveEnvelope Create(
         string gameVersion,

@@ -4,13 +4,13 @@
 
 | Field | Value |
 |---|---|
-| Status | Ready |
+| Status | Active — SP-07A verification |
 | Master-plan version | [0.2.0](../MASTER_PLAN.md) |
 | First required milestone | M2 |
 | Dependencies | [SP-03](SP-03-campaign-map-regions-routes-supply.md), [SP-04](SP-04-characters-family-marriage-succession.md), [SP-05](SP-05-factions-court-emperor-diplomacy-espionage.md), [SP-06](SP-06-population-economy-administration-technology.md) |
 | Affected ADRs | [ADR index](../adr/README.md) |
 
-The [SP-06 completion matrix](../evidence/SP-06-COMPLETION.md) closes the last dependency. The [existing levy register](../LEVIES.md) provides aggregate manpower and field provisions. SP-07 implementation has not started.
+The [SP-06 completion matrix](../evidence/SP-06-COMPLETION.md) closes the last dependency. The [existing levy register](../LEVIES.md) provides aggregate manpower and field provisions. SP-07A adds the standing army register and a private organizational report.
 
 ## Goal
 
@@ -67,6 +67,21 @@ Population + equipment + authority + general permissions + location
 5. Implement stores, supply consumption, resupply, transport, shortage, attrition, encampment, and stances.
 6. Implement reinforcement eligibility/timing and campaign-to-battle adapters.
 7. Build army organization, recruitment, supply, and readiness UI queries for the 191 slice.
+
+## SP-07A standing army organization
+
+This first package implements [army, contingent and unit state](../ARMIES.md) and targets criterion 1. Its internal transfers and exchanges exercise the limits without creating or disbanding units. General-specific recruitment, training, splits and mergers, operational logistics, reinforcements and unit-level battle results remain open.
+
+| Gate | Required evidence |
+|---|---|
+| Structure | Enforce one to three distinct generals, one to six units each and eighteen total. Match standing manpower to the geographic army. Validate identities, original owners, equipment, ammunition, transport and readiness inputs. |
+| Decisions | Verify same-owner transfers, full exchanges, stale rivals, exact authority, death, captivity, coups, defection, commitment and stand-down. |
+| Campaign | Check two full standing rosters through an existing campaign battle with paid levies and verify that each force is counted once. |
+| Information and saves | Recheck player control and current authority, preserve immutable reports, restore an exact schema-43 input, replay assignments and custody after diagnostic eviction and reject inconsistent data. |
+| Performance | Run 20 full armies and 360 units in both input orders. Measure fresh and cached reports below 50 ms, campaign turns below three seconds and save and load below five seconds. |
+| Platform | Pass repository gates and native Apple Silicon export and launch. Verify hosted Mac and Windows tests, import, export, smoke and both downloads at the same implementation revision. |
+
+Verification is pending. All seven acceptance criteria remain open.
 
 ## Edge cases and failure handling
 
